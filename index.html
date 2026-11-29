@@ -50,7 +50,6 @@ table.st thead th{background:#4B5563;color:#fff;font-weight:700;text-align:cente
 .modal.scan{inset:auto;left:0;right:0;top:var(--vv-top,0px);height:var(--vv-h,100%);background:transparent;pointer-events:none;align-items:flex-end;justify-content:flex-end;padding:0 calc(12px + env(safe-area-inset-right)) 12px 0}
 .modal.scan .box{pointer-events:auto;width:340px;max-width:92vw;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.28);border:1px solid #CBD5E1}
 .hb.scanbtn{min-height:40px}.scin{width:100%;box-sizing:border-box;font-family:inherit;font-size:18px;padding:6px 10px;margin:2px 0 2px;resize:none;border:2px solid #1D4ED8!important;border-radius:10px!important}
-.scsteps{margin:4px 0 10px;padding-left:20px;font-size:14px;color:#374151;line-height:1.7}
 .cam{position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center}
 .cam video{width:100%;height:100%;object-fit:contain;background:#000}
 .camflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}.camflash.on{animation:camfl .25s ease-out}@keyframes camfl{0%{opacity:.85}100%{opacity:0}}
@@ -65,9 +64,6 @@ table.st thead th{background:#4B5563;color:#fff;font-weight:700;text-align:cente
 .hb.allp{min-height:40px;font-weight:700}
 .gal{max-width:1000px!important;width:96vw}.gi.sel{border:3px solid #2563EB;padding:2px;background:#EFF6FF}.gi{position:relative}.gi b.ck{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:12px;background:#2563EB;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}.mvl{max-height:60vh;overflow:auto;display:flex;flex-direction:column;gap:4px}.mvl h4{margin:8px 0 2px;font-size:12px;color:#6B7280}.mvl .hb{justify-content:flex-start;text-align:left}.galg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:76vh;overflow:auto}
 .gi{display:flex;flex-direction:column;gap:3px;padding:4px;border:1px solid #CBD5E1;border-radius:8px;background:#fff}.gi img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;background:#111}.gi em{font-style:normal;font-size:10.5px;color:#374151;word-break:break-all;text-align:left}
-.lb.gtg{min-height:22px;font-size:11px;padding:0 8px;margin-left:6px}
-table.gd{border-collapse:collapse;width:100%;font-size:11.5px;background:#fff}table.gd th,table.gd td{border:1px solid #E2E8F0;padding:2px 6px;text-align:center;vertical-align:top}table.gd th{background:#E2E8F0;color:#1F2937}
-.gdl{text-align:left!important}.gdi{display:inline-block;margin:1px 6px 1px 0;padding:0 5px;border-radius:4px;font-size:11px}.g-S{background:#DCFCE7}.g-A{background:#E0F2FE}.g-n{background:#FEE2E2}.gdt td{font-weight:700;background:#F1F5F9}
 .wcgrid .g>.l{flex-basis:110px}
 .pickbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 12px;background:#DBEAFE;border-bottom:1px solid #93C5FD;color:#1E3A8A;font-size:13px;flex-wrap:wrap}.pickbar span{flex:1 1 auto}
 .room.pick{border:1px dashed #1D4ED8;background:#F8FBFF}
@@ -78,7 +74,7 @@ table.gd{border-collapse:collapse;width:100%;font-size:11.5px;background:#fff}ta
 .net i{width:8px;height:8px;border-radius:4px;display:inline-block}
 .tabs{display:flex;gap:4px;margin-left:auto}
 .mods{display:inline-flex;gap:4px}
-.mod{min-height:36px;padding:2px 10px;border-radius:6px;border:1px solid #475569;background:transparent;color:#CBD5E1;font-size:11.5px;font-weight:600;line-height:1.2;text-align:center}
+.mod{min-height:32px;padding:2px 12px;border-radius:6px;border:1px solid #475569;background:transparent;color:#CBD5E1;font-size:11.5px;font-weight:600;line-height:1.2;text-align:center}
 .mod.on{background:#fff;color:#1B2A41;border-color:#fff;font-weight:800}
 .ahd{display:flex;align-items:center;gap:4px;padding:6px 8px 4px 10px;flex-wrap:wrap}
 .ahd .tt{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#4B5563;white-space:nowrap}
@@ -107,7 +103,7 @@ aside{width:320px;flex:0 0 auto;display:flex;flex-direction:column;background:#f
 .room .nm span{font-size:11px;color:#4B5563;overflow:hidden;text-overflow:ellipsis}
 .room.two .nm{flex-direction:column;align-items:flex-start;gap:1px;white-space:normal}.room.two .nm span{line-height:1.3}
 .pill{flex:0 0 auto;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700}
-.pw{flex:0 0 auto;display:flex;align-items:center;gap:3px}.pill.done{background:#16A34A;color:#fff;padding:1px 6px}.hb.done{background:#16A34A;color:#fff;border-color:#16A34A}.pill.ng{background:#FFEDD5;color:#9A3412}.pill.ok{background:#F3F4F6;color:#374151}.pill.fix{background:#DCFCE7;color:#166534}
+.memo textarea{width:100%;min-height:76px;resize:vertical;border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.45;font-family:inherit;background:#FFFDF5}.memo textarea:focus{outline:2px solid #2563EB;border-color:#2563EB}.pw{flex:0 0 auto;display:flex;align-items:center;gap:3px}.pill.done{background:#16A34A;color:#fff;padding:1px 6px}.hb.done{background:#16A34A;color:#fff;border-color:#16A34A}.pill.ng{background:#FFEDD5;color:#9A3412}.pill.ok{background:#F3F4F6;color:#374151}.pill.fix{background:#DCFCE7;color:#166534}
 .ofc h3{margin-bottom:6px}.of{display:flex;align-items:flex-start;gap:10px;padding:5px 0;border-top:1px solid #F1F5F9}.of:first-of-type{border-top:0}.of>.l{flex:0 0 220px;font-size:12.5px;font-weight:600;color:#111827;line-height:1.3;padding-top:7px}.of>.l small{display:block;font-weight:400;color:#6B7280;font-size:10.5px}.of .optrow{flex:1 1 auto;flex-wrap:wrap;row-gap:4px}.needs{margin:6px 0 0;font-size:12px;color:#B45309;font-weight:600}.ocnt{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#374151;margin-right:4px}.ocnt input{width:56px;height:32px;border:1px solid #CBD5E1;border-radius:6px;padding:0 6px;font-size:14px}
 .satth{display:flex;gap:8px;flex-wrap:wrap}.satth img{height:120px;border-radius:6px;border:1px solid #E5E7EB;object-fit:cover}.satth figure{margin:0;text-align:center}.satth figcaption{font-size:11px;color:#4B5563}.satbox{width:min(96vw,1200px);max-width:none}.satwrap{display:flex;justify-content:center;overflow:auto;max-height:calc(var(--app-h,100vh) - 170px)}.satwrap canvas{border:1px solid #CBD5E1;border-radius:4px;touch-action:none;background:#F3F4F6}.hb.sw.on{outline:2px solid #1B2A41}
 .facgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.facgrid .ab{min-height:44px}
@@ -178,7 +174,6 @@ table.t td{padding:5px 8px;border:1px solid #E2E8F0;color:#374151;vertical-align
 .modal input{width:100%;height:38px;border:1px solid #CBD5E1;border-radius:6px;padding:0 10px;font-size:15px;margin:4px 0 10px}
 @media (max-width:820px){aside{width:250px}.grid2{grid-template-columns:minmax(0,1fr)}}
 
-.onlyprint{display:none}
 @page{size:A4 portrait;margin:0} /* 여백 0 → 브라우저가 넣는 날짜·파일명·주소·쪽번호 머리글/바닥글이 안 나옴 · 여백은 아래 .prp 안쪽 여백으로 */
 /* 인쇄용: 페이지를 직접 나눠 만들고(#prt) 각 페이지에 제목·쪽번호 */
 #prt{position:absolute;left:-20000px;top:0;background:#fff}
@@ -309,10 +304,13 @@ function blockGroup(r, onlyDi) {
 function accForm(r) { if (!isUni(r.bldg) || !isGeneral(r.type) || r.type === '계단') return []; return uxAccess(r) ? ACC_FORM : ACC_FORM.slice(2); }
 // 보안시스템·도어락 → 보완관리 가능 고정 · 미설치 → 보완관리도 미흡(불가)으로 평가, 칸은 숨김
 function accFix(u) { if (ACC_SECURE.indexOf(u.acc) >= 0) u.emgDoor = '가능'; else if (u.acc === '미설치') u.emgDoor = '불가'; return u; }
-function accCard(r) {
-  if (!accForm(r).length || r.type === '복도') return ''; var u = accFix(uxOf(r)); // 복도는 출입문 카드 안에 적치물여부
-  return '<section class="card"><h3>출입관리시스템 <small>B-1-5 실내 출입관리</small></h3><div class="grid2">' + chips(accForm(r).filter(function (f) { return f.key !== 'block'; }), u, function (k, v) { upd(function (x) { var w = uxOf(x), was = w.acc; w[k] = v; if (k === 'acc' && was === '미설치' && v !== '미설치') w.emgDoor = '가능'; accFix(w); }); }) + blockGroup(r) + '</div></section>';
+// 대학교: 출입관리방식·출입보완관리(실 단위)와 적치물여부(문마다)를 출입문 카드 안에 같이 표시
+function accInner(r) {
+  var f = accForm(r).filter(function (x) { return x.key !== 'block'; }); if (!f.length) return '';
+  var u = accFix(uxOf(r));
+  return chips(f, u, function (k, v) { upd(function (x) { var w = uxOf(x), was = w.acc; w[k] = v; if (k === 'acc' && was === '미설치' && v !== '미설치') w.emgDoor = '가능'; accFix(w); }); });
 }
+
 function uxCard(r) {
   var f = uxForm(r); if (!f.length) return ''; uxOf(r);
   return '<section class="card"><div class="grid2">' + chips(f, r.ux, function (k, v) { upd(function (x) { uxOf(x)[k] = v; }); }) + '</div></section>';
@@ -410,7 +408,7 @@ var BASE_NAME = { '샤워실(남)': '남자샤워실', '샤워실(여)': '여자
 function isGeneral(t) { return !SIMPLE[t]; }
 function newDoor() { return { shape: '미닫이', speed: '적용', pinch: '완충재', glass: '유리 없음', film: '미적용', sight: '적용', floorVis: '해당없음', step: '없음', protrude: '없음' }; }
 function newWin(f) { return { has: '있음', ground: f === '1층' || f === LOBBY ? '지상층' : '지상층 아님', measure: '없음' }; }
-function newCor() { return { shape: 'ㅡ자형', type: '편복도', emerg: '없음', link: '연계', wSide: '1.8m 미만', wMid: '2.4m 미만', wSideU: '1.2m 이상', wMidU: '1.5m 이상', obst: '없음', step: '해당없음', eWall: '양호', eCol: '양호', eFurn: '양호' }; }
+function newCor() { return { shape: 'ㅡ자형', type: '편복도', emerg: '없음', link: '연계', wSide: '1.8m 미만', wMid: '2.4m 미만', wSideU: '1.2m 이상', wMidU: '1.5m 이상', obst: '없음', step: '해당없음', eWall: '양호', eCol: '해당없음', eFurn: '해당없음' }; }
 function newStair() { return { nonslip: '설치', nonslipCare: '양호', edge: '적용', riser: '양호', tread: '양호', baluster: '양호', rail: '양호', top: '해당없음', wStair: '양호', wLand: '양호' }; }
 function rid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function makeRoom(bldg, floor, name, type, order) {
@@ -725,7 +723,7 @@ function setOutCount(group, n) {
 function outAside() {
   var list = outList().map(function (r) {
     var n = defsOf(r).filter(function (x) { return !x.rec; }).length;
-    return btn('room two' + (r.id === S.cur ? ' on' : ''), '<span class="nm"><strong>' + esc(r.name) + '</strong><span>' + esc(((outSec(r.type) || {}).sub || '') + ' · 사진 ' + r.photos.length) + '</span></span><span class="pw"><span class="pill ' + (n ? 'ng' : 'ok') + '">' + (n ? '미흡 ' + n : '이상 없음') + '</span>' + doneTag(r) + '</span>',
+    return btn('room two' + (r.id === S.cur ? ' on' : ''), '<span class="nm"><strong>' + esc(r.name) + '</strong><span>' + esc(((outSec(r.type) || {}).sub || '') + ' · 사진 ' + r.photos.length + (r.memo && r.memo.trim() ? ' · ✎' : '')) + '</span></span><span class="pw"><span class="pill ' + (n ? 'ng' : 'ok') + '">' + (n ? '미흡 ' + n : '이상 없음') + '</span>' + doneTag(r) + '</span>',
       function () { S.cur = r.id; render(); });
   }).join('');
   return '<aside><div class="ahd"><span class="tt"><span class="bchip">외부환경</span>학교 전체 (' + outList().length + ')</span></div><div class="list">' + list + '</div>' +
@@ -884,7 +882,8 @@ var S = {
 };
 
 function lsGet(k) { if (saveT && k.indexOf('rc:') === 0) flushSave(); try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
-function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+var lsWarned = false;
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { if (!lsWarned && typeof toast === 'function') { lsWarned = true; toast('기기 저장 공간이 가득 차 입력값을 저장하지 못했습니다. 끝난 프로젝트를 백업한 뒤 삭제하세요', 8000); } } } // 예전엔 조용히 실패 → 이제 알림
 // 저장은 0.3초 모아서 한 번에 (연속으로 누를 때 기기 부담 줄이기) · 앱 전환/닫기/다른 데이터 읽기 전에는 즉시 저장
 var saveT = null;
 function saveLocal() { if (!S.project) return; clearTimeout(saveT); saveT = setTimeout(saveNow, 300); }
@@ -1015,8 +1014,9 @@ function delRound() {
 // ───────────── 동작 ─────────────
 function here() {
   var list = Object.keys(S.rooms).map(function (k) { return S.rooms[k]; }).filter(function (r) { return r.bldg === S.bldg && r.floor === S.floor; });
-  var rank = function (r) { return r.type === '외벽' ? 2 : (r.type === '복도' ? 1 : 0); };
-  return list.sort(function (a, b) { return rank(a) - rank(b) || a.order - b.order; });
+  var rank = function (r) { return r.type === '외벽' ? 3 : r.type === '복도' ? 2 : r.type === '계단' ? 1 : 0; }; // 일반 실 → 계단실(번호순) → 복도
+  var no = function (r) { var m = /(\d+)\D*$/.exec(r.name || ''); return m ? +m[1] : 0; };
+  return list.sort(function (a, b) { return rank(a) - rank(b) || (a.type === '계단' && b.type === '계단' ? no(a) - no(b) : 0) || a.order - b.order; });
 }
 function suggest(type) {
   var same = here().filter(function (r) { return r.type === type; });
@@ -1048,7 +1048,12 @@ function addRoom(type) {
 // 실 점검 완료 표시 (왼쪽 목록에 '완료')
 function doneTag(r) { return r.done ? '<span class="pill done">완료</span>' : ''; }
 function doneBtn(r, st) { return btn('hb' + (r.done ? ' done' : ''), r.done ? '✓ 완료됨' : '완료', function () { upd(function (x) { x.done = !x.done; }); if (r.done) toast(r.name + ' 완료'); }, ' title="' + (r.done ? '누르면 완료 취소' : '이 실 점검을 마쳤으면 누르세요') + '"' + (st ? ' style="' + st + '"' : '')); }
-function upd(fn) { var r = S.rooms[S.cur]; if (!r) return; fn(r); markDirty(r.id); render(); }
+function upd(fn) {
+  var r = S.rooms[S.cur]; if (!r) return; var was = r.done;
+  fn(r);
+  if (r.doneCopied) { if (r.done !== was) r.doneCopied = false; else if (r.done) { r.done = false; r.doneCopied = false; toast('가져온 값을 수정해서 완료 표시를 풀었습니다'); } } // 가져온 '완료'는 수정하면 풀림
+  markDirty(r.id); render();
+}
 function cur() { var r = S.rooms[S.cur]; if (S.mod === 'outdoor') return r || null; return r && r.bldg === S.bldg && r.floor === S.floor ? r : null; }
 
 // ───────────── 화면 ─────────────
@@ -1095,14 +1100,14 @@ function render() {
   var sc2 = document.querySelector('.scroll'); if (sc2) sc2.scrollTop = st;
 }
 // 심사 구분 · 시설안전 / 실내환경안전(지금까지 만든 점검) / 외부환경안전
-var MODS = [['facility', '시설안전<br>심사'], ['indoor', '실내환경안전<br>심사'], ['outdoor', '외부환경안전<br>심사']];
+var MODS = [['facility', '시설안전'], ['indoor', '실내환경안전'], ['outdoor', '외부환경안전']];
 function setMod(m) { S.mod = m; lsSet('rc:mod', m); if (S.indRooms) { S.rooms = setOf(m); if (S.cur && !S.rooms[S.cur]) S.cur = null; if (m === 'outdoor') ensureOut(); S.pick = null; S.confirmDel = false; S.confirmDelAll = false; if (m === 'facility' || m === 'indoor') ensureAuto(); } }
 function modBtns() {
   if (!S.project) return '';
   return '<span class="mods" role="group" aria-label="심사 구분">' + MODS.map(function (m) { return btn('mod' + (S.mod === m[0] ? ' on' : ''), m[1], function () { setMod(m[0]); render(); }); }).join('') + '</span>';
 }
 function modPage() {
-  var nm = S.mod === 'facility' ? '시설안전 심사' : '외부환경안전 심사';
+  var nm = S.mod === 'facility' ? '시설안전' : '외부환경안전';
   var tab = { input: '실별 입력', score: '동별 점수표', result: '현장심사기록지', table: '데이터 표 · 백업' }[S.view] || '';
   return '<div class="empty"><div><p class="note" style="margin:0 0 4px;font-weight:700">' + esc(nm) + ' · ' + esc(tab) + '</p><p style="font-size:18px;font-weight:800;margin:0 0 6px">아직 구현되지 않은 화면입니다</p><p class="note" style="margin:0">지금은 [실내환경안전 심사]에서 점검·점수표·결과·백업을 사용하세요.</p></div></div>';
 }
@@ -1119,7 +1124,7 @@ function topbar() {
   return '<header class="top"><label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#CBD5E1">프로젝트<select id="projSel" aria-label="프로젝트">' + (opts || '<option>-</option>') + '</select></label>' + roundSel() +
     btn('add', '+ 새 프로젝트', openNewProject, ' style="background:transparent;color:#E2E8F0;border-color:#64748B"') +
     (S.project && projectInfo(S.project) ? btn('add', '− 프로젝트 삭제', function () { S.confirmDelProj = true; render(); }, ' style="background:transparent;color:#FCA5A5;border-color:#7F1D1D"') : '') +
-    '<span class="net" style="' + bg + '"><i style="background:#0284C7"></i>' + esc(label) + '</span>' + bk + modBtns() +
+    '<span class="net" style="' + bg + '"><i style="background:#0284C7"></i>' + esc(label) + '</span>' + bk + (S.project ? '<span style="flex-basis:100%;height:0"></span>' : '') + modBtns() + // 분야 버튼은 프로젝트 아래 줄 왼쪽
     (S.project ? '<nav class="tabs">' + [['input', '실별 입력'], ['score', '동별 점수표'], ['result', '현장심사기록지'], ['table', '데이터 표 · 백업']].map(function (t) {
       return btn('tab' + (S.view === t[0] ? ' on' : ''), t[1], function () { S.view = t[0]; render(); });
     }).join('') + '</nav>' : '') + '</header>' + inst + delProjBar() + delRoundBar();
@@ -1142,17 +1147,18 @@ function aside() {
   var h = here();
   var list = h.map(function (r) {
     var n = defsOf(r).filter(function (x) { return !x.rec; }).length;
-    var meta = (r.ocr ? '가명칭 · ' : '') + r.type + (!r.fac && isGeneral(r.type) && r.type !== '계단' ? ' · 문 ' + r.doors.length + '개' : '') + ' · 사진 ' + r.photos.length;
+    var meta = (r.ocr ? '가명칭 · ' : '') + r.type + (!r.fac && isGeneral(r.type) && r.type !== '계단' ? ' · 문 ' + r.doors.length + '개' : '') + ' · 사진 ' + r.photos.length + (r.memo && r.memo.trim() ? ' · ✎' : '');
     return btn('room' + (r.id === S.cur ? ' on' : '') + (S.pick && r.id !== S.pick ? ' pick' : ''), '<span class="nm"><strong>' + esc(r.name) + '</strong><span>' + esc(meta) + '</span></span><span class="pw"><span class="pill ' + (n ? 'ng' : 'ok') + '">' + (n ? '미흡 ' + n : '이상 없음') + '</span>' + doneTag(r) + '</span>',
       function () { if (S.pick) { pickFrom(r); return; } S.cur = r.id; S.door = 0; S.confirmDel = false; render(); });
   }).join('');
   return '<aside><div class="ahd"><span class="tt"><span class="bchip" title="' + esc(S.bldg) + '">' + esc(S.bldg) + '</span>' + esc(S.floor === COMMON ? (S.mod === 'facility' ? '외부 (동 전체)' : '외벽 (동 전체)') : S.floor) + ' (' + h.length + ')</span>' +
     (h.length && S.floor !== COMMON && S.floor !== ROOF ? btn('hb sm', '층 복사', openCopyFloor) : '') +
     (h.length ? btn('hb red sm', '전체실 삭제', function () { S.confirmDelAll = true; S.confirmDel = false; S.pick = null; render(); }) : '') +
-    (cur() ? btn('hb red sm', '실 삭제', function () { S.confirmDel = true; S.confirmDelAll = false; S.pick = null; render(); }) : '') + '</div>' +
+    (cur() ? btn('hb sm' + (S.pick === S.cur ? ' blue' : ''), S.pick === S.cur ? '가져올 실 선택…' : '값 가져오기', function () { S.pick = S.pick === S.cur ? null : S.cur; S.confirmDel = false; render(); }, ' title="다른 실 값 가져오기"') +
+      btn('hb red sm', '실 삭제', function () { S.confirmDel = true; S.confirmDelAll = false; S.pick = null; render(); }) : '') + '</div>' +
     '<div class="list">' + (list || '<p class="note" style="padding:12px">아직 입력한 실이 없습니다.</p>') + '</div>' +
     (S.mod === 'facility' && S.floor === COMMON ? '<div class="adds"><p class="note" style="margin:0">외부는 동마다 한 번 평가합니다. 사진도 이 화면에서 찍으면 동 외부로 저장됩니다.</p></div>' :
-     S.mod === 'facility' ? '<div class="adds"><div class="t">실 추가 · 시설안전 심사</div><div class="facgrid">' + FAC_ADD.map(function (t) { var sg = suggest(t); return btn('ab', '<strong>' + esc(t) + '</strong>' + (sg !== t ? '<span>' + esc(sg) + '</span>' : ''), function () { addRoom(t); }); }).join('') + '</div></div>' :
+     S.mod === 'facility' ? '<div class="adds"><div class="t">실 추가 · 시설안전</div><div class="facgrid">' + FAC_ADD.map(function (t) { var sg = suggest(t); return btn('ab', '<strong>' + esc(t) + '</strong>' + (sg !== t ? '<span>' + esc(sg) + '</span>' : ''), function () { addRoom(t); }); }).join('') + '</div></div>' :
       S.floor === COMMON ? '<div class="adds"><p class="note" style="margin:0">외벽은 동마다 한 번 평가합니다. 사진도 이 화면에서 찍으면 동 외벽으로 저장됩니다.</p></div>' :
       '<div class="adds"><div class="t">실 추가 · 누르면 이름이 자동으로 붙습니다</div><div class="addgrid"><div class="addmain">' +
       (function () { // 대학교: 체육관 평가 없음 → 버튼 빼고, 남은 홀수 칸은 마지막 버튼을 가로로 넓게
@@ -1168,7 +1174,7 @@ function mainPanel() {
   var gen = !r.fac && !r.out && isGeneral(r.type);
   var h = '<main><div class="rh"><div style="display:flex;flex-direction:column;flex:1 1 auto;min-width:0"><span class="meta">' + esc(r.out ? '외부환경안전 · 학교 전체' : r.bldg + ' ' + (r.floor === COMMON ? (r.fac ? '외부' : '외벽') : r.floor) + ' · ' + (r.ocr ? '실명판 인식 가명칭 · ' : '') + r.type) + (r.updatedAt ? ' · 수정 ' + esc(shortTime(r.updatedAt)) : '') + '</span>' +
     '<input id="roomName" aria-label="실 이름" value="' + esc(r.name) + '"></div>' +
-    (r.out ? '' : btn('hb' + (S.pick === r.id ? ' blue' : ''), S.pick === r.id ? '가져올 실을 고르세요…' : '다른 실 값 가져오기', function () { S.pick = S.pick === r.id ? null : r.id; S.confirmDel = false; render(); }) + btn('hb', '기본값으로', resetRoom)) + (gen ? '' : doneBtn(r, 'min-width:110px')) + '</div>';
+    (r.out ? '' : btn('hb', '기본값으로', resetRoom)) + (gen ? '' : doneBtn(r, 'min-width:110px')) + '</div>';
   if (S.confirmDel) h += '<div class="confirm" role="alert"><strong>' + esc(r.name) + '</strong><span>을(를) 삭제할까요? 입력 내용과 사진 기록 ' + r.photos.length + '장이 함께 지워집니다.</span>' +
     btn('hb', '삭제', delRoom, ' style="margin-left:auto;background:#B91C1C;color:#fff;border-color:#B91C1C"') + btn('hb', '취소', function () { S.confirmDel = false; render(); }) + '</div>';
   h += '<div class="scroll">';
@@ -1187,9 +1193,8 @@ function mainPanel() {
         (d ? btn('add', '복사', function () { upd(function (x) { x.doors.push(clone(x.doors[di])); S.door = x.doors.length - 1; }); }, ' style="border-style:solid"') : '') +
         (r.doors.length > 1 ? btn('add', '삭제', function () { upd(function (x) { x.doors.splice(di, 1); S.door = Math.max(0, di - 1); }); }, ' style="border:0;color:#B91C1C;background:transparent"') : '') + '</div>' +
         (d ? '<div class="grid2">' + (function () { if (d.speed == null) d.speed = '적용'; return ''; })() + chips(doorForm(r), d, function (k, v) { upd(function (x) { x.doors[di][k] = v; if (k === 'shape' && (v === '자동문' || v === '여닫이')) x.doors[di].pinch = '속도제어'; }); }) + (isUni(r.bldg) ? '' : doorBumpGroup(d, di)) + '</div>' : '<p class="note">문이 없습니다. + 추가를 누르세요.</p>') +
-        (isUni(r.bldg) && r.type === '복도' && d ? '<div class="grid2">' + blockGroup(r, di) + '</div>' : '') + '</section>';
+        (d && accForm(r).length ? '<div class="grid2">' + blockGroup(r, di) + accInner(r) + '</div>' : '') + '</section>';
     }
-    h += accCard(r);
     var ws = winState(r.win);
     h += '<section class="card"><h3>추락방지조치 <span class="badge b-' + ws + '">' + { na: '해당없음', good: '양호', bad: '미흡' }[ws] + '</span></h3><div class="grid2">' +
       chips(WIN_FORM, r.win, function (k, v) { upd(function (x) { x.win[k] = v; }); }) + '</div></section>';
@@ -1214,16 +1219,17 @@ function mainPanel() {
   var nDef = defs.filter(function (x) { return !x.rec; }).length;
   if (r.type !== '외벽' || r.fac || r.out) h += '<section class="card defs"><h3>미흡 항목 <small>' + nDef + '건' + (defs.length > nDef ? ' · 권고 ' + (defs.length - nDef) + '건' : '') + '</small></h3>' + (defs.length ? '<ul>' + defs.map(function (x, i) {
     return '<li><b>' + (i && defs[i - 1].where === x.where ? '' : esc(x.where)) + '</b><span>' + esc(x.what) + '</span></li>'; }).join('') + '</ul>' : '<p class="note" style="margin:0;color:#166534">미흡한 항목이 없습니다.</p>') + '</section>';
+  // 메모 (특이사항): 애플펜슬로 칸에 바로 쓰면 아이패드 '손글씨 입력'이 글자로 바꿔 줌
+  h += '<section class="card memo"><h3>메모 <small>특이사항 · 애플펜슬로 칸에 바로 쓰면 글자로 바뀝니다</small></h3><textarea id="memo" rows="3" placeholder="특이사항을 적으세요" aria-label="메모">' + esc(r.memo || '') + '</textarea></section>';
   h += '</div>';
   var hh = here(), idx = hh.indexOf(r), nx = hh[idx + 1];
   var thumbs = r.photos.slice(-4).map(function (p) { var src = localUrls[p.key]; return btn('th', src ? '<img class="th" alt="' + esc(p.name) + '" src="' + esc(src) + '">' : '', function () { openPhoto(r, p); }, ' style="padding:0;border:0"'); }).join('');
-  var nRoom = r.photos.filter(function (p) { return !p.sign; }).length;
   h += '<div class="bar">' + thumbs + (r.photos.length ? btn('hb allp', '전체 사진 ' + r.photos.length + '장 ›', function () { openGallery(r); }) : '<span class="note">사진 0장</span>') +
     btn('hb dark scanbtn', '실명 글자인식', function () { openScan(r); }, ' style="margin-left:auto"') +
     ((r.files || []).length ? btn('hb', '첨부 ' + r.files.length + '개 ›', function () { openFiles(r); }) : '') +
     '<label class="hb" style="position:relative;overflow:hidden" title="사진 보관함·파일 앱에서 보완자료(사진, PDF) 올리기">자료 업로드<input type="file" accept="image/*,application/pdf,.pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx" multiple data-photo="att" aria-label="보완자료 업로드" style="position:absolute;inset:0;opacity:0"></label>' +
     '<label class="hb syscam" style="position:relative;overflow:hidden" title="아이패드 기본 카메라로 한 장씩">기본 카메라<input type="file" accept="image/*" capture="environment" data-photo="room" aria-label="기본 카메라로 촬영" style="position:absolute;inset:0;opacity:0"></label>' +
-    btn('shoot', CAM + '<span style="display:flex;flex-direction:column;line-height:1.2;text-align:left">연속 촬영<span style="font-size:11px;font-weight:400;color:#DBEAFE">' + esc(photoFileName(r, nRoom + 1, false)) + '</span></span>', function () { openCam(r); }) + '</div></main>';
+    btn('shoot', CAM + '<span style="display:flex;flex-direction:column;line-height:1.2;text-align:left">연속 촬영<span style="font-size:11px;font-weight:400;color:#DBEAFE">' + esc(photoFileName(r, nextPhotoNo(r, false), false)) + '</span></span>', function () { openCam(r); }) + '</div></main>';
   return h;
 }
 // 대학교 계단: 난간살 없음 · 난간높이 85cm · 개방 120cm/최상층 150cm · 유효너비 120cm(감점)
@@ -1332,7 +1338,7 @@ function copyFloorTo(src, f) {
   tgt.forEach(function (r) { if (isBlankRoom(r)) delete S.rooms[r.id]; });
   var base = Date.now();
   src.forEach(function (r, i) {
-    var c = clone(r); c.id = rid(); c.floor = f; c.photos = []; c.files = []; c.done = false; c.order = base + i; c.updatedAt = new Date().toISOString();
+    var c = clone(r); c.id = rid(); c.floor = f; c.photos = []; c.files = []; c.done = false; delete c.memo; c.order = base + i; c.updatedAt = new Date().toISOString();
     if (c.win && r.win && r.win.ground === newWin(r.floor).ground) c.win.ground = newWin(f).ground;
     S.rooms[c.id] = c;
   });
@@ -1376,11 +1382,12 @@ function delAllRooms() {
   toast(S.bldg + ' ' + S.floor + '의 실 ' + h.length + '개를 삭제했습니다'); render();
 }
 function backTo(t) { S.bldg = t.bldg; S.floor = t.floor; S.cur = t.id; S.door = 0; saveLocal(); render(); }
+function copyDone(src, t) { t.done = !!src.done; t.doneCopied = !!src.done; } // 완료도 같이 · 이후 수정하면 upd()에서 풀림
 function pickFrom(src) {
   var t = S.rooms[S.pick]; S.pick = null;
   if (!t) { render(); return; }
   if (src.id === t.id) { backTo(t); return; }
-  if (src.fac || t.fac) { if (src.type !== t.type) { toast(src.name + '은(는) 실 종류가 달라 가져올 수 없습니다'); backTo(t); return; } t.f = clone(src.f || newFac(t.type)); markDirty(t.id); toast(src.name + ' 값을 가져왔습니다'); backTo(t); return; }
+  if (src.fac || t.fac) { if (src.type !== t.type) { toast(src.name + '은(는) 실 종류가 달라 가져올 수 없습니다'); backTo(t); return; } t.f = clone(src.f || newFac(t.type)); copyDone(src, t); markDirty(t.id); toast(src.name + ' 값을 가져왔습니다' + (t.done ? ' (완료 포함)' : '')); backTo(t); return; }
   if (isGeneral(src.type) !== isGeneral(t.type)) { toast(src.name + '은(는) 점검표 종류가 달라 가져올 수 없습니다'); backTo(t); return; }
   if (isGeneral(t.type)) {
     t.area = src.area; t.fin = clone(src.fin);
@@ -1389,15 +1396,23 @@ function pickFrom(src) {
     if (t.type === src.type) { t.cor = clone(src.cor); t.stair = clone(src.stair); if (src.gym) t.gym = clone(src.gym); }
     if (t.type === '도서관' && src.type === '도서관' && src.lib) t.lib = clone(src.lib);
     if (isWcLike(t.type) && isWcLike(src.type) && src.wc) t.wc = clone(src.wc);
+    if (src.ux) t.ux = clone(src.ux); // 대학교 출입관리시스템·실별 추가항목
+    if (src.open) t.open = clone(src.open); // 추락방지조치(개구부)
   } else { for (var k in t.res) if (src.res && src.res[k]) t.res[k] = src.res[k]; }
-  markDirty(t.id); toast(src.bldg + ' ' + src.floor + ' ' + src.name + '의 입력값을 가져왔습니다'); backTo(t);
+  if (src.top && isRoofLike(src.type) && isRoofLike(t.type)) t.top = clone(src.top); // 옥상 난간
+  if (src.wl && src.type === '외벽' && t.type === '외벽') t.wl = clone(src.wl); // 외벽 마감재료 길이
+  copyDone(src, t); markDirty(t.id); toast(src.bldg + ' ' + src.floor + ' ' + src.name + '의 입력값을 가져왔습니다' + (t.done ? ' (완료 포함)' : '')); backTo(t);
 }
-function resetRoom() { upd(function (x) { if (x.fac) { x.f = newFac(x.type); return; } var n = makeRoom(x.bldg, x.floor, x.name, x.type, x.order); ['area', 'doors', 'win', 'fin', 'cor', 'stair', 'gym', 'wc', 'lib', 'res'].forEach(function (k) { x[k] = n[k]; }); }); }
+function resetRoom() { upd(function (x) { if (x.fac) { x.f = newFac(x.type); return; } var n = makeRoom(x.bldg, x.floor, x.name, x.type, x.order); ['area', 'doors', 'win', 'fin', 'cor', 'stair', 'gym', 'wc', 'lib', 'res'].forEach(function (k) { x[k] = n[k]; }); delete x.ux; delete x.open; delete x.top; if (x.wl) x.wl = { total: 100, a: 0, b: 0 }; }); }
 function delRoom() {
   var r = cur(), hh = here(), i = hh.indexOf(r), go = hh[i - 1] || hh[i + 1];
   delMedia(r); delete S.rooms[r.id]; S.cur = go ? go.id : null; S.confirmDel = false; touchData(); saveLocal(); toast(r.name + ' 삭제됨'); render();
 }
 // ───────────── 사진 · 실명판 ─────────────
+function nextPhotoNo(r, sign) {
+  var mx = 0; (r.photos || []).forEach(function (p, i) { if (!!p.sign !== !!sign) return; var m = /_(\d+)\.\w+$/.exec(p.name || ''); mx = Math.max(mx, m ? +m[1] : i + 1); });
+  return mx + 1;
+}
 function photoFileName(r, n, sign) {
   return safe((sign ? '실명판_' : '') + r.bldg + '_' + (r.floor === COMMON ? '' : r.floor + '_') + r.name + '_' + String(n).padStart(3, '0') + '.jpg');
 }
@@ -1406,8 +1421,7 @@ function savePhotos(r, files, sign) {
   var keys = [];
   var jobs = files.map(function (f, i) {
     var key = 'p' + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 5);
-    var n = r.photos.filter(function (p) { return !!p.sign === !!sign; }).length + 1;
-    var name = photoFileName(r, n, sign);
+    var name = photoFileName(r, nextPhotoNo(r, sign), sign);
     r.photos.push(sign ? { key: key, name: name, sign: true } : { key: key, name: name });
     keys.push(key);
     return f.arrayBuffer().then(function (buf) {
@@ -1478,7 +1492,7 @@ function openCam(r) {
     '<div class="camerr" id="camE" style="display:none"></div>';
   document.body.appendChild(ov);
   var v = document.getElementById('camV'), taken = 0, busy = false;
-  var info = function () { var n = r.photos.filter(function (p) { return !p.sign; }).length; document.getElementById('camN').textContent = '이번에 ' + taken + '장 · 다음 ' + photoFileName(r, n + 1, false); };
+  var info = function () { document.getElementById('camN').textContent = '이번에 ' + taken + '장 · 다음 ' + photoFileName(r, nextPhotoNo(r, false), false); };
   info();
   var close = function () { if (camStream) { camStream.getTracks().forEach(function (t) { t.stop(); }); camStream = null; } ov.remove(); render(); if (taken) toast(taken + '장 저장했습니다'); };
   document.getElementById('camD').onclick = close;
@@ -1493,8 +1507,7 @@ function openCam(r) {
     var f = document.getElementById('camF'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); // 찰칵 깜빡임
     c.toBlob(function (blob) {
       if (!blob) { busy = false; return; }
-      var n = r.photos.filter(function (p) { return !p.sign; }).length;
-      var file = new File([blob], photoFileName(r, n + 1, false), { type: 'image/jpeg' });
+      var file = new File([blob], photoFileName(r, nextPhotoNo(r, false), false), { type: 'image/jpeg' });
       savePhotos(r, [file], false).then(function (keys) {
         taken++; info(); var u = localUrls[keys[0]];
         if (u) document.getElementById('camT').innerHTML = '<img alt="" src="' + esc(u) + '">';
@@ -1547,8 +1560,7 @@ function movePhotos(r, t, list) {
   r.photos = r.photos.filter(function (p) { return !keys[p.key]; });
   var saved = savedKeys();
   var jobs = list.map(function (p) {
-    var n = t.photos.filter(function (x) { return !!x.sign === !!p.sign; }).length + 1;
-    var nm = photoFileName(t, n, p.sign);
+    var nm = photoFileName(t, nextPhotoNo(t, p.sign), p.sign);
     t.photos.push(Object.assign({}, p, { name: nm, fn: undefined }));
     delete saved[p.key]; // 새 실 이름으로 다시 저장되도록
     return idbGet(p.key).then(function (x) {
@@ -1689,21 +1701,34 @@ function exportModal(title, build) {
     if (!files.length) { xs.innerHTML = '<b>완료</b> · ' + esc(res.msg || ''); return; }
     xs.innerHTML = '<b>준비 완료</b> · 파일 ' + files.length + '개 · ' + mb(tot) + (res.msg ? ' · ' + esc(res.msg) : '');
     var h = '<div class="dl">';
-    var one = files.length === 1;
-    if (canShareFiles(files.slice(0, 1))) h += one ? '<button type="button" class="hb blue" data-sh="0">공유 → "파일에 저장" (권장)</button>'
+    var one = files.length === 1, canSh = canShareFiles(files.slice(0, 1));
+    // 여러 개일 때: 같은 자리 버튼 하나만 계속 누르면 위에서부터 차례로 저장 (아이패드는 파일마다 한 번 눌러야 공유창이 열림)
+    if (!one) h += canSh ? '<button type="button" class="hb blue" id="xall" style="font-size:16px;min-height:52px">▶ 순서대로 저장 · 1 / ' + files.length + ' 번 파일</button>'
+      : '<button type="button" class="hb blue" id="xall" style="font-size:16px;min-height:52px">↓ 모두 순서대로 다운로드 (' + files.length + '개)</button>';
+    if (canSh) h += one ? '<button type="button" class="hb blue" data-sh="0">공유 → "파일에 저장" (권장)</button>'
       : files.map(function (f, i) { return '<button type="button" class="hb blue" data-sh="' + i + '">' + (i + 1) + ' / ' + files.length + ' 공유 → 파일에 저장</button>'; }).join(''); // 여러 개는 하나씩 (한꺼번에 넘기면 메모리 부족으로 꺼짐)
     files.forEach(function (f, i) { var u = URL.createObjectURL(f); urls.push(u); h += '<a class="hb" data-dl="' + i + '" href="' + u + '" download="' + esc(f.name) + '">↓ ' + esc(f.name) + ' (' + mb(f.size) + ')</a>'; });
     h += '</div><p class="note" style="margin:0 0 6px">공유 화면에서 <b>파일에 저장</b>을 누르고 <b>나의 iPad</b> 안의 폴더(예: 현장심사)를 골라 저장하세요. 이 앱을 지워도 그 파일은 남습니다.</p>';
     xo.innerHTML = h;
-    var shared = {};
+    var shared = {}, all = document.getElementById('xall');
+    var nextUnshared = function () { for (var i = 0; i < files.length; i++) if (!shared[i]) return i; return -1; };
+    var setAll = function () { if (!all) return; var n = nextUnshared(); if (n < 0) { all.textContent = '✓ ' + files.length + '개 모두 저장했습니다'; all.disabled = true; all.classList.remove('blue'); } else if (canSh) all.textContent = '▶ ' + (Object.keys(shared).length ? '다음 저장' : '순서대로 저장') + ' · ' + (n + 1) + ' / ' + files.length + ' 번 파일'; };
+    if (all) all.onclick = function () {
+      if (canSh) { var n = nextUnshared(); if (n >= 0) xo.querySelector('[data-sh="' + n + '"]').click(); return; }
+      all.disabled = true; var k = 0; // PC: 하나씩 차례로 다운로드 (브라우저가 '여러 파일 다운로드 허용'을 물으면 허용)
+      (function go() { if (k >= files.length) { all.textContent = '✓ 다운로드 ' + files.length + '개 시작함'; if (res.after) res.after(); return; }
+        all.textContent = '↓ 다운로드 중 ' + (k + 1) + ' / ' + files.length; xo.querySelector('[data-dl="' + k + '"]').click(); k++; setTimeout(go, 1200); })();
+    };
     Array.prototype.forEach.call(xo.querySelectorAll('[data-sh]'), function (b) { b.onclick = function () {
       var i = +b.getAttribute('data-sh'), lbl = b.textContent, fin = false;
       b.textContent = '공유 화면 여는 중… (' + mb(files[i].size) + ')'; b.disabled = true;
       var slow = setTimeout(function () { if (!fin) { b.textContent = lbl; b.disabled = false; toast('공유 화면이 안 뜨면 아래 ↓ ' + (i + 1) + '번 링크로 저장하세요'); } }, 20000);
       navigator.share({ files: [files[i]], title: title }).finally(function () { fin = true; clearTimeout(slow); b.disabled = false; }).then(function () {
         shared[i] = 1; if (res.afterPart) res.afterPart(i); b.textContent = '✓ ' + (one ? '저장했습니다' : (i + 1) + ' / ' + files.length + ' 저장함'); b.classList.remove('blue');
+        var nx = nextUnshared();
         if (Object.keys(shared).length === files.length) { if (res.after) res.after(); toast(one ? '저장했습니다' : '파일 ' + files.length + '개 모두 저장했습니다'); }
-        else toast((i + 1) + '번째 저장 · 다음 파일도 저장하세요');
+        else toast((i + 1) + '번째 저장 · 위 ▶ 버튼을 다시 누르면 ' + (nx + 1) + '번 저장');
+        setAll();
       }).catch(function (e) { b.textContent = lbl; if (!e || e.name !== 'AbortError') toast('공유가 안 되면 아래 ↓ 버튼으로 저장하세요'); });
     }; });
     Array.prototype.forEach.call(xo.querySelectorAll('[data-dl]'), function (a) { a.addEventListener('click', function () { if (res.afterPart) res.afterPart(+a.getAttribute('data-dl')); if (res.after && files.length === 1) res.after(); }); });
@@ -1783,6 +1808,12 @@ function backupJson() {
 }
 // 사진 저장 여부: 공유/다운로드가 끝난 사진 key 목록 (다음엔 새 사진만)
 function savedKeys() { return lsGet('rc:photoSaved') || {}; }
+function pruneSaved() { // 지운 사진의 '저장함' 표시 정리 (기록이 끝없이 쌓이지 않게)
+  var m = savedKeys(), live = {}, n0 = Object.keys(m).length; if (!n0) return;
+  S.projects.forEach(function (p) { unitsOf(p).forEach(function (u) { var d = unitData(u) || {};
+    ['rooms', 'frooms', 'orooms'].forEach(function (k) { var R = d[k] || {}; Object.keys(R).forEach(function (id) { (R[id].photos || []).concat(R[id].files || []).forEach(function (ph) { if (m[ph.key]) live[ph.key] = 1; }); }); }); }); });
+  if (Object.keys(live).length < n0) lsSet('rc:photoSaved', live);
+}
 function markSaved(keys) { var m = savedKeys(); keys.forEach(function (k) { m[k] = 1; }); lsSet('rc:photoSaved', m); }
 function unsavedCount(mod) { // 지금 프로젝트·차수·분야에서 아직 파일 앱에 저장 안 한 사진·첨부 수
   var m = savedKeys(), n = 0, d = unitData(S.project) || {};
@@ -1861,7 +1892,7 @@ function shareBatch(bt, btn, mod) {
 }
 // 저장 · 불러오기 화면 (상단 저장 버튼) · 분야별로 따로
 function openSavePanel(mod) {
-  saveLocal(); mod = MOD_NAME[mod] ? mod : S.mod;
+  saveLocal(); pruneSaved(); mod = MOD_NAME[mod] ? mod : S.mod;
   var u = S.project, l = unitLabel(u), m = document.getElementById('modal'), fn = MOD_NAME[mod];
   var bAt = bAtOf(mod), dAt = dAtOf(mod), need = dAt && (!bAt || dAt > bAt);
   var path = '<b>현장심사 / ' + esc(l.proj) + ' / ' + esc(l.round) + ' / ' + esc(fn) + '</b>';
@@ -2063,7 +2094,7 @@ function importBackup(input) {
 function allRooms() { return Object.keys(S.rooms).map(function (k) { return S.rooms[k]; }).sort(function (a, b) { return a.bldg === b.bldg ? (floorNum(a.floor) - floorNum(b.floor) || a.order - b.order) : (a.bldg < b.bldg ? -1 : 1); }); }
 // 분야별 표 열: 실내환경안전은 영역·문, 시설안전은 동·층·실, 외부환경안전은 구분·항목
 function tableCols(mod) {
-  var com = [['사진', function (r) { return (r.photos || []).length; }, 'c'], ['미흡', function (r, d) { return nd(d); }, 'n'], ['미흡 내용', function (r, d) { return d.map(function (x) { return x.where + ' · ' + x.what; }).join('\n'); }, 'l'], ['최종수정', function (r) { return localTime(r.updatedAt); }]];
+  var com = [['사진', function (r) { return (r.photos || []).length; }, 'c'], ['미흡', function (r, d) { return nd(d); }, 'n'], ['미흡 내용', function (r, d) { return d.map(function (x) { return x.where + ' · ' + x.what; }).join('\n'); }, 'l'], ['메모', function (r) { return r.memo || ''; }, 'l'], ['최종수정', function (r) { return localTime(r.updatedAt); }]];
   if (mod === 'outdoor') return [['구분', function (r) { return r.type; }], ['항목', function (r) { return r.name; }, 'b']].concat(com);
   var loc = [['동', function (r) { return r.bldg; }], ['층', function (r) { return r.floor === COMMON ? (mod === 'facility' ? '외부' : '외벽') : r.floor; }], ['실명', function (r) { return r.name + (r.ocr ? ' (가명칭)' : ''); }, 'b'], ['종류', function (r) { return r.type; }]];
   if (mod === 'facility') return loc.concat(com);
@@ -2118,12 +2149,12 @@ function scoreRows(b) {
   var inArea = function (a) { return function (r) { return r.area === a; }; }; // B-1-1: 영역 그대로 (관리행정영역 제외)
   // B-1-1
   var G1 = 'B-1-1|추락방지 조치';
-  var win = gen.filter(function (r) { return evalOn(r.win); }); // 계단 포함
-  row(G1, '(교수학습영역) 창호추락방지 120cm이하', 3, win.filter(inArea('교수학습영역')), function (r) { return winState(r.win) === 'good'; });
-  row(G1, '(지원영역) 창호추락방지 120cm이하', 2, win.filter(inArea('지원영역')), function (r) { return winState(r.win) === 'good'; });
+  var win = gen.filter(function (r) { return evalOn(r.win) || oneStory(r.bldg); }); // 계단 포함 · 단층건물은 실이 있으면 대상
+  row(G1, '(교수학습영역) 창호추락방지 120cm이하', 3, win.filter(inArea('교수학습영역')), winOk);
+  row(G1, '(지원영역) 창호추락방지 120cm이하', 2, win.filter(inArea('지원영역')), winOk);
   var openIn = function (a) { return gen.filter(function (r) { return r.area === a && openOn(r); }); };
   row(G1, '(지원영역) 공간추락방지 난간', 1, openIn('지원영역'), function (r) { return r.open.rail === '1.2m 이상'; }, { note: '2개층 OPEN구간' });
-  row(G1, '(공용영역) 창호추락방지 120cm이하', 2, win.filter(inArea('공용영역')), function (r) { return winState(r.win) === 'good'; });
+  row(G1, '(공용영역) 창호추락방지 120cm이하', 2, win.filter(inArea('공용영역')), winOk);
   row(G1, '(공용영역) 공간추락방지 난간', 5, rooms.filter(function (r) { return isRoofLike(r.type); }).concat(openIn('공용영역')), function (r) { return isRoofLike(r.type) ? rooftop(r).rail === '1.2m 이상' : r.open.rail === '1.2m 이상'; }, { note: '옥상·테라스·OPEN구간' });
   // B-1-2 (문 단위)
   var G2 = 'B-1-2|출입문 개폐 방식에 따른 안전대책';
@@ -2198,14 +2229,17 @@ function scoreFinish(rooms, gen, rows, C) {
   return { rows: rows, crit: C, glass: glassReport(rooms), fin: gen.filter(function (r) { return r.type !== '계단' || true; }) };
 }
 // 대학교 실내환경안전 점수표 (대학교 현장심사 엑셀 기준) · B-2-2 유리, B-2-3 마감재료는 scorePage에서
+// 단층건물(지상 1층만, 지하·로비층 없음): 영역에 실이 있으면 창호추락방지는 무조건 양호
+function oneStory(b) { var F = S.site.floors[b]; return !!F && F.up.length === 1 && !F.down.length && !F.lobby; }
+function winOk(r) { return oneStory(r.bldg) || winState(r.win) === 'good'; }
 function uniScore(rooms, gen, rows, row, C) {
   var ua = function (a) { return function (r) { return uArea(r) === a; }; };
   // B-1-1
   var G1 = 'B-1-1|추락방지 조치';
-  var win = gen.filter(function (r) { return evalOn(r.win); });
+  var win = gen.filter(function (r) { return evalOn(r.win) || oneStory(r.bldg); });
   var openPub = gen.filter(function (r) { return uArea(r) === '공용영역' && openOn(r); });
-  row(G1, '(전용영역) 창호추락방지 120cm이하', 4, win.filter(ua('전용영역')), function (r) { return winState(r.win) === 'good'; });
-  row(G1, '(공용영역) 창호추락방지 120cm이하', 2, win.filter(ua('공용영역')), function (r) { return winState(r.win) === 'good'; });
+  row(G1, '(전용영역) 창호추락방지 120cm이하', 4, win.filter(ua('전용영역')), winOk);
+  row(G1, '(공용영역) 창호추락방지 120cm이하', 2, win.filter(ua('공용영역')), winOk);
   row(G1, '(공용영역) 공간추락방지 난간 120cm 이상', 4, rooms.filter(function (r) { return isRoofLike(r.type); }).concat(openPub), function (r) { return isRoofLike(r.type) ? rooftop(r).rail === '1.2m 이상' : r.open.rail === '1.2m 이상'; }, { note: '옥상·테라스·OPEN구간' });
   // B-1-2 (실 단위: 해당 문이 있는 실만, 그 실의 해당 문이 모두 기준을 만족해야 양호)
   var G2 = 'B-1-2|출입문 개폐 방식에 따른 안전대책';
@@ -2636,6 +2670,11 @@ function toast(t, ms) { var el = document.getElementById('toast'); el.textConten
 window.addEventListener('pagehide', flushSave);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushSave(); });
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](); });
+document.addEventListener('input', function (e) {
+  var t = e.target; if (t.id !== 'memo') return;
+  var r = cur(); if (!r) return;
+  r.memo = t.value; r.updatedAt = new Date().toISOString(); touchData(); saveLocal(); // 글자마다 다시 그리지 않음(펜 입력 끊김 방지)
+});
 document.addEventListener('change', function (e) {
   var t = e.target;
   if (t.id === 'projSel') { switchProject(latestUnit(t.value)); return; }
@@ -2647,6 +2686,7 @@ document.addEventListener('change', function (e) {
   if (t.hasAttribute && t.hasAttribute('data-school')) { if (S.bldg) setSchool(S.bldg, t.value); return; }
   if (t.hasAttribute && t.hasAttribute('data-wl')) { var k = t.getAttribute('data-wl'), n = parseFloat(t.value); if (isNaN(n) || n < 0) n = k === 'total' ? 100 : 0; upd(function (x) { wallLen(x)[k] = n; }); return; }
   if (t.id === 'roomName') { var v = t.value.trim(); if (v) upd(function (x) { x.name = v; x.ocr = false; }); }
+  if (t.id === 'memo') render(); // 다 쓰고 나면 목록의 메모 표시 갱신
 });
 
 // 시작
