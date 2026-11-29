@@ -315,7 +315,17 @@ function uxCard(r) {
   var f = uxForm(r); if (!f.length) return ''; uxOf(r);
   return '<section class="card"><div class="grid2">' + chips(f, r.ux, function (k, v) { upd(function (x) { uxOf(x)[k] = v; }); }) + '</div></section>';
 }
-function corForm(r) { if (isUni(r.bldg)) { uniCor(r.cor); return UNI_COR_FORM; } return COR_FORM; }
+function corForm(r) { if (isUni(r.bldg)) { uniCor(r.cor); return UNI_COR_FORM; } return isKg(r.bldg) ? COR_FORM.filter(function (f) { return f.key !== 'emerg' && f.key !== 'link'; }) : COR_FORM; }
+// ── 유치원: B-3-4 응급통신 평가 안 함 · B-1-3 돌출부는 교수학습·지원(관리행정 포함)·공용영역 모두 평가 ──
+function isKg(b) { return schoolOf(b) === '유치원'; }
+var KG_STEP = { key: 'step', label: '바닥 단차', opts: ['해당없음', '단차(시인성조치)', '단차(시인성조치X)'], bad: ['단차(시인성조치X)'] };
+function kgEdgeOn(r) { return !r.fac && !r.out && isKg(r.bldg) && isGeneral(r.type) && r.type !== '계단' && !isWcLike(r.type); } // 계단·화장실·샤워실은 돌출부 평가 안 함
+function edgeData(r) { // 복도는 복도 값, 나머지 실은 r.edge
+  if (r.type === '복도') return edgeOf(r.cor), r.cor;
+  if (!r.edge) r.edge = { eWall: '양호', eCol: '해당없음', eFurn: '해당없음', step: '해당없음' };
+  return r.edge;
+}
+function kgArea(r) { return r.type === '복도' ? '공용영역' : r.area === '관리행정영역' ? '지원영역' : r.area; }
 var STAIR_FORM = [
   { label: '논슬립', compact: true, rows: [{ key: 'nonslip', name: '설치여부', opts: ['설치', '미설치'], bad: ['미설치'] },
     { key: 'nonslipCare', name: '관리상태', opts: GOOD, bad: ['미흡'], when: function (s) { return s.nonslip === '설치'; } }] },
@@ -358,12 +368,13 @@ function edgeOf(c) {
   var na = EDGE_ITEMS.every(function (k) { return c[k[0]] === '해당없음'; });
   return { bad: bad, na: na };
 }
-function corEdgeGroup(r) {
-  var c = r.cor, e = edgeOf(c);
+function corEdgeGroup(r, items) {
+  var c = r.type === '복도' ? r.cor : edgeData(r), e = edgeOf(c), set = r.type === '복도' ? function (x) { return x.cor; } : function (x) { return x.edge; };
+  items = items || EDGE_ITEMS;
   return '<div class="g" role="group" aria-label="모서리 완충" style="grid-column:1/-1"><span class="l">모서리 완충<small>' + (e.na ? '해당없음' : e.bad.length ? '<b style="color:#9A3412">미흡</b>' : '양호') + '</small></span><div class="opts">' +
-    EDGE_ITEMS.map(function (k) {
+    items.map(function (k) {
       return '<div class="optrow"><em style="width:70px">' + k[1] + '</em>' + ['양호', '미흡', '해당없음'].map(function (o) { var on = c[k[0]] === o, bad = on && o === '미흡';
-        return btn('c' + (bad ? ' bad' : on ? ' on' : ''), o, function () { upd(function (x) { x.cor[k[0]] = o; }); }); }).join('') + '</div>';
+        return btn('c' + (bad ? ' bad' : on ? ' on' : ''), o, function () { upd(function (x) { set(x)[k[0]] = o; }); }); }).join('') + '</div>';
     }).join('') + '</div></div>';
 }
 var GYM_FORM = [
@@ -835,14 +846,15 @@ function defsOf(r) {
   });
   if (openOn(r) && r.open.rail === '1.2m 미만') out.push({ where: 'OPEN구간', what: '2개층 OPEN구간 난간 1.2m 미만' });
   if (r.type === '복도' && uni) { issues(corForm(r), r.cor).forEach(function (x) { out.push({ where: '복도', what: x.replace('바닥 단차 단차(', '바닥 단차(') }); }); if (!cctvOk(r.cor)) out.push({ where: '방범용 CCTV', what: cctvN(r.cor) + '개 (' + r.cor.shape + ' ' + cctvNeed(r.cor) + '개 이상 필요)' }); }
-  else if (r.type === '복도') { issues(COR_FORM, r.cor).forEach(function (x) { out.push({ where: '복도', what: x.replace('바닥 단차 단차(', '바닥 단차(') }); }); var eg = edgeOf(r.cor); if (eg.bad.length) out.push({ where: '복도', what: '모서리 완충 미흡(' + eg.bad.join(', ') + ')' }); }
+  else if (r.type === '복도') { issues(corForm(r), r.cor).forEach(function (x) { out.push({ where: '복도', what: x.replace('바닥 단차 단차(', '바닥 단차(') }); }); var eg = edgeOf(r.cor); if (eg.bad.length) out.push({ where: '복도', what: '모서리 완충 미흡(' + eg.bad.join(', ') + ')' }); }
   if (r.type === '계단') stairDefs(r.stair).forEach(function (x) { if (uni && x.where === '난간살 설치기준') return; out.push(x); });
   if (uni && accForm(r).length) blockHit(r).forEach(function (n) { out.push({ where: n, what: '적치물여부(감점) 있음' }); });
   if (uni) { issues(accForm(r).filter(function (f) { return f.key !== 'block'; }), accFix(uxOf(r))).forEach(function (x) { out.push({ where: '출입관리시스템', what: x }); }); if (accForm(r).length && uxAccess(r) && r.ux.acc === '미설치') out.push({ where: '출입관리시스템', what: '출입보완관리 미흡(출입관리 미설치)' }); }
   if (uni) issues(uxForm(r), uxOf(r)).forEach(function (x) { out.push({ where: x.indexOf('CCTV') >= 0 ? '방범용 CCTV' : '응급통신시설', what: x }); });
   if (uni && isWcLike(r.type) && Object.assign(newWc(), r.wc || {}).card === '없음') out.push({ where: isShower(r.type) ? '샤워실' : '화장실', what: '불법촬영 간이점검카드 없음' });
   if (r.type === '도서관') issues(LIB_FORM, Object.assign(newLib(), r.lib || {})).forEach(function (x) { out.push({ where: '도서관', what: x }); });
-  if (isWcLike(r.type) && !isDisWc(r.type)) issues(WC_FORM, Object.assign(newWc(), r.wc || {})).forEach(function (x) { out.push({ where: isShower(r.type) ? '샤워실' : '화장실', what: x }); });
+  if (kgEdgeOn(r) && r.type !== '복도') { var ke = edgeData(r), kb = edgeOf(ke).bad; if (kb.length) out.push({ where: '시설물 돌출부', what: '모서리 완충 미흡(' + kb.join(', ') + ')' }); if (ke.step === '단차(시인성조치X)') out.push({ where: '시설물 돌출부', what: '바닥 단차(시인성조치X)' }); }
+  if (isWcLike(r.type) && !isDisWc(r.type) && !isKg(r.bldg)) issues(WC_FORM, Object.assign(newWc(), r.wc || {})).forEach(function (x) { out.push({ where: isShower(r.type) ? '샤워실' : '화장실', what: x }); });
   if (r.type === '체육관' && !uni) {
     var gy = r.gym || newGym();
     issues(GYM_FORM.filter(function (f) { return f.key !== 'lock'; }), gy).forEach(function (x) { out.push({ where: '체육관', what: x }); });
@@ -1152,10 +1164,14 @@ function aside() {
       function () { if (S.pick) { pickFrom(r); return; } S.cur = r.id; S.door = 0; S.confirmDel = false; render(); });
   }).join('');
   return '<aside><div class="ahd"><span class="tt"><span class="bchip" title="' + esc(S.bldg) + '">' + esc(S.bldg) + '</span>' + esc(S.floor === COMMON ? (S.mod === 'facility' ? '외부 (동 전체)' : '외벽 (동 전체)') : S.floor) + ' (' + h.length + ')</span>' +
-    (h.length && S.floor !== COMMON && S.floor !== ROOF ? btn('hb sm', '층 복사', openCopyFloor) : '') +
+    (S.confirmDel || S.confirmDelAll ? // 삭제 확인: 같은 자리에 [삭제] [취소]만
+      btn('hb sm', S.confirmDelAll ? '전체 삭제' : '삭제', S.confirmDelAll ? delAllRooms : delRoom, ' style="background:#B91C1C;color:#fff;border-color:#B91C1C" title="' + (S.confirmDelAll ? esc(S.floor) + ' 실 ' + h.length + '개 모두' : esc((cur() || {}).name || '')) + ' 삭제"') +
+      btn('hb sm', '취소', function () { S.confirmDel = false; S.confirmDelAll = false; render(); })
+    : S.pick ? btn('hb sm blue', '가져올 실 선택 · 취소', function () { var t = S.rooms[S.pick]; S.pick = null; if (t) backTo(t); else render(); }, ' title="왼쪽 목록에서 값을 가져올 실을 누르세요"')
+    : (h.length && S.floor !== COMMON && S.floor !== ROOF ? btn('hb sm', '층 복사', openCopyFloor) : '') +
     (h.length ? btn('hb red sm', '전체실 삭제', function () { S.confirmDelAll = true; S.confirmDel = false; S.pick = null; render(); }) : '') +
-    (cur() ? btn('hb sm' + (S.pick === S.cur ? ' blue' : ''), S.pick === S.cur ? '가져올 실 선택…' : '값 가져오기', function () { S.pick = S.pick === S.cur ? null : S.cur; S.confirmDel = false; render(); }, ' title="다른 실 값 가져오기"') +
-      btn('hb red sm', '실 삭제', function () { S.confirmDel = true; S.confirmDelAll = false; S.pick = null; render(); }) : '') + '</div>' +
+    (cur() ? btn('hb sm', '값 가져오기', function () { S.pick = S.cur; S.confirmDel = false; render(); }, ' title="다른 실 값 가져오기"') +
+      btn('hb red sm', '실 삭제', function () { S.confirmDel = true; S.confirmDelAll = false; S.pick = null; render(); }) : '')) + '</div>' +
     '<div class="list">' + (list || '<p class="note" style="padding:12px">아직 입력한 실이 없습니다.</p>') + '</div>' +
     (S.mod === 'facility' && S.floor === COMMON ? '<div class="adds"><p class="note" style="margin:0">외부는 동마다 한 번 평가합니다. 사진도 이 화면에서 찍으면 동 외부로 저장됩니다.</p></div>' :
      S.mod === 'facility' ? '<div class="adds"><div class="t">실 추가 · 시설안전</div><div class="facgrid">' + FAC_ADD.map(function (t) { var sg = suggest(t); return btn('ab', '<strong>' + esc(t) + '</strong>' + (sg !== t ? '<span>' + esc(sg) + '</span>' : ''), function () { addRoom(t); }); }).join('') + '</div></div>' :
@@ -1173,15 +1189,13 @@ function mainPanel() {
   if (!r) return '<main><div class="empty">' + (S.pick ? '← 값을 가져올 실을 왼쪽 목록에서 누르세요' : '왼쪽 목록에서 실을 고르거나, 아래 버튼으로 실을 추가하세요.') + '</div></main>';
   var gen = !r.fac && !r.out && isGeneral(r.type);
   var h = '<main><div class="rh"><div style="display:flex;flex-direction:column;flex:1 1 auto;min-width:0"><span class="meta">' + esc(r.out ? '외부환경안전 · 학교 전체' : r.bldg + ' ' + (r.floor === COMMON ? (r.fac ? '외부' : '외벽') : r.floor) + ' · ' + (r.ocr ? '실명판 인식 가명칭 · ' : '') + r.type) + (r.updatedAt ? ' · 수정 ' + esc(shortTime(r.updatedAt)) : '') + '</span>' +
-    '<input id="roomName" aria-label="실 이름" value="' + esc(r.name) + '"></div>' +
-    (r.out ? '' : btn('hb', '기본값으로', resetRoom)) + (gen ? '' : doneBtn(r, 'min-width:110px')) + '</div>';
-  if (S.confirmDel) h += '<div class="confirm" role="alert"><strong>' + esc(r.name) + '</strong><span>을(를) 삭제할까요? 입력 내용과 사진 기록 ' + r.photos.length + '장이 함께 지워집니다.</span>' +
-    btn('hb', '삭제', delRoom, ' style="margin-left:auto;background:#B91C1C;color:#fff;border-color:#B91C1C"') + btn('hb', '취소', function () { S.confirmDel = false; render(); }) + '</div>';
+    '<div style="display:flex;align-items:center;gap:8px"><input id="roomName" aria-label="실 이름" value="' + esc(r.name) + '">' + doneBtn(r, 'min-width:96px;flex:0 0 auto') + '</div></div>' +
+    (r.out ? '' : btn('hb', '기본값으로', resetRoom)) + '</div>';
   h += '<div class="scroll">';
   if (r.fac) h += facCards(r);
   else if (r.out) h += outCards(r);
   else if (gen) {
-    h += '<div class="card inline"><div class="grp" role="group" aria-label="영역구분"><b>영역구분</b>' + (function () { var fx = fixArea(r); var un = isUni(r.bldg), cu = un ? uArea(r) : r.area; if (un && fx) fx = uArea(r); return (un ? UNI_AREAS : AREAS).map(function (a) { if (fx && a !== fx) return '<span class="c dis" aria-disabled="true">' + a + '</span>'; return btn('c' + (cu === a ? ' on' : ''), a, function () { upd(function (x) { x.area = a; }); }); }).join('') + (fx ? '<span class="note" style="margin-left:4px">' + esc(r.type) + '은(는) ' + fx + ' 고정</span>' : '') + (un ? '<span class="note" style="margin-left:4px">대학교 기준</span>' : ''); })() + doneBtn(r, 'margin-left:24px;min-width:110px') + '</div>' +
+    h += '<div class="card inline"><div class="grp" role="group" aria-label="영역구분"><b>영역구분</b>' + (function () { var fx = fixArea(r); var un = isUni(r.bldg), cu = un ? uArea(r) : r.area; if (un && fx) fx = uArea(r); return (un ? UNI_AREAS : AREAS).map(function (a) { if (fx && a !== fx) return '<span class="c dis" aria-disabled="true">' + a + '</span>'; return btn('c' + (cu === a ? ' on' : ''), a, function () { upd(function (x) { x.area = a; }); }); }).join('') + (fx ? '<span class="note" style="margin-left:4px">' + esc(r.type) + '은(는) ' + fx + ' 고정</span>' : '') + (un ? '<span class="note" style="margin-left:4px">대학교 기준</span>' : ''); })() + '</div>' +
       '</div>';
     if (r.type === '계단') h += stairCard(r);
     if (r.type !== '계단') {
@@ -1199,8 +1213,9 @@ function mainPanel() {
     h += '<section class="card"><h3>추락방지조치 <span class="badge b-' + ws + '">' + { na: '해당없음', good: '양호', bad: '미흡' }[ws] + '</span></h3><div class="grid2">' +
       chips(WIN_FORM, r.win, function (k, v) { upd(function (x) { x.win[k] = v; }); }) + '</div></section>';
     if (r.type === '복도') h += '<section class="card"><h3>복도 <small>복도에만 추가되는 항목</small></h3><div class="grid2">' + chips(corForm(r), r.cor, function (k, v) { upd(function (x) { x.cor[k] = v; }); }) + (isUni(r.bldg) ? cctvGroup(r) : corEdgeGroup(r)) + '</div></section>';
+    if (kgEdgeOn(r) && r.type !== '복도') { var ed = edgeData(r); h += '<section class="card"><h3>시설물 돌출부 <small>유치원 B-1-3 · ' + esc(kgArea(r) || '') + ' · 가구 모서리는 감점항목</small></h3><div class="grid2">' + corEdgeGroup(r) + chips([KG_STEP], ed, function (k, v) { upd(function (x) { x.edge[k] = v; }); }) + '</div></section>'; }
     if (r.type === '도서관') { if (!r.lib) r.lib = newLib(); h += '<section class="card"><h3>도서관 <small>도서관에만 추가되는 항목</small></h3><div class="wcgrid">' + chips(LIB_FORM, r.lib, function (k, v) { upd(function (x) { x.lib[k] = v; }); }) + '</div></section>'; }
-    if (isWcLike(r.type)) { if (!r.wc) r.wc = newWc(); if (r.wc.card == null) r.wc.card = '비치'; if (r.wc.card === '미비치') r.wc.card = '없음'; h += '<section class="card"><h3>' + (isShower(r.type) ? '샤워실' : '화장실') + ' <small>' + (isShower(r.type) ? '응급통신시설 · 불법촬영 카드' : '화장실에만 추가되는 항목') + '' + (isDisWc(r.type) ? ' · <b style="color:#9A3412">장애인화장실은 응급통신시설 배점 미반영</b>' : '') + '</small></h3><div class="wcgrid">' + chips(isUni(r.bldg) ? WC_FORM.map(function (f) { return f.key === 'card' ? Object.assign({}, f, { sub: '(모든 화장실·샤워실 비치 시 점수)', bad: ['없음'] }) : (isDisWc(r.type) ? Object.assign({}, f, { bad: [] }) : f); }) : isDisWc(r.type) ? WC_FORM.map(function (f) { return f.key === 'card' ? f : Object.assign({}, f, { bad: [] }); }) : WC_FORM, r.wc, function (k, v) { upd(function (x) { x.wc[k] = v; }); }) + '</div></section>'; }
+    if (isWcLike(r.type) && !isKg(r.bldg)) { if (!r.wc) r.wc = newWc(); if (r.wc.card == null) r.wc.card = '비치'; if (r.wc.card === '미비치') r.wc.card = '없음'; h += '<section class="card"><h3>' + (isShower(r.type) ? '샤워실' : '화장실') + ' <small>' + (isShower(r.type) ? '응급통신시설 · 불법촬영 카드' : '화장실에만 추가되는 항목') + '' + (isDisWc(r.type) ? ' · <b style="color:#9A3412">장애인화장실은 응급통신시설 배점 미반영</b>' : '') + '</small></h3><div class="wcgrid">' + chips(isUni(r.bldg) ? WC_FORM.map(function (f) { return f.key === 'card' ? Object.assign({}, f, { sub: '(모든 화장실·샤워실 비치 시 점수)', bad: ['없음'] }) : (isDisWc(r.type) ? Object.assign({}, f, { bad: [] }) : f); }) : isDisWc(r.type) ? WC_FORM.map(function (f) { return f.key === 'card' ? f : Object.assign({}, f, { bad: [] }); }) : WC_FORM, r.wc, function (k, v) { upd(function (x) { x.wc[k] = v; }); }) + '</div></section>'; }
     if (isUni(r.bldg)) h += uxCard(r);
     if (r.type === '체육관' && !isUni(r.bldg)) { if (!r.gym) r.gym = newGym(); h += '<section class="card"><h3>체육관 <small>체육관에만 추가되는 항목</small></h3><div class="grid2">' + chips(GYM_FORM, r.gym, function (k, v) { upd(function (x) { x.gym[k] = v; }); }) + '</div></section>'; }
   } else {
@@ -1254,12 +1269,7 @@ function stairCard(r) {
   });
   return h + '</div></section>';
 }
-function pickBar() {
-  var t = S.pick && S.rooms[S.pick]; if (!t) { S.pick = null; return ''; }
-  var away = t.bldg !== S.bldg || t.floor !== S.floor;
-  return '<div class="pickbar" role="status"><span><b>' + esc(t.bldg + ' ' + t.floor + ' ' + t.name) + '</b>에 가져올 실을 <b>왼쪽 목록에서 누르세요</b> · 위에서 다른 동·층으로 옮겨 골라도 됩니다</span>' +
-    (away ? btn('hb', '← ' + esc(t.name) + '(으)로 돌아가기', function () { backTo(t); }) : '') + btn('hb', '취소', function () { S.pick = null; backTo(t); }) + '</div>';
-}
+function pickBar() { if (S.pick && !S.rooms[S.pick]) S.pick = null; return ''; } // 값 가져오기: 띠 없이 목록 위 버튼으로만 안내·취소
 // 평가기준 학교급 (공통) · 유치원·기타시설은 버튼만 먼저 두고 기준은 추후 반영 (지금은 중·고등학교 기준 적용)
 var SCHOOLS = ['유치원', '초등학교', '중·고등학교', '대학교', '기타시설(도서관)', '기타시설(수련원)'];
 // 동마다 따로 저장 (정하지 않은 동은 예전 공통값, 그것도 없으면 중·고등학교)
@@ -1369,12 +1379,7 @@ function openCopyFloor() {
     toast(S.floor + ' → ' + fs.join(', ') + ' 복사 완료 (실 ' + src.length + '개씩)', 3200); render();
   };
 }
-function delAllBar() {
-  if (!S.confirmDelAll) return '';
-  var h = here(), np = 0; h.forEach(function (r) { np += r.photos.length; });
-  return '<div class="confirm" role="alert"><span><strong>' + esc(S.bldg + ' ' + S.floor) + '</strong>의 실 <strong>' + h.length + '개</strong>와 사진 <strong>' + np + '장</strong>을 모두 삭제할까요? 되돌릴 수 없습니다.</span>' +
-    btn('hb', '모두 삭제', delAllRooms, ' style="margin-left:auto;background:#B91C1C;color:#fff;border-color:#B91C1C"') + btn('hb', '취소', function () { S.confirmDelAll = false; render(); }) + '</div>';
-}
+function delAllBar() { return ''; } // 삭제 확인은 왼쪽 목록 위 버튼으로
 function delAllRooms() {
   var h = here();
   h.forEach(function (r) { delMedia(r); delete S.rooms[r.id]; });
@@ -2174,6 +2179,18 @@ function scoreRows(b) {
   // B-1-3
   var G3 = 'B-1-3|시설물 돌출부에 대한 안전조치';
   var cor = gen.filter(function (r) { return r.type === '복도'; });
+  if (C.school === '유치원') { // 영역별 4점: 벽체·기둥 모서리 2 + 바닥 단차 인지성 2, 감점: 가구 모서리 -1 (공용영역은 복도 유효너비 -1 추가)
+    var kr = gen.filter(kgEdgeOn);
+    ['교수학습영역', '지원영역', '공용영역'].forEach(function (a) {
+      var rs = kr.filter(function (r) { return kgArea(r) === a; }), ed = function (r) { return r.type === '복도' ? r.cor : edgeData(r); };
+      var wc = function (r) { var e = ed(r); return !(e.eWall === '해당없음' && e.eCol === '해당없음'); };
+      row(G3, '(' + a + ') 벽체·기둥 모서리 완충', 2, rs.filter(wc), function (r) { var e = ed(r); return e.eWall !== '미흡' && e.eCol !== '미흡'; }, a === '지원영역' ? { note: '관리행정영역 포함' } : undefined);
+      row(G3, '(' + a + ') 바닥 단차 인지성 조치', 2, rs.filter(function (r) { return ed(r).step !== '해당없음'; }), function (r) { return ed(r).step !== '단차(시인성조치X)'; });
+      row(G3, '(' + a + ') 가구 모서리 완충', -1, rs.filter(function (r) { return ed(r).eFurn !== '해당없음'; }), function (r) { return ed(r).eFurn === '미흡'; });
+      if (a === '공용영역') row(G3, '(공용영역) 복도 유효너비', -1, cor, function (r) { return (r.cor.type === '편복도' && r.cor.wSide === '1.8m 미만') || (r.cor.type === '중복도' && r.cor.wMid === '2.4m 미만'); });
+    });
+    return hsStairToEnd(rooms, gen, cor, rows, row, C);
+  }
   row(G3, '모서리 완충', 4, cor.filter(function (r) { return !edgeOf(r.cor).na; }), function (r) { return !edgeOf(r.cor).bad.length; });
   row(G3, '계단, 복도 단차', 3, cor, function (r) { return r.cor.step !== '단차(시인성조치X)'; }); // 해당없음·시인성조치 = 양호
   row(G3, '복도 유효폭(양쪽 2.4m, 편측 1.8m)', -2, cor, function (r) { return (r.cor.type === '편복도' && r.cor.wSide === '1.8m 미만') || (r.cor.type === '중복도' && r.cor.wMid === '2.4m 미만'); });
@@ -2207,6 +2224,7 @@ function hsStairToEnd(rooms, gen, cor, rows, row, C) {
 }
 // B-3-4 응급통신 · 평점 계산 (중·고 / 대학교 공통)
 function scoreTail(rooms, gen, cor, rows, row, C) {
+  if (C.school === '유치원') return scoreFinish(rooms, gen, rows, C); // 유치원은 B-3-4 평가 안 함
   // B-3-4
   var G9 = 'B-3-4|응급통신시설(비상벨) 및 불법촬영 점검 관리';
   var wcs = gen.filter(function (r) { return isWcLike(r.type) && !isDisWc(r.type); }).map(function (r) { return Object.assign(newWc(), r.wc || {}); });
@@ -2437,7 +2455,7 @@ function reportGroups(rooms) {
   g[8].subs[0].info = true; g[8].subs[1].info = true; // 불연·준불연은 미흡 아님 · 실 목록만
   // 학교급별 세부항목: hs = 중·고 등, uni = 대학교 (해당 동이 하나도 없으면 기록지에서 뺌)
   [['hs', 'hs', null, 'hs', 'uni'], ['hs', null, 'hs', 'uni', 'uni']].forEach(function (k, j) { k.forEach(function (x, i) { g[j + 1].subs[i].kind = x; }); });
-  var anyUni = rooms.some(function (r) { return isUni(r.bldg); }), anyHs = rooms.some(function (r) { return !isUni(r.bldg); });
+  var anyUni = rooms.some(function (r) { return isUni(r.bldg); }), anyHs = rooms.some(function (r) { return !isUni(r.bldg); }), allKg = rooms.length > 0 && rooms.every(function (r) { return isKg(r.bldg); }), anyKg = rooms.some(function (r) { return isKg(r.bldg); });
   var add = function (gi, si, r, what) { g[gi].subs[si].items.push({ rid: r.id, bldg: r.bldg, room: (r.floor === COMMON ? '' : r.floor + ' ') + r.name, floor: r.floor === COMMON ? '' : r.floor, name: r.name, what: what || '' }); };
   var card = { keys: [] };
   rooms.forEach(function (r) {
@@ -2484,7 +2502,11 @@ function reportGroups(rooms) {
       var eg = edgeOf(c); if (eg.bad.length) add(2, 0, r, eg.bad.join(', '));
       if (c.step === '단차(시인성조치X)') add(2, 1, r, '시인성조치X');
       if ((c.type === '편복도' && c.wSide === '1.8m 미만') || (c.type === '중복도' && c.wMid === '2.4m 미만')) add(2, 2, r, c.type + ' ' + (c.type === '편복도' ? '1.8m 미만' : '2.4m 미만'));
-      if (c.emerg === '없음') add(7, 0, r, '미설치'); else if (c.link === '미연계') add(7, 0, r, '미연계');
+      if (!isKg(r.bldg)) { if (c.emerg === '없음') add(7, 0, r, '미설치'); else if (c.link === '미연계') add(7, 0, r, '미연계'); }
+    } else if (kgEdgeOn(r)) { // 유치원: 교실 등도 돌출부 평가
+      var ke = edgeData(r), kb = edgeOf(ke).bad;
+      if (kb.length) add(2, 0, r, kb.join(', '));
+      if (ke.step === '단차(시인성조치X)') add(2, 1, r, '시인성조치X');
     }
     if (r.type === '계단') {
       var s = r.stair;
@@ -2510,7 +2532,7 @@ function reportGroups(rooms) {
       if (l.tip === '미적용') add(5, 0, r);
       if (l.finish === '미흡') add(5, 1, r);
     }
-    if (isWcLike(r.type)) {
+    if (isWcLike(r.type) && !isKg(r.bldg)) {
       var wc = Object.assign(newWc(), r.wc || {});
       if (!isDisWc(r.type)) { if (wc.emerg === '없음') add(7, 0, r, '미설치'); else if (wc.link === '미연계') add(7, 0, r, '미연계'); }
       var fk = r.bldg + '|' + r.floor;
@@ -2525,9 +2547,11 @@ function reportGroups(rooms) {
   if (!anyUni) g[7].subs[1].quiet = true; // 가산점 · 미흡 개수에서 제외 (대학교는 배점 항목)
   if (anyUni && !anyHs) { g[7].subs[1].title = '불법촬영기기 간이점검카드'; g[7].subs[1].hint = '모든 화장실·샤워실 비치'; g[7].subs[0].hint = '화장실·복도·기타 실'; }
   [1, 2, 3, 7].forEach(function (j) { g[j].subs = g[j].subs.filter(function (x) { return !x.kind || (x.kind === 'uni' ? anyUni : anyHs); }); });
+  if (anyKg) g[2].title = allKg ? '시설물 돌출부 (교실·복도 등)' : '복도 · 시설물 돌출부';
+  if (allKg) g[7].hide = true; // 유치원만 있으면 응급통신시설(B-3-4) 항목 없음
   // 출입관리(B-1-5)는 체육관 자리(계단 다음)로
   var acc = g.splice(9, 1)[0]; g.splice(5, 0, acc);
-  g = g.filter(function (x) { return !x.kind || (x.kind === 'uni' ? anyUni : anyHs); });
+  g = g.filter(function (x) { return !x.hide && (!x.kind || (x.kind === 'uni' ? anyUni : anyHs)); });
   if (anyUni && !anyHs) { var cs = g[2].subs; g[2].subs = ['복도 유효너비 확보', '통행공간 장애물 적치', '바닥 단차이'].map(function (t) { return cs.filter(function (x) { return x.title === t; })[0]; }); }
   return g;
 }
