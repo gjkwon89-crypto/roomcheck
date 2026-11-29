@@ -2183,10 +2183,10 @@ function scoreRows(b) {
     var kr = gen.filter(kgEdgeOn);
     ['교수학습영역', '지원영역', '공용영역'].forEach(function (a) {
       var rs = kr.filter(function (r) { return kgArea(r) === a; }), ed = function (r) { return r.type === '복도' ? r.cor : edgeData(r); };
-      var wc = function (r) { var e = ed(r); return !(e.eWall === '해당없음' && e.eCol === '해당없음'); };
-      row(G3, '(' + a + ') 벽체·기둥 모서리 완충', 2, rs.filter(wc), function (r) { var e = ed(r); return e.eWall !== '미흡' && e.eCol !== '미흡'; }, a === '지원영역' ? { note: '관리행정영역 포함' } : undefined);
-      row(G3, '(' + a + ') 바닥 단차 인지성 조치', 2, rs.filter(function (r) { return ed(r).step !== '해당없음'; }), function (r) { return ed(r).step !== '단차(시인성조치X)'; });
-      row(G3, '(' + a + ') 가구 모서리 완충', -1, rs.filter(function (r) { return ed(r).eFurn !== '해당없음'; }), function (r) { return ed(r).eFurn === '미흡'; });
+      // 돌출부·단차가 없으면(해당없음) 양호 → 그 영역에 실이 있으면 배점이 빠지지 않음
+      row(G3, '(' + a + ') 벽체·기둥 모서리 완충', 2, rs, function (r) { var e = ed(r); return e.eWall !== '미흡' && e.eCol !== '미흡'; }, a === '지원영역' ? { note: '관리행정영역 포함' } : undefined);
+      row(G3, '(' + a + ') 바닥 단차 인지성 조치', 2, rs, function (r) { return ed(r).step !== '단차(시인성조치X)'; });
+      row(G3, '(' + a + ') 가구 모서리 완충', -1, rs, function (r) { return ed(r).eFurn === '미흡'; });
       if (a === '공용영역') row(G3, '(공용영역) 복도 유효너비', -1, cor, function (r) { return (r.cor.type === '편복도' && r.cor.wSide === '1.8m 미만') || (r.cor.type === '중복도' && r.cor.wMid === '2.4m 미만'); });
     });
     return hsStairToEnd(rooms, gen, cor, rows, row, C);
