@@ -1222,7 +1222,7 @@ function mainPanel() {
   var gen = !r.fac && !r.out && isGeneral(r.type);
   var h = '<main><div class="rh"><div style="display:flex;flex-direction:column;flex:1 1 auto;min-width:0"><span class="meta">' + esc(r.out ? '외부환경안전 · 학교 전체' : r.bldg + ' ' + (r.floor === COMMON ? (r.fac ? '외부' : '외벽') : r.floor) + ' · ' + (r.ocr ? '실명판 인식 가명칭 · ' : '') + r.type) + (r.updatedAt ? ' · 수정 ' + esc(shortTime(r.updatedAt)) : '') + '</span>' +
     '<div style="display:flex;align-items:center;gap:8px"><input id="roomName" aria-label="실 이름" value="' + esc(r.name) + '">' + (r.na ? '' : doneBtn(r, 'min-width:96px;flex:0 0 auto')) + naBtn(r) + '</div></div>' +
-    (r.out ? '' : btn('hb', '기본값으로', resetRoom)) + '</div>';
+    (r.out || r.floor === COMMON || r.floor === ROOF ? '' : btn('hb', '다른 층에 복사', openCopyRoom, ' title="이 실을 다른 층(다른 동 포함)에 복사"')) + (r.out ? '' : btn('hb', '기본값으로', resetRoom)) + '</div>';
   h += '<div class="scroll">';
   if (r.na) h += '<div class="card inline" style="background:#F3F4F6;color:#4B5563"><b>해당없음</b>&nbsp;· 이 복도는 점수·현장심사기록지·미흡 목록에서 빠집니다. 다시 누르면 평가에 들어갑니다.</div>';
   if (r.fac) h += facCards(r);
@@ -1388,6 +1388,36 @@ function copyFloorTo(src, f) {
     S.rooms[c.id] = c;
   });
   if (s.up.indexOf(f) < 0 && s.down.indexOf(f) < 0) s.up.push(f);
+}
+// 실 하나를 다른 층(다른 동 포함)에 복사 · 사진·첨부·메모·완료는 빼고 이름·평가값만
+function openCopyRoom() {
+  var r = cur(); if (!r || r.out || r.floor === COMMON || r.floor === ROOF) return;
+  var m = document.getElementById('modal'), bl = [r.bldg].concat(S.site.bldgList.filter(function (b) { return b !== r.bldg; }));
+  var has = function (b, f) { return Object.keys(S.rooms).some(function (k) { var x = S.rooms[k]; return x.bldg === b && x.floor === f && x.name === r.name; }); };
+  m.innerHTML = '<div class="modal" role="dialog" aria-label="실 복사"><form class="box" id="crf"><h3 style="margin:0 0 4px;font-size:16px">' + esc(r.name) + ' 다른 층에 복사</h3>' +
+    '<p class="note" style="margin:0 0 8px">이름과 평가값을 복사합니다. 사진·첨부·메모·완료 표시는 복사하지 않습니다.</p>' +
+    bl.map(function (b) {
+      var fs = stairFloors(b).filter(function (f) { return !(b === r.bldg && f === r.floor); }); if (!fs.length) return '';
+      return '<div style="font-size:13px;font-weight:700;color:#374151;margin:6px 0 4px">' + esc(b) + (b === r.bldg ? ' <span class="note">(지금 동)</span>' : '') +
+        ' <button type="button" class="hb sm" data-crall="' + esc(b) + '" style="margin-left:6px">전체 선택</button></div><div style="display:flex;flex-wrap:wrap;gap:6px 14px">' +
+        fs.map(function (f) { return '<label style="display:flex;align-items:center;gap:5px;font-size:14px"><input type="checkbox" data-crb="' + esc(b) + '" data-crf="' + esc(f) + '" style="width:18px;height:18px;margin:0">' + esc(f) + (has(b, f) ? ' <span class="note">(같은 이름 있음)</span>' : '') + '</label>'; }).join('') + '</div>';
+    }).join('') +
+    '<div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="hb" id="crc">취소</button><button type="submit" class="hb blue">복사</button></div></form></div>';
+  document.getElementById('crc').onclick = function () { m.innerHTML = ''; };
+  Array.prototype.forEach.call(m.querySelectorAll('[data-crall]'), function (b) { b.onclick = function () { var bs = m.querySelectorAll('[data-crb="' + b.getAttribute('data-crall') + '"]'), all = Array.prototype.every.call(bs, function (x) { return x.checked; }); Array.prototype.forEach.call(bs, function (x) { x.checked = !all; }); }; });
+  document.getElementById('crf').onsubmit = function (e) {
+    e.preventDefault();
+    var sel = Array.prototype.filter.call(m.querySelectorAll('[data-crf]'), function (x) { return x.checked; });
+    if (!sel.length) { toast('복사할 층을 고르세요'); return; }
+    var base = Date.now();
+    sel.forEach(function (x, i) {
+      var b = x.getAttribute('data-crb'), f = x.getAttribute('data-crf');
+      var c = clone(r); c.id = rid(); c.bldg = b; c.floor = f; c.photos = []; c.files = []; c.done = false; delete c.doneCopied; delete c.memo; delete c.na; c.order = base + i; c.updatedAt = new Date().toISOString();
+      if (c.win && r.win && r.win.ground === newWin(r.floor).ground) c.win.ground = newWin(f).ground; // 지상층 여부는 층 기준으로
+      S.rooms[c.id] = c; markDirty(c.id);
+    });
+    m.innerHTML = ''; saveLocal(); render(); toast(r.name + ' → ' + sel.length + '개 층에 복사했습니다');
+  };
 }
 function openCopyFloor() {
   var src = here(); if (!src.length) return;
