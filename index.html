@@ -103,7 +103,7 @@ aside{width:320px;flex:0 0 auto;display:flex;flex-direction:column;background:#f
 .room .nm span{font-size:11px;color:#4B5563;overflow:hidden;text-overflow:ellipsis}
 .room.two .nm{flex-direction:column;align-items:flex-start;gap:1px;white-space:normal}.room.two .nm span{line-height:1.3}
 .pill{flex:0 0 auto;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700}
-.memo textarea{width:100%;min-height:76px;resize:vertical;border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.45;font-family:inherit;background:#FFFDF5}.memo textarea:focus{outline:2px solid #2563EB;border-color:#2563EB}.pw{flex:0 0 auto;display:flex;align-items:center;gap:3px}.pill.done{background:#16A34A;color:#fff;padding:1px 6px}.hb.done{background:#16A34A;color:#fff;border-color:#16A34A}.pill.ng{background:#FFEDD5;color:#9A3412}.pill.ok{background:#F3F4F6;color:#374151}.pill.fix{background:#DCFCE7;color:#166534}
+.memo textarea{width:100%;min-height:76px;resize:vertical;border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.45;font-family:inherit;background:#FFFDF5}.memo textarea:focus{outline:2px solid #2563EB;border-color:#2563EB}table.st tbody tr{cursor:copy}table.st tbody tr.cpy td,table.st tbody tr.cpy th{background:#DBEAFE!important;transition:background .2s}.pill.na{background:#E5E7EB;color:#6B7280}.pw{flex:0 0 auto;display:flex;align-items:center;gap:3px}.pill.done{background:#16A34A;color:#fff;padding:1px 6px}.hb.done{background:#16A34A;color:#fff;border-color:#16A34A}.pill.ng{background:#FFEDD5;color:#9A3412}.pill.ok{background:#F3F4F6;color:#374151}.pill.fix{background:#DCFCE7;color:#166534}
 .ofc h3{margin-bottom:6px}.of{display:flex;align-items:flex-start;gap:10px;padding:5px 0;border-top:1px solid #F1F5F9}.of:first-of-type{border-top:0}.of>.l{flex:0 0 220px;font-size:12.5px;font-weight:600;color:#111827;line-height:1.3;padding-top:7px}.of>.l small{display:block;font-weight:400;color:#6B7280;font-size:10.5px}.of .optrow{flex:1 1 auto;flex-wrap:wrap;row-gap:4px}.needs{margin:6px 0 0;font-size:12px;color:#B45309;font-weight:600}.ocnt{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#374151;margin-right:4px}.ocnt input{width:56px;height:32px;border:1px solid #CBD5E1;border-radius:6px;padding:0 6px;font-size:14px}
 .satth{display:flex;gap:8px;flex-wrap:wrap}.satth img{height:120px;border-radius:6px;border:1px solid #E5E7EB;object-fit:cover}.satth figure{margin:0;text-align:center}.satth figcaption{font-size:11px;color:#4B5563}.satbox{width:min(96vw,1200px);max-width:none}.satwrap{display:flex;justify-content:center;overflow:auto;max-height:calc(var(--app-h,100vh) - 170px)}.satwrap canvas{border:1px solid #CBD5E1;border-radius:4px;touch-action:none;background:#F3F4F6}.hb.sw.on{outline:2px solid #1B2A41}
 .facgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.facgrid .ab{min-height:44px}
@@ -734,7 +734,7 @@ function setOutCount(group, n) {
 function outAside() {
   var list = outList().map(function (r) {
     var n = defsOf(r).filter(function (x) { return !x.rec; }).length;
-    return btn('room two' + (r.id === S.cur ? ' on' : ''), '<span class="nm"><strong>' + esc(r.name) + '</strong><span>' + esc(((outSec(r.type) || {}).sub || '') + ' · 사진 ' + r.photos.length + (r.memo && r.memo.trim() ? ' · ✎' : '')) + '</span></span><span class="pw"><span class="pill ' + (n ? 'ng' : 'ok') + '">' + (n ? '미흡 ' + n : '이상 없음') + '</span>' + doneTag(r) + '</span>',
+    return btn('room two' + (r.id === S.cur ? ' on' : ''), '<span class="nm"><strong>' + esc(r.name) + '</strong><span>' + esc(((outSec(r.type) || {}).sub || '') + ' · 사진 ' + r.photos.length + (r.memo && r.memo.trim() ? ' · ✎' : '')) + '</span></span><span class="pw"><span class="pill ' + (r.na ? 'na' : n ? 'ng' : 'ok') + '">' + (r.na ? '해당없음' : n ? '미흡 ' + n : '이상 없음') + '</span>' + doneTag(r) + '</span>',
       function () { S.cur = r.id; render(); });
   }).join('');
   return '<aside><div class="ahd"><span class="tt"><span class="bchip">외부환경</span>학교 전체 (' + outList().length + ')</span></div><div class="list">' + list + '</div>' +
@@ -832,6 +832,7 @@ function stairDefs(s) {
 }
 function normDoors(r) { (r.doors || []).forEach(function (d) { if (d.glass && d.glass !== '유리 없음') d.sight = '적용'; }); }
 function defsOf(r) {
+  if (r.na) return [];
   if (r.fac) return facDefs(r);
   if (r.out) return outDefs(r);
   normDoors(r);
@@ -1033,7 +1034,7 @@ function here() {
 function suggest(type) {
   var same = here().filter(function (r) { return r.type === type; });
   if (type === '개별실') { var max = 0; same.forEach(function (r) { var m = /^(\d+)실$/.exec(r.name); if (m) max = Math.max(max, +m[1]); }); return String(max + 1).padStart(2, '0') + '실'; }
-  if (type === '계단') return '계단실-' + (same.length + 1);
+  if (type === '계단') { var mx = 0; Object.keys(S.rooms).forEach(function (k) { var x = S.rooms[k]; if (x.bldg === S.bldg && x.type === '계단') { var m = /-(\d+)$/.exec(x.name); if (m) mx = Math.max(mx, +m[1]); } }); return '계단실-' + Math.max(mx + 1, same.length + 1); } // 동 전체에서 번호 이어서 (층마다 같은 계단실)
   if (type === '복도') return same.length ? '복도-' + (same.length + 1) : '복도';
   if (['화장실(남)', '화장실(여)', '샤워실(남)', '샤워실(여)'].indexOf(type) >= 0) return type + '-' + (same.length + 1); // 화장실(남)-1, 샤워실(여)-1 부터
   var base = BASE_NAME[type] || type; return same.length ? base + '-' + (same.length + 1) : base;
@@ -1055,10 +1056,40 @@ function goto(b, f) { S.confirmDelFloor = null; S.confirmDelBldg = null; S.bldg 
 function addRoom(type) {
   S.pick = null;
   var r = S.mod === 'facility' ? makeFacRoom(S.bldg, S.floor, suggest(type), type) : makeRoom(S.bldg, S.floor, suggest(type), type);
-  S.rooms[r.id] = r; S.cur = r.id; S.door = 0; markDirty(r.id); toast(r.name + ' 추가'); render();
+  S.rooms[r.id] = r; S.cur = r.id; S.door = 0; markDirty(r.id);
+  var n = type === '계단' && S.mod === 'indoor' ? stairToAll(r) : 0;
+  toast(r.name + ' 추가' + (n ? ' · 다른 층 ' + n + '곳에도 같이 만들었습니다' : '')); render();
+}
+// ── 계단실: 한 층에 만들면 옥상 빼고 모든 층(지하·로비·지상)에 같은 이름으로 생김 · 입력은 층마다 따로 ──
+// (계단 카드의 '다른 층에 복사'로 한 번에 같은 값을 넣을 수 있음 · 최상단 난간 높이는 복사 안 함)
+var STAIR_KEYS = ['area', 'doors', 'win', 'fin', 'stair', 'open', 'ux', 'res'];
+function stairFloors(b) { var F = S.site.floors[b] || { up: [], down: [] }; return F.down.concat(F.lobby ? [LOBBY] : [], F.up); }
+function stairTwins(r) { return Object.keys(S.rooms).map(function (k) { return S.rooms[k]; }).filter(function (x) { return x !== r && x.type === '계단' && x.bldg === r.bldg && x.name === r.name; }); }
+function stairCopy(src, t) {
+  var top = t.stair && t.stair.top;
+  STAIR_KEYS.forEach(function (k) { if (src[k] !== undefined) t[k] = clone(src[k]); else delete t[k]; });
+  if (t.stair && top !== undefined) t.stair.top = top;
+  t.updatedAt = new Date().toISOString(); markDirty(t.id);
+}
+function stairToAll(r) { // r과 같은 이름 계단실이 없는 층에 만들기
+  var n = 0;
+  stairFloors(r.bldg).forEach(function (f, i) {
+    if (f === r.floor) return;
+    if (Object.keys(S.rooms).some(function (k) { var x = S.rooms[k]; return x.bldg === r.bldg && x.floor === f && x.type === '계단' && x.name === r.name; })) return;
+    var c = makeRoom(r.bldg, f, r.name, '계단', Date.now() + i + 1); S.rooms[c.id] = c; markDirty(c.id); n++;
+  });
+  return n;
+}
+function stairsToFloor(b, f) { // 새 층을 만들면 그 동의 계단실도 같이
+  if (S.mod !== 'indoor') return;
+  var seen = {};
+  Object.keys(S.rooms).forEach(function (k) { var x = S.rooms[k]; if (x.bldg === b && x.type === '계단' && !seen[x.name]) seen[x.name] = x; });
+  Object.keys(seen).forEach(function (nm, i) { var c = makeRoom(b, f, nm, '계단', Date.now() + i + 1); S.rooms[c.id] = c; markDirty(c.id); });
 }
 // 실 점검 완료 표시 (왼쪽 목록에 '완료')
-function doneTag(r) { return r.done ? '<span class="pill done">완료</span>' : ''; }
+function doneTag(r) { return r.na ? '' : r.done ? '<span class="pill done">완료</span>' : ''; }
+// 복도 해당없음: 복도가 없는 건물 → 점수·기록지·미흡 목록에서 빼기
+function naBtn(r) { return r.type !== '복도' || r.fac ? '' : btn('hb' + (r.na ? ' dark' : ''), r.na ? '✓ 해당없음' : '해당없음', function () { upd(function (x) { x.na = !x.na; if (x.na) x.done = false; }); }, ' title="복도가 없으면 누르세요 · 점수 산출에서 빠집니다" style="min-width:96px;flex:0 0 auto"'); }
 function doneBtn(r, st) { return btn('hb' + (r.done ? ' done' : ''), r.done ? '✓ 완료됨' : '완료', function () { upd(function (x) { x.done = !x.done; }); if (r.done) toast(r.name + ' 완료'); }, ' title="' + (r.done ? '누르면 완료 취소' : '이 실 점검을 마쳤으면 누르세요') + '"' + (st ? ' style="' + st + '"' : '')); }
 function upd(fn) {
   var r = S.rooms[S.cur]; if (!r) return; var was = r.done;
@@ -1149,9 +1180,9 @@ function locbar() {
     '<div class="row" role="group" aria-label="동">' + b + btn('add', '+ 동 추가', openNewBldg) + (S.bldg ? btn('add', '이름 변경', openRenameBldg, ' title="' + esc(S.bldg) + ' 이름 바꾸기"') : '') + (S.bldg ? btn('add delf', '− ' + esc(S.bldg) + ' 삭제', function () { S.confirmDelBldg = S.bldg; S.confirmDelFloor = null; S.confirmDelAll = false; S.confirmDel = false; render(); }) : '') + '</div>' +
     '</div>' +
     '<span style="width:1px;background:#D1D5DB"></span><div style="display:flex;flex-direction:column;gap:2px;justify-content:center;flex:1 1 0;min-width:0">' +
-    '<div class="row"><span class="fl">지하</span>' + s.down.map(fb).join('') + (S.floor === s.down[s.down.length - 1] ? delFloorBtn() : '') + btn('add', '+ 지하층 추가', function () { var f = 'B' + (s.down.length + 1); s.down.push(f); markSite(); if (S.bldg) goto(S.bldg, f); else { S.floor = f; render(); } }) + schoolSel() + '</div>' +
-    '<div class="row"><span class="fl">지상</span>' + (S.bldg ? btn('lb' + (S.floor === COMMON ? ' on' : ''), S.mod === 'facility' ? '외부' : '외벽', function () { goto(S.bldg, COMMON); }, ' title="' + (S.mod === 'facility' ? '외부' : '외벽') + ' · 동 전체 1회 평가"') : '') + (s.lobby ? fb(LOBBY) : '') + s.up.map(fb).join('') + (s.roof ? fb(ROOF) : '') + ((S.floor === ROOF && s.roof) || (S.floor === LOBBY && s.lobby) || (S.floor === s.up[s.up.length - 1] && s.up.length > 1) ? delFloorBtn() : '') + btn('add', '+ 층 추가', function () { var f = (s.up.length + 1) + '층'; s.up.push(f); markSite(); if (S.bldg) goto(S.bldg, f); else { S.floor = f; render(); } }) +
-      (s.lobby ? '' : btn('add', '+ 로비층 추가', function () { s.lobby = true; markSite(); if (S.bldg) goto(S.bldg, LOBBY); else { S.floor = LOBBY; render(); } }, ' title="1층 왼쪽에 로비층"')) +
+    '<div class="row"><span class="fl">지하</span>' + s.down.map(fb).join('') + (S.floor === s.down[s.down.length - 1] ? delFloorBtn() : '') + btn('add', '+ 지하층 추가', function () { var f = 'B' + (s.down.length + 1); s.down.push(f); stairsToFloor(S.bldg, f); markSite(); if (S.bldg) goto(S.bldg, f); else { S.floor = f; render(); } }) + schoolSel() + '</div>' +
+    '<div class="row"><span class="fl">지상</span>' + (S.bldg ? btn('lb' + (S.floor === COMMON ? ' on' : ''), S.mod === 'facility' ? '외부' : '외벽', function () { goto(S.bldg, COMMON); }, ' title="' + (S.mod === 'facility' ? '외부' : '외벽') + ' · 동 전체 1회 평가"') : '') + (s.lobby ? fb(LOBBY) : '') + s.up.map(fb).join('') + (s.roof ? fb(ROOF) : '') + ((S.floor === ROOF && s.roof) || (S.floor === LOBBY && s.lobby) || (S.floor === s.up[s.up.length - 1] && s.up.length > 1) ? delFloorBtn() : '') + btn('add', '+ 층 추가', function () { var f = (s.up.length + 1) + '층'; s.up.push(f); stairsToFloor(S.bldg, f); markSite(); if (S.bldg) goto(S.bldg, f); else { S.floor = f; render(); } }) +
+      (s.lobby ? '' : btn('add', '+ 로비층 추가', function () { s.lobby = true; stairsToFloor(S.bldg, LOBBY); markSite(); if (S.bldg) goto(S.bldg, LOBBY); else { S.floor = LOBBY; render(); } }, ' title="1층 왼쪽에 로비층"')) +
       (s.roof ? '' : btn('add', '+ 옥상층 추가', function () { s.roof = true; markSite(); if (S.bldg) goto(S.bldg, ROOF); else { S.floor = ROOF; render(); } })) + '</div></div>' +
     (S.bldg ? btn('hb blue', '현장심사기록지 보기', function () { S.view = 'result'; render(); }, ' style="align-self:center"') : '') + '</div>';
 }
@@ -1160,7 +1191,7 @@ function aside() {
   var list = h.map(function (r) {
     var n = defsOf(r).filter(function (x) { return !x.rec; }).length;
     var meta = (r.ocr ? '가명칭 · ' : '') + r.type + (!r.fac && isGeneral(r.type) && r.type !== '계단' ? ' · 문 ' + r.doors.length + '개' : '') + ' · 사진 ' + r.photos.length + (r.memo && r.memo.trim() ? ' · ✎' : '');
-    return btn('room' + (r.id === S.cur ? ' on' : '') + (S.pick && r.id !== S.pick ? ' pick' : ''), '<span class="nm"><strong>' + esc(r.name) + '</strong><span>' + esc(meta) + '</span></span><span class="pw"><span class="pill ' + (n ? 'ng' : 'ok') + '">' + (n ? '미흡 ' + n : '이상 없음') + '</span>' + doneTag(r) + '</span>',
+    return btn('room' + (r.id === S.cur ? ' on' : '') + (S.pick && r.id !== S.pick ? ' pick' : ''), '<span class="nm"><strong>' + esc(r.name) + '</strong><span>' + esc(meta) + '</span></span><span class="pw"><span class="pill ' + (r.na ? 'na' : n ? 'ng' : 'ok') + '">' + (r.na ? '해당없음' : n ? '미흡 ' + n : '이상 없음') + '</span>' + doneTag(r) + '</span>',
       function () { if (S.pick) { pickFrom(r); return; } S.cur = r.id; S.door = 0; S.confirmDel = false; render(); });
   }).join('');
   return '<aside><div class="ahd"><span class="tt"><span class="bchip" title="' + esc(S.bldg) + '">' + esc(S.bldg) + '</span>' + esc(S.floor === COMMON ? (S.mod === 'facility' ? '외부 (동 전체)' : '외벽 (동 전체)') : S.floor) + ' (' + h.length + ')</span>' +
@@ -1189,9 +1220,10 @@ function mainPanel() {
   if (!r) return '<main><div class="empty">' + (S.pick ? '← 값을 가져올 실을 왼쪽 목록에서 누르세요' : '왼쪽 목록에서 실을 고르거나, 아래 버튼으로 실을 추가하세요.') + '</div></main>';
   var gen = !r.fac && !r.out && isGeneral(r.type);
   var h = '<main><div class="rh"><div style="display:flex;flex-direction:column;flex:1 1 auto;min-width:0"><span class="meta">' + esc(r.out ? '외부환경안전 · 학교 전체' : r.bldg + ' ' + (r.floor === COMMON ? (r.fac ? '외부' : '외벽') : r.floor) + ' · ' + (r.ocr ? '실명판 인식 가명칭 · ' : '') + r.type) + (r.updatedAt ? ' · 수정 ' + esc(shortTime(r.updatedAt)) : '') + '</span>' +
-    '<div style="display:flex;align-items:center;gap:8px"><input id="roomName" aria-label="실 이름" value="' + esc(r.name) + '">' + doneBtn(r, 'min-width:96px;flex:0 0 auto') + '</div></div>' +
+    '<div style="display:flex;align-items:center;gap:8px"><input id="roomName" aria-label="실 이름" value="' + esc(r.name) + '">' + (r.na ? '' : doneBtn(r, 'min-width:96px;flex:0 0 auto')) + naBtn(r) + '</div></div>' +
     (r.out ? '' : btn('hb', '기본값으로', resetRoom)) + '</div>';
   h += '<div class="scroll">';
+  if (r.na) h += '<div class="card inline" style="background:#F3F4F6;color:#4B5563"><b>해당없음</b>&nbsp;· 이 복도는 점수·현장심사기록지·미흡 목록에서 빠집니다. 다시 누르면 평가에 들어갑니다.</div>';
   if (r.fac) h += facCards(r);
   else if (r.out) h += outCards(r);
   else if (gen) {
@@ -1259,7 +1291,9 @@ function stairForm(b) {
 }
 function stairCard(r) {
   var s = r.stair, sc = schoolOf(r.bldg);
-  var h = '<section class="card"><div class="row"><h3 style="margin:0">계단 <small>출입문은 평가하지 않음 · 단높이 기준: ' + esc(sc) + '</small></h3></div><div class="grid2">';
+  var tw = stairTwins(r);
+  var h = '<section class="card"><div class="row"><h3 style="margin:0">계단 <small>출입문은 평가하지 않음 · 단높이 기준: ' + esc(sc) + '</small></h3>' +
+    (tw.length ? btn('hb sm', '이 값을 다른 층 ' + esc(r.name) + '에 복사 (' + tw.length + '개 층)', function () { tw.forEach(function (t) { stairCopy(r, t); }); saveLocal(); render(); toast('다른 층 ' + tw.length + '곳에 복사했습니다 (최상단 난간 제외)'); }, ' style="margin-left:auto" title="같은 이름 계단실에 지금 값을 한 번 복사 · 이후 입력은 층마다 따로"') : '') + '</div><div class="grid2">';
   stairForm(r.bldg).forEach(function (g) {
     h += '<div class="g"><span class="l"' + (g.compact ? ' style="flex-basis:36px"' : '') + '>' + esc(g.label) + (g.sub ? '<small>' + esc(g.sub(sc)) + '</small>' : '') + '</span><div class="opts">' +
       g.rows.filter(function (w) { return !w.when || w.when(s); }).map(function (w) {
@@ -1403,12 +1437,16 @@ function pickFrom(src) {
     if (isWcLike(t.type) && isWcLike(src.type) && src.wc) t.wc = clone(src.wc);
     if (src.ux) t.ux = clone(src.ux); // 대학교 출입관리시스템·실별 추가항목
     if (src.open) t.open = clone(src.open); // 추락방지조치(개구부)
+    if (kgEdgeOn(t) && (src.edge || src.type === '복도')) { // 유치원 시설물 돌출부 (복도 ↔ 교실도 서로 가져옴)
+      var se = src.type === '복도' ? src.cor : src.edge, te = t.type === '복도' ? t.cor : edgeData(t);
+      ['eWall', 'eCol', 'eFurn', 'step'].forEach(function (k) { if (se[k] != null) te[k] = se[k]; });
+    }
   } else { for (var k in t.res) if (src.res && src.res[k]) t.res[k] = src.res[k]; }
   if (src.top && isRoofLike(src.type) && isRoofLike(t.type)) t.top = clone(src.top); // 옥상 난간
   if (src.wl && src.type === '외벽' && t.type === '외벽') t.wl = clone(src.wl); // 외벽 마감재료 길이
   copyDone(src, t); markDirty(t.id); toast(src.bldg + ' ' + src.floor + ' ' + src.name + '의 입력값을 가져왔습니다' + (t.done ? ' (완료 포함)' : '')); backTo(t);
 }
-function resetRoom() { upd(function (x) { if (x.fac) { x.f = newFac(x.type); return; } var n = makeRoom(x.bldg, x.floor, x.name, x.type, x.order); ['area', 'doors', 'win', 'fin', 'cor', 'stair', 'gym', 'wc', 'lib', 'res'].forEach(function (k) { x[k] = n[k]; }); delete x.ux; delete x.open; delete x.top; if (x.wl) x.wl = { total: 100, a: 0, b: 0 }; }); }
+function resetRoom() { upd(function (x) { if (x.fac) { x.f = newFac(x.type); return; } var n = makeRoom(x.bldg, x.floor, x.name, x.type, x.order); ['area', 'doors', 'win', 'fin', 'cor', 'stair', 'gym', 'wc', 'lib', 'res'].forEach(function (k) { x[k] = n[k]; }); delete x.ux; delete x.open; delete x.top; delete x.edge; if (x.wl) x.wl = { total: 100, a: 0, b: 0 }; }); }
 function delRoom() {
   var r = cur(), hh = here(), i = hh.indexOf(r), go = hh[i - 1] || hh[i + 1];
   delMedia(r); delete S.rooms[r.id]; S.cur = go ? go.id : null; S.confirmDel = false; touchData(); saveLocal(); toast(r.name + ' 삭제됨'); render();
@@ -1597,38 +1635,43 @@ function openPhoto(r, p, fromGallery) {
 
 // ───────────── 실명 글자인식: 아이패드 내장 '텍스트 스캔'(Live Text) 사용 ─────────────
 // 버튼 → 빈 입력칸에 바로 커서 → [텍스트 스캔] → 실명판 비추고 [삽입] → 확인 없이 실 이름에 자동 적용
-var scanTimer = null;
-function scanPick(raw) { // 한글이 가장 많은 줄 → 그 줄에서 한글이 들어간 낱말만 (예: '2-3 과학실 Science' → '과학실')
-  var line = ocrPick(raw); if (!line) return String(raw || '').replace(/\s+/g, ' ').trim();
-  var w = line.split(' ').filter(function (t) { return /[가-힣]/.test(t); }).join(' ');
-  return w || line;
+// 자동 적용은 하지 않음: 텍스트 스캔은 비추는 동안 글자가 바뀌며 들어와서 중간 글자가 잘못 적용되던 문제 → 후보를 보여주고 눌러서 적용
+function scanCands(raw) {
+  var clean = function (l) { return l.replace(/[^0-9A-Za-z가-힣()\-·\s]/g, ' ').split(/\s+/).filter(function (t) { return t && !/^[A-Za-z]+$/.test(t); }).join(' ').trim(); }; // 영어 낱말만 빼고 숫자·한글은 남김
+  var lines = String(raw || '').split(/\n+/).map(clean).filter(Boolean), out = [];
+  var add = function (v) { v = v.replace(/\s+/g, ' ').trim(); if (v && out.indexOf(v) < 0 && v.length <= 30) out.push(v); };
+  var hk = function (l) { return (l.match(/[가-힣]/g) || []).length; };
+  var kor = lines.filter(function (l) { return hk(l); }).sort(function (x, y) { return hk(y) - hk(x); });
+  var num = lines.filter(function (l) { return !hk(l) && /\d/.test(l) && l.length <= 8; }); // 예: 1-2, 302
+  if (kor[0] && num[0]) add(num[0] + ' ' + kor[0]);
+  kor.forEach(add);
+  if (lines.length > 1) add(lines.join(' '));
+  num.forEach(add);
+  return out.slice(0, 6);
 }
 function openScan(r) {
   var m = document.getElementById('modal');
   m.innerHTML = '<div class="modal scan" role="dialog" aria-label="실명 글자인식"><form class="box" id="scf">' +
     '<div class="row" style="justify-content:space-between;margin-bottom:4px"><b style="font-size:14px">실명 글자인식</b><button type="button" class="hb sm" id="scc">닫기</button></div>' +
     '<textarea id="scIn" class="scin" rows="2" placeholder="여기를 탭"></textarea>' +
-    '<p class="note" style="margin:2px 0 0">입력칸 탭 → <b>자동 완성</b> → <b>텍스트 스캔</b> → <b>삽입</b> · 자동으로 이름에 들어갑니다</p></form></div>';
-  var inp = document.getElementById('scIn');
+    '<div id="scC" class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"></div>' +
+    '<p class="note" style="margin:4px 0 0">입력칸 탭 → 키보드 위 <b>텍스트 스캔</b>(📷) → 실명판을 화면 가운데 크게 비추고 글자가 노랗게 잡히면 <b>삽입</b> → 아래 후보 중 맞는 것을 누르세요. 칸 글자를 고친 뒤 <b>이대로 적용</b>도 됩니다.</p>' +
+    '<div class="row" style="justify-content:flex-end;margin-top:6px"><button type="submit" class="hb blue" id="scOk" disabled>이대로 적용</button></div></form></div>';
+  var inp = document.getElementById('scIn'), box = document.getElementById('scC'), ok = document.getElementById('scOk');
   inp.focus(); // 버튼을 누른 동작 안에서 바로 커서를 넣어 키보드가 뜨게 함
-  var done = false;
-  var apply = function () {
-    if (done) return; var raw = inp.value; var v = scanPick(raw); if (!v) return;
-    done = true; clearTimeout(scanTimer); m.innerHTML = '';
-    var old = r.name; r.name = v; r.ocr = true; markDirty(r.id); render(); toast(old + ' → ' + v + ' · 다르면 이름 칸에서 고치세요', 3000);
+  var apply = function (v) {
+    v = String(v || '').replace(/\s+/g, ' ').trim(); if (!v) return;
+    m.innerHTML = '';
+    var old = r.name; upd(function (x) { x.name = v; x.ocr = true; }); toast(old + ' → ' + v, 2500);
   };
-  inp.addEventListener('input', function () { clearTimeout(scanTimer); scanTimer = setTimeout(apply, 900); }); // 스캔 삽입은 한 번에 들어오므로 잠시 뒤 자동 적용
-  document.getElementById('scf').onsubmit = function (e) { e.preventDefault(); apply(); };
-  document.getElementById('scc').onclick = function () { clearTimeout(scanTimer); m.innerHTML = ''; };
-}
-
-// 실명판 글자 중 한글이 가장 많은 줄 고르기 (텍스트 스캔 결과 정리용)
-function ocrPick(text) { // 한글이 가장 많은 줄을 실명으로
-  var lines = String(text || '').split(/\n+/).map(function (l) { return l.replace(/[^0-9A-Za-z가-힣()\-·\s]/g, '').replace(/\s+/g, ' ').trim(); })
-    .filter(function (l) { return /[가-힣]/.test(l); });
-  var hk = function (l) { return (l.match(/[가-힣]/g) || []).length; };
-  lines.sort(function (a, b) { return hk(b) - hk(a); });
-  return lines[0] || '';
+  var show = function () {
+    var c = scanCands(inp.value); ok.disabled = !inp.value.trim();
+    box.innerHTML = c.map(function (v, i) { return '<button type="button" class="hb' + (i ? '' : ' blue') + '" data-sc="' + esc(v) + '">' + esc(v) + '</button>'; }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-sc]'), function (b) { b.onclick = function () { apply(b.getAttribute('data-sc')); }; });
+  };
+  inp.addEventListener('input', show);
+  document.getElementById('scf').onsubmit = function (e) { e.preventDefault(); apply(inp.value.split(/\n+/).join(' ')); };
+  document.getElementById('scc').onclick = function () { m.innerHTML = ''; };
 }
 
 // ───────────── ZIP (무압축, 외부 라이브러리 없음) ─────────────
@@ -2134,8 +2177,8 @@ function scArea(r) { return r.area === '관리행정영역' ? '지원영역' : r
 var ALL_UNI = '*';
 function uniBldgs() { return S.site.bldgList.filter(isUni); }
 function scoreRoomsOf(b) {
-  if (b !== ALL_UNI) return allRooms().filter(function (r) { return r.bldg === b; });
-  return allRooms().filter(function (r) { return isUni(r.bldg); }).map(function (r) { var x = Object.create(r); x.floor = r.bldg + ' ' + r.floor; return x; });
+  if (b !== ALL_UNI) return allRooms().filter(function (r) { return r.bldg === b && !r.na; });
+  return allRooms().filter(function (r) { return isUni(r.bldg) && !r.na; }).map(function (r) { var x = Object.create(r); x.floor = r.bldg + ' ' + r.floor; return x; });
 }
 function scoreRows(b) {
   var rooms = scoreRoomsOf(b);
@@ -2350,7 +2393,7 @@ function scorePage() {
       var gs = g.n ? g.final : null; if (gs != null) total += gs;
       body += '<tr><th class="sg" rowspan="2">B-2-2<br>유리재료의 안전조치</th><td class="sp">6</td><td class="si">강화유리 + 비산방지필름 적용</td><td class="sn" rowspan="2">' + (g.tS + g.tA + g.tN) + '</td><td class="sh">' + g.tS + '</td>' + (gs == null ? '<td class="sv na" rowspan="2">해당없음</td>' : '<td class="sv" rowspan="2">' + fmt(gs) + '</td>') + '</tr>' +
         '<tr><td class="sp">4</td><td class="si">강화유리 적용 or 일반유리 + 비산방지필름 적용</td><td class="sh">' + g.tA + '</td></tr>';
-      var inR = allRooms().filter(function (r) { return inB(r) && isGeneral(r.type); }), outR = allRooms().filter(function (r) { return inB(r) && r.type === '외벽'; });
+      var inR = allRooms().filter(function (r) { return inB(r) && isGeneral(r.type) && !r.na; }), outR = allRooms().filter(function (r) { return inB(r) && r.type === '외벽'; });
       var cnt = function (list, v) { return list.filter(function (r) { return r.fin && r.fin.finish === v; }).length; };
       // 실내재료 (엑셀 산정식): 전체 0 → 해당없음 · 불연+준불연=전체이고 불연=준불연 → 2.5 · 불연+준불연>전체 → 점수확인필요 · 그 외 4×계수(불연비율) + 2×계수(준불연비율)
       var iD = inR.length, iA = cnt(inR, '불연'), iB = cnt(inR, '준불연'), inScore;
@@ -2377,12 +2420,51 @@ function scorePage() {
     bl.map(function (x) { return btn('lb' + (x === b ? ' on' : ''), esc(x), function () { S.scoreB = x; render(); }); }).join('');
   return '<div class="page"><div class="row" style="margin-bottom:8px;gap:10px"><h2 style="margin:0;font-size:17px">동별 점수표</h2><div class="row">' + tabs + '</div>' +
     '<span class="critb' + (C.draft ? ' draft' : '') + '">평가기준: <b>' + esc(C.school) + '</b></span>' +
-    '</div>' +
+    btn('hb sm blue', '표 전체 복사 (엑셀 붙여넣기)', function () { copyScore(null); }, ' style="margin-left:auto"') +
+    '</div><p class="note" style="margin:0 0 6px">줄을 누르면 그 줄만 복사됩니다 → 엑셀에서 붙여넣기</p>' +
     (C.draft ? '<p class="critn">' + esc(C.note || (C.school + ' 기준표가 아직 반영되지 않아 중·고등학교 배점으로 계산합니다.')) + '</p>' : '') +
     '<div style="overflow:auto"><table class="st"><thead><tr><th style="width:150px">구분</th><th style="width:56px">배점</th><th style="width:380px">항목</th><th style="width:60px">전체</th><th style="width:60px">해당</th><th style="width:88px">평점</th></tr></thead><tbody>' + body +
     '<tr class="tot"><th colspan="5">' + (b === ALL_UNI ? '프로젝트 전체 (대학교 ' + esc(ub.join(', ')) + ') 합계' : esc(b) + ' 합계') + ' (입력된 항목 기준)</th><td class="sv">' + fmt(total) + '</td></tr></tbody></table></div>' +
     '<p class="note">빨간 글씨 항목은 아직 입력 화면에 없는 항목입니다. 전체 = 평가한 개소(B-1-2는 실 개수, 불법촬영 카드는 층 수), 해당 = 기준에 맞는 개소(감점 항목은 위반 개소).</p></div>';
 }
+// ── 점수표 복사: 합쳐진 칸(rowspan)을 풀어 줄마다 전체 칸을 채운 뒤 탭 구분 글자로 → 엑셀에 그대로 붙음 ──
+function stGrid(tb) {
+  var g = [];
+  Array.prototype.forEach.call(tb.rows, function (tr, ri) {
+    g[ri] = g[ri] || []; var c = 0;
+    Array.prototype.forEach.call(tr.cells, function (td) {
+      while (g[ri][c] !== undefined) c++;
+      var t = (td.innerText || td.textContent || '').replace(/\s*\n\s*/g, ' ').trim(), rs = td.rowSpan || 1, cs = td.colSpan || 1;
+      for (var y = 0; y < rs; y++) { g[ri + y] = g[ri + y] || []; for (var x = 0; x < cs; x++) g[ri + y][c + x] = x ? '' : t; }
+      c += cs;
+    });
+  });
+  return g;
+}
+function clipCopy(tsv, html, msg) {
+  var ok = function () { toast(msg); }, fall = function () {
+    var ta = document.createElement('textarea'); ta.value = tsv; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, tsv.length);
+    var r = false; try { r = document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); toast(r ? msg : '복사하지 못했습니다');
+  };
+  try {
+    if (html && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([tsv], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]).then(ok, function () { navigator.clipboard.writeText(tsv).then(ok, fall); });
+    } else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tsv).then(ok, fall);
+    else fall();
+  } catch (e) { fall(); }
+}
+function copyScore(tr) {
+  var tb = document.querySelector('table.st'); if (!tb) return;
+  var g = stGrid(tb), tsvOf = function (rows) { return rows.map(function (r) { return r.join('\t'); }).join('\n'); };
+  if (!tr) { // 전체: 글자(탭 구분) + 표(HTML, 합친 칸 유지)
+    clipCopy(tsvOf(g), '<table border="1">' + tb.innerHTML + '</table>', '점수표 전체를 복사했습니다 · 엑셀에 붙여넣기');
+    return;
+  }
+  var i = Array.prototype.indexOf.call(tb.rows, tr); if (i < 1) return;
+  tr.classList.add('cpy'); setTimeout(function () { tr.classList.remove('cpy'); }, 700);
+  clipCopy(tsvOf([g[i]]), null, '이 줄을 복사했습니다: ' + (g[i][2] || g[i][0] || '').slice(0, 30));
+}
+document.addEventListener('click', function (e) { var tr = e.target.closest && e.target.closest('table.st tbody tr'); if (tr && !e.target.closest('button,a,input,select')) copyScore(tr); });
 // PDF 출력 · 기기 인쇄 화면(A4)으로 → iPad: 인쇄 옵션에서 공유 ▸ PDF로 저장 / PC: 대상 'PDF로 저장'
 function printRecord() {
   var pr = projectInfo(S.project), pname = (pr && pr.name) || '', old = document.title;
@@ -2436,6 +2518,7 @@ function resultPage() {
   return h;
 }
 function reportGroups(rooms) {
+  rooms = rooms.filter(function (r) { return !r.na; }); // 해당없음 복도 제외
   rooms.forEach(normDoors);
   var G = function (t, subs) { return { title: t, subs: subs.map(function (s) { return Array.isArray(s) ? { title: s[0], hint: s[1], items: [] } : { title: s, items: [] }; }) }; };
   var g = [
