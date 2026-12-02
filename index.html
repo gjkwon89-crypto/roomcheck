@@ -302,7 +302,7 @@ function blockGroup(r, onlyDi) {
   }).join('') + '</div></div>';
 }
 function accAreaOn(r) { return uxAccess(r) && uArea(r) === '전용영역'; } // 출입관리방식·출입보완관리: 대학교 전용영역 실만
-function accForm(r) { if (!isUni(r.bldg) || !isGeneral(r.type) || r.type === '계단') return []; return accAreaOn(r) ? ACC_FORM : ACC_FORM.slice(2); }
+function accForm(r) { if (!isUni(r.bldg) || !isGeneral(r.type) || r.type === '계단' || uArea(r) === '공용영역') return []; return accAreaOn(r) ? ACC_FORM : ACC_FORM.slice(2); } // 대학교 출입관리·적치물: 전용영역 실만
 // 보안시스템·도어락 → 보완관리 가능 고정 · 미설치 → 보완관리도 미흡(불가)으로 평가, 칸은 숨김
 function accFix(u) { if (ACC_SECURE.indexOf(u.acc) >= 0) u.emgDoor = '가능'; else if (u.acc === '미설치') u.emgDoor = '불가'; return u; }
 // 대학교: 출입관리방식·출입보완관리(실 단위)와 적치물여부(문마다)를 출입문 카드 안에 같이 표시
@@ -2370,7 +2370,7 @@ function uniScore(rooms, gen, rows, row, C) {
   row(G4, '계단·계단참 유효너비 120cm', -1, st, function (s) { return s.wStair === '미흡' || s.wLand === '미흡'; });
   // B-1-5 실내 출입관리시스템
   var G5 = 'B-1-5|실내 출입관리시스템 설치 및 운영방안';
-  var acc = gen.filter(accAreaOn), blk = gen.filter(function (r) { return r.type !== '계단'; });
+  var acc = gen.filter(accAreaOn), blk = gen.filter(function (r) { return accForm(r).length > 0; }); // 적치물 감점도 전용영역만
   acc.forEach(function (r) { accFix(uxOf(r)); });
   row(G5, '공간(실)마다 보안시스템 설치', 3, acc, function (r) { return uxOf(r).acc !== '미설치'; }, { note: '보안시스템·도어락·시건장치 인정 · 설치된 실 비율' });
   row(G5, '비상시 모든 출입문 관리 가능', 2, acc, function (r) { return uxOf(r).emgDoor !== '불가'; }, { note: '출입보완관리 가능·마스터키 인정 · 모든 실 충족 시만 점수', whole: true });
