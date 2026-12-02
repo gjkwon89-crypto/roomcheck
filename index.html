@@ -2087,11 +2087,50 @@ function exportBackup(mode) {
   });
 }
 // 백업 불러오기: 새 백업(.zip, 여러 개 한 번에 가능)과 예전 백업(.json) 모두
-var lastImported = [];
+var lastImported = [], importRemap = {};
+// 프로젝트 맞추기: 프로젝트 id + 프로젝트명이 둘 다 같아야 같은 프로젝트로 보고 합침
+// id는 같은데 이름이 다르면 → 새 프로젝트로 따로 불러옴 (from에 원래 id를 적어 두어, 다음에 같은 파일을 또 불러오면 그 프로젝트에 합침)
+function nm(x) { return String(x || '').trim(); }
+function findImportTarget(bp) {
+  for (var i = 0; i < S.projects.length; i++) { var p = S.projects[i]; if (p.id === bp.id && nm(p.name) === nm(bp.name)) return p.id; }
+  for (var j = 0; j < S.projects.length; j++) { var q = S.projects[j]; if (q.from === bp.id && nm(q.name) === nm(bp.name)) return q.id; }
+  return projectInfo(bp.id) ? null : bp.id; // null = 새 id 필요
+}
+function remapImport(b) {
+  (b.projects || []).forEach(function (bp) {
+    var old = bp.id, nid = importRemap[old];
+    if (nid === undefined) {
+      var t = findImportTarget(bp);
+      nid = importRemap[old] = t === old ? false : (t || 'P' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
+      if (nid && !projectInfo(nid)) S.projects.push({ id: nid, name: bp.name, from: old });
+    }
+    if (!nid) return;
+    bp.id = nid;
+    var data = b.data || {}, nd = {};
+    Object.keys(data).forEach(function (u) {
+      if (baseId(u) !== old) { nd[u] = data[u]; return; }
+      var d = data[u] || {};
+      ['rooms', 'frooms', 'orooms'].forEach(function (k) { var R = d[k] || {}; Object.keys(R).forEach(function (id) {
+        (R[id].photos || []).forEach(function (ph) { ph.key = remapKey(ph.key, nid); });
+        (R[id].files || []).forEach(function (ph) { ph.key = remapKey(ph.key, nid); });
+      }); });
+      nd[unitId(nid, roundOf(u))] = d;
+    });
+    b.data = nd;
+  });
+}
+function remapKey(k, nid) { return k + '~' + nid; }
+// ZIP 안 사진 기록(photos.json)도 새 프로젝트로 옮김
+function remapRec(rec) {
+  var nid = importRemap[baseId(rec.project)];
+  if (nid) { rec.key = remapKey(rec.key, nid); rec.project = unitId(nid, roundOf(rec.project)); }
+  return rec;
+}
 function mergeBackup(b) {
   modCache = {};
   if (!b || b.app !== 'roomcheck') throw new Error('이 앱의 백업 파일이 아닙니다');
   var n = 0;
+  remapImport(b);
   (b.projects || []).forEach(function (p) { if (lastImported.indexOf(p.id) < 0) lastImported.push(p.id); });
   (b.projects || []).forEach(function (bp) {
     var mine = projectInfo(bp.id);
@@ -2135,7 +2174,7 @@ function mergeBackup(b) {
 function importBackup(input) {
   var files = Array.prototype.slice.call(input.files || []); if (!files.length) return;
   exportModal('백업 불러오기', function (prog) {
-    lastImported = [];
+    lastImported = []; importRemap = {};
     var rooms = 0, photos = 0, chain = Promise.resolve();
     var isData = function (f) { return /\.(json|zip)$/i.test(f.name); }, media = files.filter(function (f) { return !isData(f); });
     files = files.filter(isData);
@@ -2153,6 +2192,7 @@ function importBackup(input) {
             recs.forEach(function (x) {
               c2 = c2.then(function () {
                 k++; prog(k, recs.length, f.name + ' 사진 복원');
+                remapRec(x.rec);
                 if (localUrls[x.rec.key]) return;
                 var e = get(x.path); if (!e) return;
                 return e.blob.arrayBuffer().then(function (buf) {
