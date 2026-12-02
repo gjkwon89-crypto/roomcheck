@@ -1030,9 +1030,19 @@ function delRound() {
 }
 
 // ───────────── 동작 ─────────────
+function roomRank(r) { return r.type === '외벽' ? 3 : r.type === '복도' ? 2 : r.type === '계단' ? 1 : 0; }
+// 실 순서 바꾸기 (▲▼): 같은 묶음 안에서만 · 계단실은 번호순 자동 정렬
+function moveOrder(dir) {
+  var r = cur(); if (!r) return;
+  if (r.type === '계단') { toast('계단실은 번호순으로 자동 정렬됩니다'); return; }
+  var hh = here(), i = hh.indexOf(r), j = i + dir, o = hh[j];
+  if (!o || roomRank(o) !== roomRank(r)) { toast(dir < 0 ? '맨 위입니다' : '맨 아래입니다'); return; }
+  hh.forEach(function (x, k) { x.order = k; }); // 같은 순서값이 겹쳐도 확실히 바뀌게 먼저 번호 다시 매김
+  r.order = j; o.order = i; markDirty(r.id); markDirty(o.id); saveLocal(); render();
+}
 function here() {
   var list = Object.keys(S.rooms).map(function (k) { return S.rooms[k]; }).filter(function (r) { return r.bldg === S.bldg && r.floor === S.floor; });
-  var rank = function (r) { return r.type === '외벽' ? 3 : r.type === '복도' ? 2 : r.type === '계단' ? 1 : 0; }; // 일반 실 → 계단실(번호순) → 복도
+  var rank = roomRank; // 일반 실 → 계단실(번호순) → 복도
   var no = function (r) { var m = /(\d+)\D*$/.exec(r.name || ''); return m ? +m[1] : 0; };
   return list.sort(function (a, b) { return rank(a) - rank(b) || (a.type === '계단' && b.type === '계단' ? no(a) - no(b) : 0) || a.order - b.order; });
 }
@@ -1224,6 +1234,7 @@ function aside() {
     : S.pick ? btn('hb sm blue', '가져올 실 선택 · 취소', function () { var t = S.rooms[S.pick]; S.pick = null; if (t) backTo(t); else render(); }, ' title="왼쪽 목록에서 값을 가져올 실을 누르세요"')
     : (h.length && S.floor !== COMMON && S.floor !== ROOF ? btn('hb sm', '층 복사', openCopyFloor) : '') +
     (h.length ? btn('hb red sm', '전체실 삭제', function () { S.confirmDelAll = true; S.confirmDel = false; S.pick = null; render(); }) : '') +
+    (cur() && cur().type !== '계단' ? btn('hb sm', '▲', function () { moveOrder(-1); }, ' title="위로" aria-label="위로"') + btn('hb sm', '▼', function () { moveOrder(1); }, ' title="아래로" aria-label="아래로"') : '') +
     (cur() ? btn('hb sm', '값 가져오기', function () { S.pick = S.cur; S.confirmDel = false; render(); }, ' title="다른 실 값 가져오기"') +
       btn('hb red sm', '실 삭제', function () { S.confirmDel = true; S.confirmDelAll = false; S.pick = null; render(); }) : '')) + '</div>' +
     '<div class="list">' + (list || '<p class="note" style="padding:12px">아직 입력한 실이 없습니다.</p>') + floorDoneBtn(h) + '</div>' +
