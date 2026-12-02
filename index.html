@@ -411,9 +411,10 @@ var SHOWER_TYPES = ['샤워실(남)', '샤워실(여)'];
 function isShower(t) { return SHOWER_TYPES.indexOf(t) >= 0; }
 function isWcLike(t) { return isWc(t) || isShower(t); } // 응급통신시설·불법촬영 카드: 화장실과 같게
 var FIXED_AREA = { '샤워실(남)': '관리행정영역', '샤워실(여)': '관리행정영역', '도서관': '지원영역', '체육관': '지원영역', '복도': '공용영역', '화장실(남)': '공용영역', '화장실(여)': '공용영역', '장애인화장실(남)': '공용영역', '장애인화장실(여)': '공용영역' };
-function fixArea(r) { var a = FIXED_AREA[r.type]; if (a && r.area !== a) r.area = a; if (!a && r.area === '전용영역' && !isUni(r.bldg)) r.area = '교수학습영역'; return a; }
+function fixedAreaOf(r) { return isUni(r.bldg) && isShower(r.type) ? '공용영역' : FIXED_AREA[r.type]; } // 대학교 샤워실은 공용영역 고정
+function fixArea(r) { var a = fixedAreaOf(r); if (a && r.area !== a) r.area = a; if (!a && r.area === '전용영역' && !isUni(r.bldg)) r.area = '교수학습영역'; return a; }
 // 대학교: 공용영역 외(교수학습·지원·관리행정)는 모두 전용영역
-function uArea(r) { return r.area === '공용영역' ? '공용영역' : '전용영역'; }
+function uArea(r) { return r.area === '공용영역' || isShower(r.type) ? '공용영역' : '전용영역'; }
 function areaLabel(r) { return isUni(r.bldg) ? uArea(r) : r.area; }
 var BASE_NAME = { '샤워실(남)': '남자샤워실', '샤워실(여)': '여자샤워실', '화장실(남)': '남자화장실', '화장실(여)': '여자화장실', '장애인화장실(남)': '장애인화장실(남)', '장애인화장실(여)': '장애인화장실(여)', '옥상': '옥상', '테라스': '테라스', '도서관': '도서관', '체육관': '체육관' };
 
