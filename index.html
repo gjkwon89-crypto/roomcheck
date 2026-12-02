@@ -1200,7 +1200,7 @@ function topbar() {
     btn('add', '+ 새 프로젝트', openNewProject, ' style="background:transparent;color:#E2E8F0;border-color:#64748B"') +
     (S.project && projectInfo(S.project) ? btn('add', '이름 변경', openRenameProject, ' style="background:transparent;color:#E2E8F0;border-color:#64748B" title="프로젝트명 바꾸기"') : '') +
     (S.project && projectInfo(S.project) ? btn('add', '− 프로젝트 삭제', function () { S.confirmDelProj = true; render(); }, ' style="background:transparent;color:#FCA5A5;border-color:#7F1D1D"') : '') +
-    '<span class="net" style="' + bg + '"><i style="background:#0284C7"></i>' + esc(label) + '</span>' + bk + (S.project ? '<span style="flex-basis:100%;height:0"></span>' : '') + modBtns() + // 분야 버튼은 프로젝트 아래 줄 왼쪽
+    '<span class="net" style="' + bg + '"><i style="background:#0284C7"></i>' + esc(label) + '</span>' + bk + verChip() + (S.project ? '<span style="flex-basis:100%;height:0"></span>' : '') + modBtns() + // 분야 버튼은 프로젝트 아래 줄 왼쪽
     (S.project ? '<nav class="tabs">' + [['input', '실별 입력'], ['score', '동별 점수표'], ['result', '현장심사기록지'], ['table', '데이터 표 · 백업']].map(function (t) {
       return btn('tab' + (S.view === t[0] ? ' on' : ''), t[1], function () { S.view = t[0]; render(); });
     }).join('') + '</nav>' : '') + '</header>' + inst + delProjBar() + delRoundBar();
@@ -2087,50 +2087,11 @@ function exportBackup(mode) {
   });
 }
 // 백업 불러오기: 새 백업(.zip, 여러 개 한 번에 가능)과 예전 백업(.json) 모두
-var lastImported = [], importRemap = {};
-// 프로젝트 맞추기: 프로젝트 id + 프로젝트명이 둘 다 같아야 같은 프로젝트로 보고 합침
-// id는 같은데 이름이 다르면 → 새 프로젝트로 따로 불러옴 (from에 원래 id를 적어 두어, 다음에 같은 파일을 또 불러오면 그 프로젝트에 합침)
-function nm(x) { return String(x || '').trim(); }
-function findImportTarget(bp) {
-  for (var i = 0; i < S.projects.length; i++) { var p = S.projects[i]; if (p.id === bp.id && nm(p.name) === nm(bp.name)) return p.id; }
-  for (var j = 0; j < S.projects.length; j++) { var q = S.projects[j]; if (q.from === bp.id && nm(q.name) === nm(bp.name)) return q.id; }
-  return projectInfo(bp.id) ? null : bp.id; // null = 새 id 필요
-}
-function remapImport(b) {
-  (b.projects || []).forEach(function (bp) {
-    var old = bp.id, nid = importRemap[old];
-    if (nid === undefined) {
-      var t = findImportTarget(bp);
-      nid = importRemap[old] = t === old ? false : (t || 'P' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5));
-      if (nid && !projectInfo(nid)) S.projects.push({ id: nid, name: bp.name, from: old });
-    }
-    if (!nid) return;
-    bp.id = nid;
-    var data = b.data || {}, nd = {};
-    Object.keys(data).forEach(function (u) {
-      if (baseId(u) !== old) { nd[u] = data[u]; return; }
-      var d = data[u] || {};
-      ['rooms', 'frooms', 'orooms'].forEach(function (k) { var R = d[k] || {}; Object.keys(R).forEach(function (id) {
-        (R[id].photos || []).forEach(function (ph) { ph.key = remapKey(ph.key, nid); });
-        (R[id].files || []).forEach(function (ph) { ph.key = remapKey(ph.key, nid); });
-      }); });
-      nd[unitId(nid, roundOf(u))] = d;
-    });
-    b.data = nd;
-  });
-}
-function remapKey(k, nid) { return k + '~' + nid; }
-// ZIP 안 사진 기록(photos.json)도 새 프로젝트로 옮김
-function remapRec(rec) {
-  var nid = importRemap[baseId(rec.project)];
-  if (nid) { rec.key = remapKey(rec.key, nid); rec.project = unitId(nid, roundOf(rec.project)); }
-  return rec;
-}
+var lastImported = [];
 function mergeBackup(b) {
   modCache = {};
   if (!b || b.app !== 'roomcheck') throw new Error('이 앱의 백업 파일이 아닙니다');
   var n = 0;
-  remapImport(b);
   (b.projects || []).forEach(function (p) { if (lastImported.indexOf(p.id) < 0) lastImported.push(p.id); });
   (b.projects || []).forEach(function (bp) {
     var mine = projectInfo(bp.id);
@@ -2174,7 +2135,7 @@ function mergeBackup(b) {
 function importBackup(input) {
   var files = Array.prototype.slice.call(input.files || []); if (!files.length) return;
   exportModal('백업 불러오기', function (prog) {
-    lastImported = []; importRemap = {};
+    lastImported = [];
     var rooms = 0, photos = 0, chain = Promise.resolve();
     var isData = function (f) { return /\.(json|zip)$/i.test(f.name); }, media = files.filter(function (f) { return !isData(f); });
     files = files.filter(isData);
@@ -2192,7 +2153,6 @@ function importBackup(input) {
             recs.forEach(function (x) {
               c2 = c2.then(function () {
                 k++; prog(k, recs.length, f.name + ' 사진 복원');
-                remapRec(x.rec);
                 if (localUrls[x.rec.key]) return;
                 var e = get(x.path); if (!e) return;
                 return e.blob.arrayBuffer().then(function (buf) {
@@ -2922,6 +2882,44 @@ function toast(t, ms) { var el = document.getElementById('toast'); el.textConten
 window.addEventListener('pagehide', flushSave);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushSave(); });
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](); });
+// ── 버전 표시·업데이트 확인 (오른쪽 위) ──
+// 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
+var APP_VER = 'RCA-v22', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
+function verNum(v) { var m = /(\d+)\s*$/.exec(v || ''); return m ? +m[1] : 0; }
+function verChip() {
+  var up = NEW_VER && verNum(NEW_VER) > verNum(APP_VER);
+  return up ? btn('add', esc(APP_VER) + ' · <b>업데이트 필요</b>', applyUpdate, ' style="margin-left:auto;background:#FDE68A;color:#78350F;border-color:#F59E0B;font-size:12px" title="눌러서 ' + esc(NEW_VER) + '(으)로 업데이트"')
+    : '<span style="margin-left:auto;color:#94A3B8;font-size:12px;padding:0 6px" title="지금 쓰는 버전">' + esc(APP_VER) + '</span>';
+}
+function checkUpdate() { // 조용히 확인: 앱을 열 때·다시 볼 때·30분마다 GitHub에 올라간 sw.js 버전과 비교
+  if (!navigator.onLine || !/^https?:$/.test(location.protocol)) return;
+  fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+    var m = /VERSION\s*=\s*'([^']+)'/.exec(t), nv = m ? m[1] : '';
+    if (nv && nv !== NEW_VER) { NEW_VER = nv; if (verNum(NEW_VER) > verNum(APP_VER)) render(); }
+  }).catch(function () {});
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkUpdate(); });
+setInterval(checkUpdate, 30 * 60 * 1000);
+function applyUpdate() { // 입력값은 기기에 저장된 그대로 · 화면만 새 버전으로
+  saveLocal(); try { flushSave(); } catch (e) {}
+  toast('새 버전으로 바꾸는 중…', 3000);
+  var go = function () { location.reload(); };
+  try {
+    navigator.serviceWorker.addEventListener('controllerchange', go);
+    navigator.serviceWorker.getRegistration().then(function (reg) { if (reg) reg.update(); });
+  } catch (e) {}
+  setTimeout(go, 4000);
+}
+// ESC: 떠 있는 창 닫기 (창의 닫기/취소/뒤로 버튼을 누른 것과 같게 → 사진 보기에서는 전체 사진으로 돌아감)
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape' && e.key !== 'Esc') return;
+  var m = document.getElementById('modal'); if (!m || !m.firstChild) return;
+  var bs = m.querySelectorAll('button'), close = null;
+  for (var i = 0; i < bs.length && !close; i++) if (/^(닫기|취소|← 뒤로|선택 취소)$/.test(bs[i].textContent.trim())) close = bs[i];
+  e.preventDefault();
+  if (close) close.click(); else m.innerHTML = '';
+});
 document.addEventListener('input', function (e) {
   var t = e.target; if (t.id !== 'memo') return;
   var r = cur(); if (!r) return;
@@ -2967,7 +2965,9 @@ function showUsage() {
   try { navigator.storage.estimate().then(function (e) { el.textContent = '사용 중 ' + mb(e.usage || 0) + (e.quota ? ' / 가능 ' + mb(e.quota) : ''); }); } catch (e) {}
 }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('sw.js').catch(function () {});
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) { try { reg.update(); } catch (e) {} }).catch(function () {}); // sw.js는 항상 서버에서 새로 확인
+  askVersion();
+  navigator.serviceWorker.addEventListener('controllerchange', askVersion); // 새 버전이 설치되면 버전 다시 묻기
 }
 var last = lsGet('rc:last');
 S.mod = ['facility', 'indoor', 'outdoor'].indexOf(lsGet('rc:mod')) >= 0 ? lsGet('rc:mod') : 'indoor';
