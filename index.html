@@ -200,7 +200,7 @@ table.t td{padding:5px 8px;border:1px solid #E2E8F0;color:#374151;vertical-align
 .b1t{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:800;margin:0 0 12px}
 .b1pill{background:#2BA6A8;color:#fff;border-radius:999px;padding:2px 12px;font-size:17px;font-weight:700}
 table.b1{border-collapse:collapse;font-size:12px;line-height:1.25;width:654px;table-layout:fixed}
-.b1wrap table.b1{width:908px}
+.b1wrap table.b1{width:1018px}.b1ov{color:#B45309;font-weight:800}
 table.b1 th{background:#E3F0F7;font-weight:700;border:1px solid #9CA3AF;padding:2px 4px;font-size:12px}
 table.b1 thead tr:first-child th{border-top:2px solid #6B7280}
 table.b1 td{border-left:1px solid #9CA3AF;border-right:1px solid #9CA3AF;border-bottom:1px dotted #9CA3AF;padding:0 4px;height:17px}
@@ -211,6 +211,7 @@ table.b1 td.b1big{border-bottom:1px solid #6B7280}
 .b1v{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 .b1v.chk{color:#B91C1C;font-size:10px;text-align:center}
 .b1na{text-align:center}.b1r{text-align:center}
+table.b1 .b1L{border-left:0!important}table.b1 .b1R{border-right:0!important} /* 표 바깥 좌우 테두리 없음 */
 table.b1 tr.b1tot td{border-top:1px solid #6B7280;border-bottom:2px solid #6B7280;text-align:center;height:19px}
 table.b1 .scr{background:transparent!important;border:0!important}
 table.b1 th.scr{font-weight:700;color:#4B5563;text-align:left;font-size:12px}
@@ -258,19 +259,25 @@ table.b2ov tr.b2sum td:last-child{font-weight:800}
 .b2nm{padding:5px 6px 4px;line-height:1.35}
 table.b2sc{border-collapse:collapse;width:100%;font-size:12.5px;text-align:center}table.b2sc td,table.b2sc th{border-top:1px solid #9CA3AF;padding:3px 0;font-weight:400;width:50%}table.b2sc th+th,table.b2sc td+td{border-left:1px solid #9CA3AF}
 table.b2sc tr:last-child td{border-bottom:1px solid #9CA3AF;height:26px;box-sizing:border-box} /* 점수가 비어도 칸 높이 그대로 */
-.b2r{padding:5px 10px;font-size:12.5px;line-height:1.6}.b2r p{margin:0}
+.b2r{padding:0;font-size:12.5px;line-height:1.6}.b2r p{margin:0}
+.b2rbtn{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;height:100%;min-height:60px;text-align:left;background:transparent;border:0;font:inherit;color:inherit;padding:6px 10px 5px;cursor:pointer} /* 문구는 위쪽에 붙임 (위 여백 6px) */
+.b2r{display:flex;flex-direction:column}.b2rbtn:hover{background:#F8FAFC}
+.b2o{display:flex;gap:4px;word-break:keep-all}.b2o+.b2o{margin-top:3px}.b2mk2{flex:0 0 auto;min-width:9px}
+.b2nt{margin:2px 0 0 10px;font-size:11.5px}.b2n2{display:flex;gap:3px;word-break:keep-all}.b2hint{color:#CBD5E1;font-size:11px}#prt .b2hint{visibility:hidden}#prt .b2rbtn:hover{background:none}
 .b2area{width:110px;height:26px;border:1px solid #CBD5E1;border-radius:5px;padding:0 6px;text-align:right}
 /* 별첨3 · 표 좌우 바깥 테두리 없음 */
 .b3g{font-size:14.5px;font-weight:700;padding:4px 8px;border-top:2px solid #A3A3A3;border-bottom:1px solid #A3A3A3;background:#F2F2F2}.b3g.gap{margin-top:0}
-.b3t{background:#E6F2F8;font-size:13px;padding:3px 10px;border-bottom:1px solid #C8C8C8}
+.b3t{background:#E6F2F8;font-size:13px;padding:3px 10px;border-bottom:1px solid #C8C8C8;display:flex;align-items:center;gap:6px}
+.b3ui{margin-left:auto;display:inline-flex;gap:4px}.b3ub{font-size:10.5px;border:1px solid #93C5FD;background:#fff;color:#1D4ED8;border-radius:4px;padding:0 6px;height:18px;cursor:pointer}
+#prt .b3ui{display:none}
 table.b3tb{width:100%;border-collapse:collapse;table-layout:fixed;border-bottom:2px solid #BDBDBD}
 table.b3tb td{border-left:1px solid #D9D9D9}table.b3tb td:first-child{border-left:0}
-.b3ph{height:94px;padding:3px;text-align:center;vertical-align:middle;border-bottom:1px solid #E5E5E5}
+.b3ph{height:94px;padding:2px;text-align:center;vertical-align:middle;border-bottom:1px solid #E5E5E5}
 .b3cp{font-size:11.5px;line-height:1.3;text-align:center;padding:3px 2px;height:38px;vertical-align:middle}
 .b3cp small{display:block;font-size:8px;color:#333;margin-top:1px}
 .b3pp{display:flex;gap:3px;height:88px}
 .b3cell{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;height:88px;border:0;background:transparent;padding:0;cursor:pointer}
-.b3cell img{max-width:100%;max-height:88px;object-fit:contain}
+.b3cell img{width:100%;height:88px;object-fit:fill;display:block} /* 셀에 가득 (비율 무시) */
 .b3lbl{font-size:10.5px;color:#9CA3AF;white-space:nowrap}#prt .b3lbl{visibility:hidden}
 .b3dash{font-weight:400;color:#111}
 .b3del{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(185,28,28,.9);color:#fff;font-size:15px;line-height:24px;padding:0;cursor:pointer}
@@ -2258,7 +2265,7 @@ function mergeBackup(b) {
     if (!cur.site && inc.site) cur.site = inc.site;
     else if (cur.site && inc.site) { if (inc.site.roof) cur.site.roof = true; if (inc.site.schoolBy) { cur.site.schoolBy = cur.site.schoolBy || {}; for (var sb in inc.site.schoolBy) if (!cur.site.schoolBy[sb]) cur.site.schoolBy[sb] = inc.site.schoolBy[sb]; } }
     if (cur.site && inc.site && cur.site !== inc.site) { // 별첨1 입력·연면적·별첨3 사진 고르기·서류 사진: 이 기기에 없는 것만 채움
-      ['b1', 'area', 'b3'].forEach(function (k) { var A = inc.site[k]; if (!A) return; var C0 = cur.site[k] || (cur.site[k] = {}); Object.keys(A).forEach(function (x) { if (C0[x] == null) C0[x] = A[x]; else if (k !== 'area' && typeof A[x] === 'object') { Object.keys(A[x]).forEach(function (y) { if (C0[x][y] == null) C0[x][y] = A[x][y]; }); } }); });
+      ['b1', 'area', 'b3', 'b2txt', 'b3x'].forEach(function (k) { var A = inc.site[k]; if (!A) return; var C0 = cur.site[k] || (cur.site[k] = {}); Object.keys(A).forEach(function (x) { if (C0[x] == null) C0[x] = A[x]; else if (k !== 'area' && typeof A[x] === 'object') { Object.keys(A[x]).forEach(function (y) { if (C0[x][y] == null) C0[x][y] = A[x][y]; }); } }); });
       (inc.site.b3up || []).forEach(function (u) { cur.site.b3up = cur.site.b3up || []; if (!cur.site.b3up.some(function (y) { return y.key === u.key; })) cur.site.b3up.push(u); });
     }
     if (cur.site && inc.site && cur.site !== inc.site) {
@@ -2849,6 +2856,8 @@ function b1Calc(b, mod) {
         var p = (au.empty ? 0 : au.p) + (mp || 0), s = (au.empty ? 0 : au.s) + (ms || 0);
         if (au.chk) r.chk = true;
         if (au.empty && mp == null && ms == null) r.na = true; else { r.p = p; r.s = s; }
+        var op = b1Num(m.op), os = b1Num(m.os); // 수기 입력: 자동값 대신
+        if (op != null || os != null) { r.na = false; r.p = op != null ? op : (r.p || 0); r.s = os != null ? os : (r.s || 0); r.ov = true; r.chk = false; }
       } else if (mp == null && ms == null) r.blank = true;
       else { r.p = mp || 0; r.s = ms || 0; }
       if (!r.na && r.p != null && r.p > 0) { sumP += r.p; sumS += r.s; }
@@ -2863,23 +2872,23 @@ function f2(v) { return (Math.round(v * 100) / 100).toFixed(2); }
 function b1Sheet(cs, title, print, full) { // cs: 분야 계산 목록 (결과보고서는 세 분야 모두)
   if (!cs.length) cs = [cs]; var c = cs[0];
   var h = '<div class="b1doc' + (full ? ' full' : '') + '"><div class="b1t"><span class="b1pill">별첨 1</span><span>분야별 심사 결과표 (' + esc(title) + ')</span></div>' +
-    '<table class="b1"><colgroup><col style="width:56px"><col style="width:112px"><col><col style="width:54px"><col style="width:54px">' + (print ? '' : '<col class="scr" style="width:14px"><col class="scr" style="width:230px">') + '</colgroup>' +
-    '<thead><tr><th rowspan="2">대범주</th><th rowspan="2">중범주</th><th rowspan="2">소범주</th><th colspan="2" class="b1r">인증결과</th>' + (print ? '' : '<th class="scr sp0" rowspan="2"></th><th class="scr" rowspan="2">입력</th>') + '</tr><tr><th class="b1r">배점</th><th class="b1r">평점</th></tr></thead><tbody>';
+    '<table class="b1"><colgroup><col style="width:56px"><col style="width:112px"><col><col style="width:54px"><col style="width:54px">' + (print ? '' : '<col class="scr" style="width:14px"><col class="scr" style="width:340px">') + '</colgroup>' +
+    '<thead><tr><th rowspan="2" class="b1L">대범주</th><th rowspan="2">중범주</th><th rowspan="2">소범주</th><th colspan="2" class="b1r b1R">인증결과</th>' + (print ? '' : '<th class="scr sp0" rowspan="2"></th><th class="scr" rowspan="2">입력</th>') + '</tr><tr><th class="b1r">배점</th><th class="b1r b1R">평점</th></tr></thead><tbody>';
   cs.forEach(function (c) {
   var nAll = c.groups.reduce(function (a, g) { return a + g.rows.length; }, 0), first = true;
   c.groups.forEach(function (G) {
     G.rows.forEach(function (r, k) {
       var cls = k === G.rows.length - 1 ? ' class="gl"' : '';
       h += '<tr' + cls + '>';
-      if (first) { h += '<td class="b1big" rowspan="' + nAll + '">' + esc(c.sec.t.replace('환경안전', '\n환경\n안전').replace('시설안전', '시설\n안전')).replace(/\n/g, '<br>') + '<br>(' + c.sec.c + ')</td>'; first = false; }
+      if (first) { h += '<td class="b1big b1L" rowspan="' + nAll + '">' + esc(c.sec.t.replace('환경안전', '\n환경\n안전').replace('시설안전', '시설\n안전')).replace(/\n/g, '<br>') + '<br>(' + c.sec.c + ')</td>'; first = false; }
       if (k === 0) h += '<td class="b1mid" rowspan="' + G.rows.length + '">' + esc(G.g.t) + '<br>(' + G.g.c + ')</td>';
       h += '<td class="b1it">' + CIRC.charAt(r.i) + ' ' + esc(r.label) + '</td>';
       var val = function (k2, v) {
-        if (!print && !r.auto && !r.na) return '<td class="b1v"><input class="b1in" inputmode="decimal" data-b1="' + esc(c.key) + '|' + r.code + '|' + k2 + '" value="' + esc(r.m[k2] == null ? '' : String(r.m[k2])) + '"></td>';
-        return '<td class="b1v">' + (v == null ? '' : f2(v)) + '</td>';
+        if (!print && !r.auto && !r.na) return '<td class="b1v' + (k2 === 's' ? ' b1R' : '') + '"><input class="b1in" inputmode="decimal" data-b1="' + esc(c.key) + '|' + r.code + '|' + k2 + '" value="' + esc(r.m[k2] == null ? '' : String(r.m[k2])) + '"></td>';
+        return '<td class="b1v' + (k2 === 's' ? ' b1R' : '') + '">' + (v == null ? '' : f2(v)) + '</td>';
       };
-      if (r.na) h += '<td colspan="2" class="b1na">해당없음</td>';
-      else if (r.chk && !print) h += val('p', r.p) + '<td class="b1v chk">확인필요</td>';
+      if (r.na) h += '<td colspan="2" class="b1na b1R">해당없음</td>';
+      else if (r.chk && !print) h += val('p', r.p) + '<td class="b1v chk b1R">확인필요</td>';
       else h += val('p', r.p) + val('s', r.s);
       if (!print) {
         var tg = btn('b1x' + (r.m.na ? ' on' : ''), '해당없음', function () { var st = b1Store(c.key), m = st[r.code] || (st[r.code] = {}); m.na = !m.na; markSite(); render(); }, ' tabindex="-1"');
@@ -2887,7 +2896,8 @@ function b1Sheet(cs, title, print, full) { // cs: 분야 계산 목록 (결과�
         if (r.auto) {
           var au = r.auto;
           side = '<span class="b1tag">현장 자동</span>' + (au.empty ? '<span class="note">해당 실 없음</span>' : '<span class="note">' + f2(au.p) + ' / ' + f2(au.s) + (au.chk ? ' · 마감재 확인필요' : '') + '</span>') +
-            ' <span class="note">+서류</span><input class="b1in sm" inputmode="decimal" placeholder="배점" data-b1="' + esc(c.key) + '|' + r.code + '|p" value="' + esc(r.m.p == null ? '' : String(r.m.p)) + '"><input class="b1in sm" inputmode="decimal" placeholder="평점" data-b1="' + esc(c.key) + '|' + r.code + '|s" value="' + esc(r.m.s == null ? '' : String(r.m.s)) + '">';
+            ' <span class="note">+서류</span><input class="b1in sm" inputmode="decimal" placeholder="배점" data-b1="' + esc(c.key) + '|' + r.code + '|p" value="' + esc(r.m.p == null ? '' : String(r.m.p)) + '"><input class="b1in sm" inputmode="decimal" placeholder="평점" data-b1="' + esc(c.key) + '|' + r.code + '|s" value="' + esc(r.m.s == null ? '' : String(r.m.s)) + '">' +
+            ' <span class="note' + (r.ov ? ' b1ov' : '') + '">수기</span><input class="b1in sm" inputmode="decimal" placeholder="배점" data-b1="' + esc(c.key) + '|' + r.code + '|op" value="' + esc(r.m.op == null ? '' : String(r.m.op)) + '"><input class="b1in sm" inputmode="decimal" placeholder="평점" data-b1="' + esc(c.key) + '|' + r.code + '|os" value="' + esc(r.m.os == null ? '' : String(r.m.os)) + '">';
         }
         h += '<td class="scr sp0"></td><td class="scr b1side">' + side + tg + '</td>';
       }
@@ -2896,7 +2906,7 @@ function b1Sheet(cs, title, print, full) { // cs: 분야 계산 목록 (결과�
   });
   });
   var tv = cs.length > 1 ? b1Avg(cs) : c.pct;
-  h += '<tr class="b1tot"><td colspan="3">심사 결과(100점 환산 기준)</td><td colspan="2" class="b1r" data-b1tot>' + (tv == null ? '-' : f2(tv) + '점') + '</td>' + (print ? '' : '<td class="scr sp0"></td><td class="scr b1side"><span class="note">평점 합 ' + f2(c.sumS) + ' ÷ 배점 합 ' + f2(c.sumP) + '</span></td>') + '</tr>';
+  h += '<tr class="b1tot"><td colspan="3" class="b1L">심사 결과(100점 환산 기준)</td><td colspan="2" class="b1r b1R" data-b1tot>' + (tv == null ? '-' : f2(tv) + '점') + '</td>' + (print ? '' : '<td class="scr sp0"></td><td class="scr b1side"><span class="note">평점 합 ' + f2(c.sumS) + ' ÷ 배점 합 ' + f2(c.sumP) + '</span></td>') + '</tr>';
   return h + '</tbody></table></div>';
 }
 function b1Page() {
@@ -2915,7 +2925,7 @@ function b1Page() {
     '<span class="critb">평가기준: <b>' + esc(c.crit.school) + '</b></span>' +
     btn('hb sm blue', 'PDF / 인쇄 (A4)', function () { printB1(b, title); }, ' style="margin-left:auto"') + '</div>' +
     '<p class="note" style="margin:0 0 8px">' + (S.mod === 'indoor' ? '현장심사 항목(추락방지·출입문·돌출부·계단·체육관·도서실·유리·마감재·응급통신)은 동별 점수표에서 자동으로 들어갑니다. 서류심사 부분은 오른쪽 <b>+서류</b> 칸에 더하고, 나머지 항목은 배점·평점 칸에 직접 입력하세요.' : '배점·평점 칸에 직접 입력하세요. 비워 둔 항목은 환산에서 빠집니다.') +
-    ' 환산 점수 = 평점 합 ÷ 배점 합 × 100 (해당없음 제외).' + (avg != null ? ' <b>세 분야 평균 ' + f2(avg) + '점</b>' : '') + '</p>' +
+    ' 환산 점수 = 평점 합 ÷ 배점 합 × 100 (해당없음 제외).' + (avg != null ? ' <b>세 분야 평균 ' + f2(avg) + '점</b>' : '') + (function () { var P = projScore(); return P.bl.length > 1 ? ' · 학교 전체(연면적 가중) ' + esc(c.sec.t) + ' <b>' + (P.mods[S.mod] == null ? '-' : f2(P.mods[S.mod]) + '점') + '</b>' : ''; })() + '</p>' +
     '<div class="b1wrap">' + b1Sheet([c], title, false) + '</div></div>';
 }
 var b1FontOn = false;
@@ -2970,7 +2980,7 @@ function b2Units(b, cs, only) { // only: 분야 하나만 (실별 입력 쪽 별
       G.rows.forEach(function (r) {
         U.push(['<div class="b2it"><div class="b2l"><div class="b2nm">' + CIRC.charAt(r.i) + ' ' + esc(r.label) + '</div>' +
           '<table class="b2sc"><tr><th>배점</th><th>평점</th></tr><tr><td>' + b2Val(r, 'p') + '</td><td>' + b2Val(r, 's') + '</td></tr></table><div class="b2pad"></div></div>' +
-          '<div class="b2r">' + (r.na ? '<p>o 해당없음</p>' : '') + '</div></div>', false, 'it']);
+          '<div class="b2r">' + b2TxtCell(b, r) + '</div></div>', false, 'it']);
       });
     });
   });
@@ -3093,6 +3103,13 @@ function b3Judge(D, spec) {
   });
   r.known = any; return r;
 }
+function b3AddRows(code, d) {
+  if (!S.site.b3x) S.site.b3x = {};
+  var n = Math.max(0, (S.site.b3x[code] || 0) + d);
+  if (d < 0) { var M = b3Map(code), r = n; Object.keys(M).forEach(function (k) { if (k.indexOf('x' + r + '_') === 0) delete M[k]; }); } // 지운 줄의 사진 선택·문구도 정리
+  if (n) S.site.b3x[code] = n; else delete S.site.b3x[code];
+  markSite(); render();
+}
 function b3Units(only) { // only: 분야 하나만 (실별 입력 쪽 별첨3 탭)
   var U = [], D = b3Data(), C = critOf(S.site.bldgList[0]);
   U.push(['<div class="b2t"><span class="b1pill">별첨 3</span><span>세부 심사현황</span></div>', true]);
@@ -3115,29 +3132,35 @@ function b3Units(only) { // only: 분야 하나만 (실별 입력 쪽 별첨3 �
           if (j.known) { bl = e.ok ? j.good : j.bad; show = bl.length > 0; }
           if (show) ents.push({ e: e, id: 'e' + ei, b: bl });
         });
-        if (na[code] || !ents.length) { U.push(['<div class="b3t">' + label + ' : 해당없음</div>', false, 'it']); return; }
+        // 추가한 줄 (사진 줄 + 문구 줄, 4칸씩 · 문구는 직접 입력)
+        var nx = (S.site.b3x || {})[code] || 0;
+        for (var xr = 0; xr < nx; xr++) for (var xc = 0; xc < 4; xc++) ents.push({ e: { t: '', c: 'S', free: true, brk: xc === 0, extra: true }, id: 'x' + xr + '_' + xc, b: null });
+        var ui = '<span class="b3ui">' + btn('b3ub', '+ 두 줄 추가', function () { b3AddRows(code, 1); }, ' title="사진 줄 + 문구 줄 추가"') + (nx ? btn('b3ub', '− 줄 삭제', function () { b3AddRows(code, -1); }, ' title="마지막에 추가한 줄 삭제"') : '') + '</span>';
+        if (na[code] || !ents.length) { U.push(['<div class="b3t">' + label + ' : 해당없음' + ui + '</div>', false, 'it']); return; }
         var M = b3Map(code), rows = [], row = [], used = 0;
-        ents.forEach(function (x) { var w = x.e.c.length; if (used + w > 4) { rows.push(row); row = []; used = 0; } row.push(x); used += w; });
+        ents.forEach(function (x) { var w = x.e.c.length; if (used + w > 4 || (x.e.brk && used)) { rows.push(row); row = []; used = 0; } row.push(x); used += w; });
         if (row.length) rows.push(row);
         rows.forEach(function (rw, ri) {
           var ph = '', cp = '', used2 = 0;
           rw.forEach(function (x) {
             var any = false, cells = x.e.c.split('');
+            var tTpl = x.e.free ? '' : x.e.t.replace(/\n$/, ''), nAuto = [x.e.n || '', x.b && x.b.length ? '*' + x.b.join(', ') : ''].filter(Boolean).join('\n');
+            var ent = { id: x.id, t: x.e.free ? ((M[x.id + '-1'] || {}).cap || '') : tTpl, n: nAuto };
             cells.forEach(function (c, k) {
               var labs = c === 'D' ? [x.id + '-' + (k + 1) + 'a', x.id + '-' + (k + 1) + 'b'] : [x.id + '-' + (k + 1)];
               var has = labs.some(function (lb) { var s = M[lb]; return s && s.key && localUrls[s.key]; }); if (has) any = true;
               ph += '<td class="b3ph"><div class="b3pp">' + (has ? labs.map(function (lb) {
                 var s = M[lb], u = s && s.key ? localUrls[s.key] : null;
-                return btn('b3cell', u ? '<img alt="" src="' + esc(u) + '">' : '', function () { openB3Pick(code, lb, x.e.free, b3Doc(code, x.e)); }, ' title="눌러서 사진 고르기"');
-              }).join('') : btn('b3cell', x.e.free ? '<span class="b3dash">-</span>' : '', function () { openB3Pick(code, labs[0], x.e.free, b3Doc(code, x.e)); }, ' title="' + esc((x.e.free ? '' : x.e.t.replace(/\n/g, ' ') + (x.b && x.b.length ? ' *' + x.b.join(', ') : '') + ' · ') + '눌러서 사진 고르기') + '"')) + '</div></td>';
+                return btn('b3cell', u ? '<img alt="" src="' + esc(u) + '">' : '', function () { openB3Pick(code, lb, x.e.free, b3Doc(code, x.e), ent); }, ' title="눌러서 사진 고르기"');
+              }).join('') : btn('b3cell', x.e.free ? '<span class="b3dash">-</span>' : '', function () { openB3Pick(code, labs[0], x.e.free, b3Doc(code, x.e), ent); }, ' title="' + esc((x.e.free ? '' : x.e.t.replace(/\n/g, ' ') + (x.b && x.b.length ? ' *' + x.b.join(', ') : '') + ' · ') + '눌러서 사진 고르기') + '"')) + '</div></td>';
             });
             used2 += cells.length;
-            var txt = x.e.free ? ((M[x.id + '-1'] || {}).cap || '') : x.e.t.replace(/\n$/, '');
-            var notes = (x.e.n ? '<small>' + esc(x.e.n) + '</small>' : '') + (x.b && x.b.length ? '<small>*' + esc(x.b.join(', ')) + '</small>' : '');
+            var txt = M[x.id + ':t'] != null ? M[x.id + ':t'] : x.e.free ? ((M[x.id + '-1'] || {}).cap || '') : tTpl; // 수기로 쓴 문구 우선 (예전 '사진 설명'도 읽음)
+            var nn = M[x.id + ':n'] != null ? M[x.id + ':n'] : nAuto, notes = nn ? nn.split('\n').map(function (z) { return '<small>' + esc(z) + '</small>'; }).join('') : '';
             cp += '<td class="b3cp" colspan="' + cells.length + '">' + (txt ? esc(txt).replace(/\n/g, '<br>') + notes : '-') + '</td>'; // 문구는 사진이 없어도 표시 · 남는 칸만 '-'
           });
           for (; used2 < 4; used2++) { ph += '<td class="b3ph"><span class="b3dash">-</span></td>'; cp += '<td class="b3cp">-</td>'; }
-          U.push([(ri === 0 ? '<div class="b3t">' + label + '</div>' : '') + '<table class="b3tb"><colgroup><col><col><col><col></colgroup><tr>' + ph + '</tr><tr>' + cp + '</tr></table>', false, 'it']);
+          U.push([(ri === 0 ? '<div class="b3t">' + label + ui + '</div>' : '') + '<table class="b3tb"><colgroup><col><col><col><col></colgroup><tr>' + ph + '</tr><tr>' + cp + '</tr></table>', false, 'it']);
         });
       });
     });
@@ -3178,7 +3201,7 @@ function b3UpEntries(projectId, site, recs, prefix) {
   }).filter(Boolean);
 }
 // 사진 고르기 창: 분야별 실 사진 + 서류 사진(외부에서 올림) · doc: 서류심사 항목이면 '외부 사진 올리기' · capEdit: 고정 문구가 없는 항목만 임시 설명
-function openB3Pick(code, lb, capEdit, doc) {
+function openB3Pick(code, lb, capEdit, doc, ent) {
   var m = document.getElementById('modal'), M = b3Map(code), cur0 = M[lb] || {}, mod = { A: 'facility', B: 'indoor', C: 'outdoor' }[code.charAt(0)];
   var ups = b3Ups(), tab = S.b3sel && S.b3sel.k === code + '|' + lb ? S.b3sel.t : doc ? 'doc' : mod; // 서류 항목은 서류 사진부터
   var all = b3Photos(), list = all.filter(function (x) { return x.mod === tab; });
@@ -3195,26 +3218,86 @@ function openB3Pick(code, lb, capEdit, doc) {
     }).join('') : '<p class="note">이 분야에서 찍은 사진이 없습니다.</p>');
   m.innerHTML = '<div class="modal" role="dialog" aria-label="별첨3 사진 고르기"><div class="box gal" style="max-height:92vh;overflow:auto">' +
     '<div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0;font-size:15px">' + esc(code) + ' 사진 고르기' + (doc ? ' <span class="critb" style="font-size:11px">서류심사</span>' : '') + '</h3><button type="button" class="hb" id="b3c">닫기</button></div>' +
-    '<div class="row" style="gap:6px;margin-bottom:8px">' + (capEdit ? '<label class="note" style="flex:1 1 auto;display:flex;gap:6px;align-items:center">사진 설명 <input id="b3cap" style="flex:1 1 auto;height:30px;border:1px solid #CBD5E1;border-radius:6px;padding:0 8px" placeholder="(임시) 항목별 고정 문구는 나중에 연결" value="' + esc(cur0.cap || '') + '"></label>' : '<span style="flex:1 1 auto"></span>') +
+    '<div class="row" style="gap:6px;margin-bottom:8px">' + '<span style="flex:1 1 auto"></span>' +
     '<button type="button" class="hb red" id="b3x">이 칸 비우기</button></div>' +
+    (ent ? '<div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:start;margin-bottom:8px;padding:8px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC"><span class="note" style="font-weight:700;padding-top:6px">문구</span><textarea id="b3tt" rows="2" placeholder="예: 교사동 내진관리 현황 (양호)" style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:6px;padding:4px 8px;font:inherit;font-size:13px">' + esc(M[ent.id + ':t'] != null ? M[ent.id + ':t'] : ent.t) + '</textarea><button type="button" class="hb sm" id="b3tr" title="양식 문구로 되돌리기">원래대로</button>' +
+      '<span class="note" style="font-weight:700;padding-top:6px">주석</span><textarea id="b3tn" rows="1" style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:6px;padding:4px 8px;font:inherit;font-size:12px" placeholder="예: *본관동, 후관동">' + esc(M[ent.id + ':n'] != null ? M[ent.id + ':n'] : ent.n) + '</textarea><button type="button" class="hb sm" id="b3nr" title="자동 주석으로 되돌리기">원래대로</button></div>' : '') +
     '<div class="row" style="gap:6px;margin-bottom:8px">' + tabs + '</div>' + body + '</div></div>';
   var save = function (key) {
     var ci = document.getElementById('b3cap'), cap = ci ? (ci.value || '').trim() : (cur0.cap || '');
     var v = key === null ? null : { key: key !== undefined ? key : cur0.key, cap: cap };
     if (v && !v.key && !v.cap) v = null;
     if (v) M[lb] = v; else delete M[lb];
+    if (ent) { // 문구·주석 수기 수정 (양식·자동값과 같으면 수정 없음)
+      var tt = document.getElementById('b3tt'), tn = document.getElementById('b3tn');
+      if (tt) { var tv = tt.value.replace(/\s+$/, ''); if (tv === ent.t) delete M[ent.id + ':t']; else M[ent.id + ':t'] = tv; }
+      if (tn) { var nv = tn.value.replace(/\s+$/, ''); if (nv === ent.n) delete M[ent.id + ':n']; else M[ent.id + ':n'] = nv; }
+    }
     markSite();
   };
   document.getElementById('b3c').onclick = function () { save(); m.innerHTML = ''; render(); };
   document.getElementById('b3x').onclick = function () { save(null); m.innerHTML = ''; render(); };
-  Array.prototype.forEach.call(m.querySelectorAll('[data-b3t]'), function (el) { el.onclick = function () { save(); S.b3sel = { k: code + '|' + lb, t: el.getAttribute('data-b3t') }; openB3Pick(code, lb, capEdit, doc); }; });
+  var tr = document.getElementById('b3tr'), nr = document.getElementById('b3nr');
+  if (tr) tr.onclick = function () { document.getElementById('b3tt').value = ent.t; };
+  if (nr) nr.onclick = function () { document.getElementById('b3tn').value = ent.n; };
+  Array.prototype.forEach.call(m.querySelectorAll('[data-b3t]'), function (el) { el.onclick = function () { save(); S.b3sel = { k: code + '|' + lb, t: el.getAttribute('data-b3t') }; openB3Pick(code, lb, capEdit, doc, ent); }; });
   Array.prototype.forEach.call(m.querySelectorAll('[data-b3p]'), function (el) { el.onclick = function () { save(el.getAttribute('data-b3p')); m.innerHTML = ''; render(); }; });
-  Array.prototype.forEach.call(m.querySelectorAll('[data-b3d]'), function (el) { el.onclick = function (e) { e.stopPropagation(); var k = el.getAttribute('data-b3d'); b3DelUp(k); if (cur0.key === k) cur0 = {}; toast('서류 사진을 삭제했습니다'); openB3Pick(code, lb, capEdit, doc); }; });
+  Array.prototype.forEach.call(m.querySelectorAll('[data-b3d]'), function (el) { el.onclick = function (e) { e.stopPropagation(); var k = el.getAttribute('data-b3d'); b3DelUp(k); if (cur0.key === k) cur0 = {}; toast('서류 사진을 삭제했습니다'); openB3Pick(code, lb, capEdit, doc, ent); }; });
   var up = document.getElementById('b3up');
   if (up) up.onchange = function () {
     var fs = Array.prototype.slice.call(up.files || []); if (!fs.length) return;
     b3Upload(fs).then(function (keys) { save(keys[0]); m.innerHTML = ''; render(); toast('서류 사진 ' + keys.length + '장을 올렸습니다'); });
   };
+}
+// 별첨2 인증결과: 문구(o 말머리) + 주석(* 말머리) · 수기 입력 (DB 연결 전) · 누르면 입력 창
+function b2Txt(b) { if (!S.site.b2txt) S.site.b2txt = {}; var k = b === ALL_UNI ? '*' : b; return S.site.b2txt[k] || (S.site.b2txt[k] = {}); }
+function b2Get(b, code) { var v = ((S.site.b2txt || {})[b === ALL_UNI ? '*' : b] || {})[code]; return typeof v === 'string' ? { t: v, n: '' } : v || null; }
+// 줄 → 말머리 단위 묶음 (말머리 없는 줄은 앞 줄에 이어서, 들여쓰기 맞춤)
+function b2Para(txt, mark, cls) {
+  var items = [];
+  String(txt || '').split('\n').forEach(function (ln) {
+    var m = ln.match(new RegExp('^\\s*' + (mark === '*' ? '\\*' : 'o') + '\\s?(.*)$'));
+    if (m) items.push({ b: true, t: m[1] }); else if (items.length) items[items.length - 1].t += '\n' + ln.replace(/^\s+/, ''); else if (ln.trim()) items.push({ b: false, t: ln });
+  });
+  return items.map(function (x) { return '<div class="' + cls + '">' + (x.b ? '<span class="b2mk2">' + (mark === '*' ? '*' : 'o') + '</span>' : '<span class="b2mk2"></span>') + '<span>' + esc(x.t).replace(/\n/g, '<br>') + '</span></div>'; }).join('');
+}
+function b2TxtCell(b, r) {
+  var v = b2Get(b, r.code);
+  var inner = v && (v.t || v.n) ? b2Para(v.t, 'o', 'b2o') + (v.n ? '<div class="b2nt">' + b2Para(v.n, '*', 'b2n2') + '</div>' : '') : r.na ? b2Para('o 해당없음', 'o', 'b2o') : '<span class="b2hint">눌러서 인증결과 문구 입력</span>';
+  return btn('b2rbtn', inner, function () { openB2Txt(b, r); });
+}
+// Enter = 새 줄 + 말머리 · Shift+Enter = 말머리 없이 줄바꿈
+function b2Enter(ta, mark) {
+  var shift = false;
+  var put = function (sh) { var ins = sh ? '\n' : '\n' + mark + ' ', st = ta.selectionStart, en = ta.selectionEnd; ta.value = ta.value.slice(0, st) + ins + ta.value.slice(en); ta.selectionStart = ta.selectionEnd = st + ins.length; };
+  ta.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    shift = e.shiftKey;
+    if (e.isComposing || e.keyCode === 229) return; // 한글 조합 중이면 아래 beforeinput에서 처리
+    e.preventDefault(); put(e.shiftKey);
+  });
+  ta.addEventListener('beforeinput', function (e) { // 아이패드 한글 자판 등: 조합 중 Enter
+    if (e.inputType !== 'insertLineBreak' && e.inputType !== 'insertParagraph') return;
+    e.preventDefault(); put(shift); shift = false;
+  });
+}
+function openB2Txt(b, r) {
+  var m = document.getElementById('modal'), T = b2Txt(b), cur0 = b2Get(b, r.code) || { t: '', n: '' };
+  var taCss = 'width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:6px;padding:8px;font:inherit;font-size:14px;line-height:1.6';
+  m.innerHTML = '<div class="modal" role="dialog" aria-label="인증결과 문구"><div class="box wide"><h3 style="margin:0 0 6px;font-size:15px">' + esc(r.code) + ' ' + esc(r.label) + ' · 인증결과 (' + esc(b === ALL_UNI ? '전체' : b) + ')</h3>' +
+    '<p class="note" style="margin:0 0 6px"><b>Enter</b> = 새 줄에 말머리 자동 · <b>Shift+Enter</b> = 말머리 없이 줄바꿈</p>' +
+    '<label class="note" style="font-weight:700">문구 (o)</label><textarea id="b2ta" style="' + taCss + ';min-height:150px">' + esc(cur0.t || (r.na ? 'o 해당없음' : 'o ')) + '</textarea>' +
+    '<label class="note" style="font-weight:700;display:block;margin-top:6px">주석 (*) <span style="font-weight:400">· 근거·장소 등 · 없으면 비워 두세요</span></label><textarea id="b2tn" style="' + taCss + ';min-height:70px;font-size:13px">' + esc(cur0.n || '') + '</textarea>' +
+    '<div class="row" style="justify-content:flex-end;gap:6px;margin-top:8px"><button type="button" class="hb red" id="b2td">지우기</button><button type="button" class="hb" id="b2tc">취소</button><button type="button" class="hb blue" id="b2ts">저장</button></div></div></div>';
+  var ta = document.getElementById('b2ta'), tn = document.getElementById('b2tn');
+  b2Enter(ta, 'o'); b2Enter(tn, '*');
+  tn.addEventListener('focus', function () { if (!tn.value) tn.value = '* '; });
+  try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+  var close = function () { m.innerHTML = ''; render(); };
+  var clean = function (v, mk) { v = v.replace(/\s+$/, ''); return v.split('\n').filter(function (l) { return l.trim() !== mk; }).join('\n').trim() ? v.split('\n').filter(function (l) { return l.trim() !== mk; }).join('\n') : ''; }; // 말머리만 있는 빈 줄은 버림
+  document.getElementById('b2tc').onclick = function () { m.innerHTML = ''; };
+  document.getElementById('b2td').onclick = function () { delete T[r.code]; markSite(); close(); };
+  document.getElementById('b2ts').onclick = function () { var t = clean(ta.value, 'o'), n = clean(tn.value, '*'); if (t || n) T[r.code] = { t: t, n: n }; else delete T[r.code]; markSite(); close(); };
 }
 // 실별 입력 쪽 별첨2·별첨3: 지금 분야만 (별첨2는 동별, 별첨3은 전체 동 1개)
 function b23Page(v) {
@@ -3252,6 +3335,28 @@ function printAllReport() {
   tmp.remove();
   printPages(html, '결과보고서_별첨1-3_' + ((projectInfo(S.project) || {}).name || ''));
 }
+// 학교 전체 점수: 초·중·고(대학교 아닌 동)는 동별 점수의 연면적 가중 평균 · 대학교는 전체 취합(실 단위 합산) 그대로
+function areaNum(b) { var v = (S.site.area || {})[b]; if (v == null) return 0; var n = parseFloat(String(v).replace(/[,\s㎡]/g, '')); return isNaN(n) || n <= 0 ? 0 : n; }
+function projScore() {
+  var bl = S.site.bldgList.filter(function (b) { return !isUni(b); }), out = { bl: bl, miss: [], mods: {}, total: null };
+  if (!bl.length) return out;
+  var per = bl.map(function (b) { var cs = MODS.map(function (m) { return b1Calc(b, m[0]); }); return { b: b, a: areaNum(b), cs: cs, avg: b1Avg(cs) }; });
+  out.miss = per.filter(function (x) { return !x.a; }).map(function (x) { return x.b; });
+  var wavg = function (f) { var sw = 0, sv = 0; per.forEach(function (x) { var v = f(x); if (v == null || !x.a) return; sw += x.a; sv += v * x.a; }); return sw ? sv / sw : null; };
+  if (bl.length === 1) { MODS.forEach(function (m, i) { out.mods[m[0]] = per[0].cs[i].pct; }); out.total = per[0].avg; return out; } // 동이 하나면 면적 없이도
+  if (out.miss.length) return out;
+  MODS.forEach(function (m, i) { out.mods[m[0]] = wavg(function (x) { return x.cs[i].pct; }); });
+  out.total = wavg(function (x) { return x.avg; });
+  return out;
+}
+function projScoreBar() {
+  var P = projScore(); if (!P.bl.length) return '';
+  var v = function (x) { return x == null ? '-' : f2(x) + '점'; };
+  return '<div class="card" style="padding:8px 12px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px"><b>학교 전체' + (P.bl.length > 1 ? ' (연면적 가중 평균)' : '') + '</b>' +
+    MODS.map(function (m) { return '<span>' + esc(m[1]) + ' <b>' + v(P.mods[m[0]]) + '</b></span>'; }).join('') + '<span>종합 <b style="color:#1D4ED8">' + v(P.total) + '</b></span>' +
+    (P.bl.length > 1 ? '<span style="flex-basis:100%;height:0"></span>' + P.bl.map(function (b) { return '<label class="note" style="display:inline-flex;gap:4px;align-items:center">' + esc(b) + ' 연면적 <input class="b2area" data-b2area="' + esc(b) + '" value="' + esc((S.site.area || {})[b] || '') + '" inputmode="decimal" placeholder="㎡">㎡</label>'; }).join('') +
+      (P.miss.length ? '<span class="note" style="color:#B45309">연면적을 모두 입력하면 계산됩니다 (' + esc(P.miss.join(', ')) + ')</span>' : '') : '') + '</div>';
+}
 // ── 결과보고서 (내부 직원용 합본): 별첨1 세 분야 모두 · 별첨2·3은 양식 받으면 추가 ──
 function b1Blank(c) { var n = 0; c.groups.forEach(function (G) { G.rows.forEach(function (r) { if (r.blank) n++; }); }); return n; }
 function reportPage() {
@@ -3272,7 +3377,7 @@ function reportPage() {
     '<span class="critb">평가기준: <b>' + esc(cs[0].crit.school) + '</b></span>' +
     btn('hb sm', '별첨1·2·3 한꺼번에 PDF', printAllReport, ' style="margin-left:auto;font-weight:800;border-color:#2563EB;color:#1D4ED8" title="별첨1(세 분야) + 별첨2(모든 동) + 별첨3(전체)"') +
     (sub === 'b1' ? btn('hb sm blue', 'PDF / 인쇄 (A4)', function () { printSheet(b1Sheet(cs, title, true, true), '결과보고서_별첨1_' + ((projectInfo(S.project) || {}).name || '') + '_' + title); }) : '') + '</div>' +
-    '<div class="row" style="margin-bottom:8px;gap:6px">' + sb + '<span style="margin-left:8px"></span>' + st + '</div>';
+    projScoreBar() + '<div class="row" style="margin-bottom:8px;gap:6px">' + sb + '<span style="margin-left:8px"></span>' + st + '</div>';
   if (sub === 'b1') {
     h += '<p class="note" style="margin:0 0 8px">시설안전·실내환경안전·외부환경안전 세 분야를 한 장으로 모은 표입니다. 점수 입력·수정은 각 분야의 <b>별첨1</b> 탭에서 하세요. 심사 결과 = 세 분야 100점 환산 점수의 평균' + (done ? '' : ' (모든 분야를 입력하면 계산됩니다)') + '.</p>' +
       '<div class="b1wrap">' + b1Sheet(cs, title, true, true) + '</div>';
@@ -3554,7 +3659,7 @@ function openRenameBldg() {
       var d = u === S.project ? unitData(u) : lsGet('rc:p:' + u); if (!d || !d.site) return;
       var st = d.site, i = (st.bldgList || []).indexOf(old); if (i < 0) return;
       st.bldgList[i] = n;
-      ['floors', 'schoolBy', 'b1', 'area'].forEach(function (k) { if (st[k] && st[k][old] != null) { st[k][n] = st[k][old]; delete st[k][old]; } });
+      ['floors', 'schoolBy', 'b1', 'area', 'b2txt'].forEach(function (k) { if (st[k] && st[k][old] != null) { st[k][n] = st[k][old]; delete st[k][old]; } });
       [d.rooms || {}, d.frooms || {}].forEach(function (R) { Object.keys(R).forEach(function (id) { if (R[id].bldg === old) R[id].bldg = n; }); });
       Object.keys(d.orooms || {}).forEach(function (id) { var g = d.orooms[id].o && d.orooms[id].o.g; Object.keys(g || {}).forEach(function (k) { (g[k] || []).forEach(function (it) { if (it.name === old) it.name = n; }); }); });
       if (u !== S.project) lsSet('rc:p:' + u, d);
@@ -3587,7 +3692,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](e); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v27', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v28', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /(\d+)\s*$/.exec(v || ''); return m ? +m[1] : 0; }
 function verChip() {
