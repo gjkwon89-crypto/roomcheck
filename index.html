@@ -267,7 +267,7 @@ table.b2sc tr:last-child td{border-bottom:1px solid #9CA3AF;height:26px;box-sizi
 .b2area{width:110px;height:26px;border:1px solid #CBD5E1;border-radius:5px;padding:0 6px;text-align:right}
 /* 별첨3 · 표 좌우 바깥 테두리 없음 */
 .b3g{font-size:14.5px;font-weight:700;padding:4px 8px;border-top:2px solid #A3A3A3;border-bottom:1px solid #A3A3A3;background:#F2F2F2}.b3g.gap{margin-top:0}
-.b3t{background:#E6F2F8;font-size:13px;padding:3px 10px;border-top:2px solid #A3A3A3;border-bottom:2px solid #A3A3A3;display:flex;align-items:center;gap:6px}
+.b3t{background:#E6F2F8;font-size:13px;padding:3px 10px;border-top:1.2px solid #A3A3A3;border-bottom:1.2px solid #A3A3A3;display:flex;align-items:center;gap:6px}
 .b3ui{margin-left:auto;display:inline-flex;gap:4px}.b3ub{font-size:10.5px;border:1px solid #93C5FD;background:#fff;color:#1D4ED8;border-radius:4px;padding:0 6px;height:18px;cursor:pointer}
 #prt .b3ui{display:none}
 table.b3tb{width:100%;border-collapse:collapse;table-layout:fixed;border-bottom:2px solid #BDBDBD}
@@ -289,6 +289,8 @@ table.b3tb td{border-left:1px solid #D9D9D9}table.b3tb td:first-child{border-lef
 .b3grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 .prp.b1p{padding:0;display:block}.prp.b1p .b1doc{width:794px;height:1120px;min-height:0;overflow:hidden}
 .hsl{list-style:none;margin:0;padding:0;overflow:auto;flex:1 1 auto;min-height:120px}.hsd{font-weight:800;font-size:12px;color:#475569;padding:8px 0 2px;border-bottom:1px solid #E2E8F0}.hsr{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-bottom:1px solid #F1F5F9;font-size:13px}.hsd2{flex:0 0 auto;font-size:11px;background:#E0F2FE;color:#075985;border-radius:4px;padding:0 6px;white-space:nowrap}.hst{color:#64748B;font-variant-numeric:tabular-nums;flex:0 0 auto}.hsw{flex:1 1 auto;min-width:0;word-break:break-all}
+.b2db{max-height:42vh;overflow:auto;border:1px solid #E2E8F0;border-radius:8px;padding:6px 8px;background:#F8FAFC}.b2dbg{padding:5px 0;border-bottom:1px solid #E2E8F0}.b2dbk{display:inline-block;min-width:90px;font-size:12px;font-weight:700;color:#334155;margin-right:4px}
+.b2dbb{font-size:12px;border:1px solid #93C5FD;background:#fff;color:#1D4ED8;border-radius:5px;padding:2px 8px;margin:2px 3px 2px 0;cursor:pointer}.b2dbb.on{background:#1D4ED8;color:#fff}.b2dbt{font-size:11.5px;color:#475569;margin-top:3px;line-height:1.5}.b2dbt b{color:#1E293B;margin-right:3px}
 </style>
 </head>
 <body>
@@ -3229,11 +3231,15 @@ function b3Units(only) { // only: 분야 하나만 (실별 입력 쪽 별첨3 �
         if (where && where.length) label += ' : ' + esc(where.join(', '));
         var tpl = b3Tpl(code, C) || [0, 1, 2, 3].map(function () { return { t: '', c: 'S', free: true }; }); // A·C: 고정 문구 받기 전 → 칸마다 임시 설명
         // 판정에 따라 보일 칸 고르기
-        var ents = [];
+        var ents = [], M0 = b3Map(code);
         tpl.forEach(function (e, ei) {
           var j = b3Judge(D, e.m), show = true, bl = null;
           if (j.known) { bl = e.ok ? j.good : j.bad; show = bl.length > 0; }
-          if (show) ents.push({ e: e, id: 'e' + ei, b: bl });
+          if (!show) return;
+          var id0 = 'e' + ei;
+          if (e.c.length > 1 && M0['x:' + id0]) { // 원래 묶인 칸을 나눔: 첫 칸은 양식 문구, 나머지는 빈 칸(문구 직접)
+            e.c.split('').forEach(function (cc, k) { ents.push(k === 0 ? { e: Object.assign({}, e, { c: cc }), id: id0, b: bl, ck: [id0 + '-1'], splitOf: id0 } : { e: { t: '', c: cc, free: true }, id: id0 + '_s' + k, b: null, ck: [id0 + '-' + (k + 1)], splitOf: id0 }); });
+          } else ents.push({ e: e, id: id0, b: bl });
         });
         // 추가한 줄 (사진 줄 + 문구 줄, 4칸씩 · 문구는 직접 입력)
         var nx = (S.site.b3x || {})[code] || 0;
@@ -3258,15 +3264,15 @@ function b3Units(only) { // only: 분야 하나만 (실별 입력 쪽 별첨3 �
           rw.forEach(function (x, xi) {
             var any = false, cells = x.e.c.split('');
             var L = info[lead[xi]], tTpl = L.t, nAuto = L.n;
-            var ent = { group: gcells[lead[xi]] || (gcells[lead[xi]] = []), id: L.id, t: L.t, n: L.n, me: x.id, prev: xi > 0 ? rw[xi - 1].id : null, next: xi < rw.length - 1 ? x.id : null, mPrev: xi > 0 && !!M['m:' + rw[xi - 1].id], mNext: xi < rw.length - 1 && !!M['m:' + x.id] };
+            var ent = { split: x.e.c.length > 1 && !x.splitOf ? x.id : null, splitOf: x.splitOf || null, group: gcells[lead[xi]] || (gcells[lead[xi]] = []), id: L.id, t: L.t, n: L.n, me: x.id, prev: xi > 0 ? rw[xi - 1].id : null, next: xi < rw.length - 1 ? x.id : null, mPrev: xi > 0 && !!M['m:' + rw[xi - 1].id], mNext: xi < rw.length - 1 && !!M['m:' + x.id] };
             cells.forEach(function (c, k) {
-              var ck = x.id + '-' + (k + 1), defN = c === 'D' ? 2 : 1, cn = Math.min(2, M[ck + '#'] || defN); // 한 칸 사진 수 (1~2장, 칸마다 조절)
+              var ck = x.ck ? x.ck[k] : x.id + '-' + (k + 1), defN = c === 'D' ? 2 : 1, cn = Math.min(2, M[ck + '#'] || defN); // 한 칸 사진 수 (1~2장, 칸마다 조절)
               var labs = b3Labs(ck, c === 'D', cn), cell = { k: ck, n: cn, d: c === 'D', def: defN }; ent.group.push(cell);
-              var has = labs.some(function (lb) { var s = M[lb]; return s && s.key && localUrls[s.key]; }); if (has) any = true;
+              var none = !!M[ck + '!'], has = !none && labs.some(function (lb) { var s = M[lb]; return s && s.key && localUrls[s.key]; }); if (has) any = true; cell.none = none; // '사진 없음' 칸은 '-'
               ph += '<td class="b3ph"><div class="b3pp n' + (has ? labs.length : 1) + '">' + (has ? labs.map(function (lb) {
                 var s = M[lb], u = s && s.key && localUrls[s.key] ? b3Url(s.key) : null;
                 return btn('b3cell', u ? '<img alt="" src="' + esc(u) + '">' : '', function () { openB3Pick(code, lb, x.e.free, b3Doc(code, x.e), ent, cell); }, ' title="눌러서 사진 고르기"');
-              }).join('') : btn('b3cell', x.e.free ? '<span class="b3dash">-</span>' : '', function () { openB3Pick(code, labs[0], x.e.free, b3Doc(code, x.e), ent, cell); }, ' title="' + esc((x.e.free ? '' : x.e.t.replace(/\n/g, ' ') + (x.b && x.b.length ? ' *' + x.b.join(', ') : '') + ' · ') + '눌러서 사진 고르기') + '"')) + '</div></td>';
+              }).join('') : btn('b3cell', x.e.free || none ? '<span class="b3dash">-</span>' : '', function () { openB3Pick(code, labs[0], x.e.free, b3Doc(code, x.e), ent, cell); }, ' title="' + esc((x.e.free ? '' : x.e.t.replace(/\n/g, ' ') + (x.b && x.b.length ? ' *' + x.b.join(', ') : '') + ' · ') + '눌러서 사진 고르기') + '"')) + '</div></td>';
             });
             used2 += cells.length;
             if (lead[xi] !== xi) { caps[caps.length - 1].span += cells.length; return; } // 앞 칸 문구에 묶임
@@ -3326,6 +3332,7 @@ function b3UpEntries(projectId, site, recs, prefix) {
 }
 // 사진 고르기 창: 누른 칸(문구가 묶인 칸은 묶음 전체)의 사진 자리만 위에 보여 주고, 아래 사진을 누르면 지금 자리에 넣고 다음 빈 자리로 → 여러 장을 한 번에
 function openB3Pick(code, lb, capEdit, doc, ent, cell) {
+  var bx0 = document.querySelector('#modal .box.gal'), top0 = bx0 && S.b3pk === code + '|' + (ent ? ent.id : '') ? bx0.scrollTop : 0; S.b3pk = code + '|' + (ent ? ent.id : ''); // 다시 그려도 창 스크롤 위치 그대로
   var m = document.getElementById('modal'), M = b3Map(code), mod = { A: 'facility', B: 'indoor', C: 'outdoor' }[code.charAt(0)];
   var group = ent && ent.group && ent.group.length ? ent.group : cell ? [cell] : [];
   var slots = []; group.forEach(function (c, ci) { b3Labs(c.k, c.d, c.n).forEach(function (l) { slots.push({ lb: l, c: c, ci: ci }); }); });
@@ -3333,6 +3340,7 @@ function openB3Pick(code, lb, capEdit, doc, ent, cell) {
   var keyOf = function (l) { var v = M[l]; return v && v.key && localUrls[v.key] ? v.key : null; };
   var used = {}; slots.forEach(function (x, i) { var k = keyOf(x.lb); if (k) used[k] = i + 1; });
   var ups = b3Ups(), sk = code + '|' + (ent ? ent.id : lb), tab = S.b3sel && S.b3sel.k === sk ? S.b3sel.t : doc ? 'doc' : mod; // 서류 항목은 서류 사진부터
+  if (!bx0) top0 = (S.b3scr || {})[code + '|' + tab] || 0; // 창을 새로 열어도 이 항목·탭에서 보던 위치로
   var all = b3Photos(), list = all.filter(function (x) { return x.mod === tab; });
   var rf = code === 'B-1-5' && S.site.bldgList.length && critOf(S.site.bldgList[0]).school === '대학교' ? null : B3ROOMS[code], rfOn = rf && tab === 'indoor' && !S.b3allRooms; // 항목에 맞는 실 사진만 (계단·체육관·도서관·복도·화장실)
   if (rfOn) list = list.filter(function (x) { return rf.f(x.r.type); });
@@ -3348,19 +3356,23 @@ function openB3Pick(code, lb, capEdit, doc, ent, cell) {
     }).join('') : '<p class="note">이 분야에서 찍은 사진이 없습니다.</p>');
   // 이 칸(묶음)의 사진 자리
   var strip = '<div class="b3slots">' + group.map(function (c, ci) {
+    if (c.none) return '<div class="b3sc"><div class="b3sp n1"><div class="b3sl"><button type="button" data-b3c2="' + ci + '" title="사진 없음 해제" style="font-size:22px;color:#111">-</button></div></div><div class="row" style="gap:4px;justify-content:center;margin-top:3px"><button type="button" class="lb on" data-b3none="' + ci + '" style="padding:0 6px;height:24px;font-size:12px">사진 없음</button></div></div>';
     return '<div class="b3sc"><div class="b3sp n' + c.n + '">' + slots.filter(function (x) { return x.ci === ci; }).map(function (x) {
       var k = keyOf(x.lb), no = slots.indexOf(x) + 1;
       return '<div class="b3sl' + (x.lb === lb ? ' on' : '') + '"><button type="button" data-b3s="' + esc(x.lb) + '" title="이 자리 고르기">' + (k ? '<img alt="" src="' + esc(b3Url(k)) + '">' : '<span>+</span>') + '<b>' + no + '</b></button>' + (k ? '<button type="button" class="b3sx" data-b3sx="' + esc(x.lb) + '" title="이 자리 비우기">×</button>' : '') + '</div>';
-    }).join('') + '</div><div class="row" style="gap:4px;justify-content:center;margin-top:3px"><span class="note" style="font-size:11px">사진 수</span>' + [1, 2].map(function (n) { return '<button type="button" class="lb' + (c.n === n ? ' on' : '') + '" data-b3n="' + n + '" data-b3c="' + ci + '" style="min-width:28px;padding:0 6px;height:24px;font-size:12px">' + n + '</button>'; }).join('') + '</div></div>';
+    }).join('') + '</div><div class="row" style="gap:4px;justify-content:center;margin-top:3px"><span class="note" style="font-size:11px">사진 수</span>' + [1, 2].map(function (n) { return '<button type="button" class="lb' + (c.n === n && !c.none ? ' on' : '') + '" data-b3n="' + n + '" data-b3c="' + ci + '" style="min-width:28px;padding:0 6px;height:24px;font-size:12px">' + n + '</button>'; }).join('') +
+      '<button type="button" class="lb' + (c.none ? ' on' : '') + '" data-b3none="' + ci + '" style="padding:0 6px;height:24px;font-size:12px" title="이 칸은 사진 없이 - 로 출력">사진 없음</button></div></div>';
   }).join('') + '</div>';
   m.innerHTML = '<div class="modal" role="dialog" aria-label="별첨3 사진 고르기"><div class="box gal" style="max-height:92vh;overflow:auto">' +
     '<div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0;font-size:15px">' + esc(code) + ' 사진' + (group.length > 1 ? ' · 묶인 칸 ' + group.length + '개' : '') + (doc ? ' <span class="critb" style="font-size:11px">서류심사</span>' : '') + '</h3><button type="button" class="hb blue" id="b3c">완료</button></div>' +
     strip + '<p class="note" style="margin:2px 0 8px">위에서 자리를 고르고(파란 테두리) 아래 사진을 누르면 그 자리에 들어가고 다음 빈 자리로 넘어갑니다 · 같은 사진을 다시 누르면 빠집니다</p>' +
     (ent ? '<div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:start;margin-bottom:8px;padding:8px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC"><span class="note" style="font-weight:700;padding-top:6px">문구</span><textarea id="b3tt" rows="2" placeholder="예: 교사동 내진관리 현황 (양호)" style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:6px;padding:4px 8px;font:inherit;font-size:13px">' + esc(M[ent.id + ':t'] != null ? M[ent.id + ':t'] : ent.t) + '</textarea><button type="button" class="hb sm" id="b3tr" title="양식 문구로 되돌리기">원래대로</button>' +
+      (ent.split || ent.splitOf ? '<span class="note" style="font-weight:700;padding-top:4px">나누기</span><div class="row" style="gap:6px">' + (ent.split ? '<button type="button" class="lb" id="b3sp">양식에서 묶인 칸 나누기</button><span class="note">사진 칸마다 문구를 따로</span>' : '<button type="button" class="lb on" id="b3sj">나눈 칸 다시 합치기 (양식대로)</button>') + '</div><span></span>' : '') +
       (ent.prev || ent.next ? '<span class="note" style="font-weight:700;padding-top:4px">묶기</span><div class="row" style="gap:6px">' + (ent.prev ? '<button type="button" class="lb' + (ent.mPrev ? ' on' : '') + '" id="b3mp">← 왼쪽 칸과 문구 하나로</button>' : '') + (ent.next ? '<button type="button" class="lb' + (ent.mNext ? ' on' : '') + '" id="b3mn">오른쪽 칸과 문구 하나로 →</button>' : '') + '</div><span></span>' : '') +
       '<span class="note" style="font-weight:700;padding-top:6px">주석</span><textarea id="b3tn" rows="1" style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:6px;padding:4px 8px;font:inherit;font-size:12px" placeholder="예: *본관동, 후관동">' + esc(M[ent.id + ':n'] != null ? M[ent.id + ':n'] : ent.n) + '</textarea><button type="button" class="hb sm" id="b3nr" title="자동 주석으로 되돌리기">원래대로</button></div>' : '') +
     (rf && tab === 'indoor' ? '<div class="row" style="gap:6px;margin:-2px 0 6px"><span class="note">' + (rfOn ? '<b>' + esc(rf.t) + '</b> 사진만 보는 중' : '모든 실 사진을 보는 중') + '</span><button type="button" class="hb sm" id="b3rf">' + (rfOn ? '모든 실 보기' : esc(rf.t) + '만 보기') + '</button></div>' : '') +
     '<div class="row" style="gap:6px;margin-bottom:8px">' + tabs + '<label class="hb blue" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;cursor:pointer">📎 외부 사진 첨부<input type="file" accept="image/*" multiple id="b3up" style="display:none"></label></div>' + body + '</div></div>';
+  var bx1 = m.querySelector('.box.gal'); if (bx1 && top0) bx1.scrollTop = top0;
   var saveTxt = function () { // 문구·주석 수기 수정 (양식·자동값과 같으면 수정 없음)
     if (!ent) return;
     var tt = document.getElementById('b3tt'), tn = document.getElementById('b3tn');
@@ -3369,8 +3381,9 @@ function openB3Pick(code, lb, capEdit, doc, ent, cell) {
   };
   var put = function (l, key) { var o = M[l] || {}; if (key) M[l] = { key: key, cap: o.cap || '' }; else if (o.cap) M[l] = { cap: o.cap }; else delete M[l]; };
   var nextEmpty = function (from) { var i0 = slots.map(function (x) { return x.lb; }).indexOf(from); for (var j = 1; j <= slots.length; j++) { var x = slots[(i0 + j) % slots.length]; if (!keyOf(x.lb)) return x.lb; } return from; };
-  var reopen = function (l) { markSite(); render(); openB3Pick(code, l, capEdit, doc, ent, cell); };
-  document.getElementById('b3c').onclick = function () { saveTxt(); markSite(); m.innerHTML = ''; render(); };
+  var reopen = function (l) { keepScr(); markSite(); render(); openB3Pick(code, l, capEdit, doc, ent, cell); };
+  var keepScr = function () { var bx = m.querySelector('.box.gal'); if (!S.b3scr) S.b3scr = {}; if (bx) S.b3scr[code + '|' + tab] = bx.scrollTop; };
+  document.getElementById('b3c').onclick = function () { keepScr(); saveTxt(); markSite(); m.innerHTML = ''; render(); };
   Array.prototype.forEach.call(m.querySelectorAll('[data-b3s]'), function (el) { el.onclick = function () { saveTxt(); reopen(el.getAttribute('data-b3s')); }; });
   Array.prototype.forEach.call(m.querySelectorAll('[data-b3sx]'), function (el) { el.onclick = function () { saveTxt(); var l = el.getAttribute('data-b3sx'); put(l, null); reopen(l); }; });
   Array.prototype.forEach.call(m.querySelectorAll('[data-b3n]'), function (el) { el.onclick = function () {
@@ -3378,6 +3391,14 @@ function openB3Pick(code, lb, capEdit, doc, ent, cell) {
     var labs = b3Labs(c.k, c.d, c.n), nx = labs[0]; for (var i = 0; i < labs.length; i++) if (!keyOf(labs[i])) { nx = labs[i]; break; }
     reopen(nx);
   }; });
+  Array.prototype.forEach.call(m.querySelectorAll('[data-b3none],[data-b3c2]'), function (el) { el.onclick = function () { // 사진 없음 켜기/끄기
+    saveTxt(); var c = group[+(el.getAttribute('data-b3none') || el.getAttribute('data-b3c2'))];
+    if (M[c.k + '!']) delete M[c.k + '!']; else { M[c.k + '!'] = 1; b3Labs(c.k, c.d, c.n).forEach(function (l) { put(l, null); }); }
+    c.none = !!M[c.k + '!']; reopen(b3Labs(c.k, c.d, c.n)[0]);
+  }; });
+  var spb = document.getElementById('b3sp'), sjb = document.getElementById('b3sj');
+  if (spb) spb.onclick = function () { saveTxt(); M['x:' + ent.split] = 1; markSite(); m.innerHTML = ''; render(); };
+  if (sjb) sjb.onclick = function () { saveTxt(); delete M['x:' + ent.splitOf]; Object.keys(M).forEach(function (k) { if (k.indexOf(ent.splitOf + '_s') === 0) delete M[k]; }); markSite(); m.innerHTML = ''; render(); };
   var rfb = document.getElementById('b3rf'); if (rfb) rfb.onclick = function () { saveTxt(); S.b3allRooms = !S.b3allRooms; openB3Pick(code, lb, capEdit, doc, ent, cell); };
   var mp = document.getElementById('b3mp'), mn = document.getElementById('b3mn');
   var tog = function (id) { saveTxt(); if (M['m:' + id]) delete M['m:' + id]; else M['m:' + id] = 1; markSite(); m.innerHTML = ''; render(); };
@@ -3390,6 +3411,7 @@ function openB3Pick(code, lb, capEdit, doc, ent, cell) {
   Array.prototype.forEach.call(m.querySelectorAll('[data-b3p]'), function (el) { el.onclick = function () {
     saveTxt(); var k = el.getAttribute('data-b3p');
     if (used[k]) { var at = slots[used[k] - 1].lb; put(at, null); reopen(at); return; } // 이미 넣은 사진 → 빼기
+    var sl0 = slots.filter(function (x) { return x.lb === lb; })[0]; if (sl0 && M[sl0.c.k + '!']) { delete M[sl0.c.k + '!']; sl0.c.none = false; }
     put(lb, k); reopen(nextEmpty(lb));
   }; });
   Array.prototype.forEach.call(m.querySelectorAll('[data-b3d]'), function (el) { el.onclick = function (e) { e.stopPropagation(); saveTxt(); b3DelUp(el.getAttribute('data-b3d')); toast('서류 사진을 삭제했습니다'); reopen(lb); }; });
@@ -3404,6 +3426,98 @@ function openB3Pick(code, lb, capEdit, doc, ent, cell) {
     });
   };
 }
+// 별첨2 인증결과 문구 DB (B문구DB.xlsx · 양식: 별첨2_문구DB_양식.xlsx) [항목, 구분, 영역, 판정, 문구, 주석, 학교급]
+var B2DB = [["전체공통", "", "", "해당없음", "o 해당없음.", "", ""], ["B-1-1", "창호추락방지", "교수", "양호", "o (교수학습영역)창문 추락 사고를 방지하기 위해 예방 및 안전·보호 조치(안전봉 설치 등)가 마련되었습니다.", "", ""], ["B-1-1", "창호추락방지", "교수", "일부미흡", "o (교수학습영역)일부 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "교수", "미흡", "o (교수학습영역)건축물 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "교수", "해당없음", "o (교수학습영역)해당없음.", "", ""], ["B-1-1", "창호추락방지", "지원", "양호", "o (지원영역)창문 추락 사고를 방지하기 위해 예방 및 안전·보호 조치(안전봉 설치 등)가 마련되었습니다.", "", ""], ["B-1-1", "창호추락방지", "지원", "일부미흡", "o (지원영역)일부 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "지원", "미흡", "o (지원영역)건축물 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "지원", "해당없음", "o (지원영역)해당없음.", "", ""], ["B-1-1", "창호추락방지", "공용", "양호", "o (공용영역)창문 추락 사고를 방지하기 위해 예방 및 안전·보호 조치(안전봉 설치 등)가 마련되었습니다.", "", ""], ["B-1-1", "창호추락방지", "공용", "일부미흡", "o (공용영역)일부 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "공용", "미흡", "o (공용영역)건축물 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "공용", "해당없음", "o (공용영역)해당없음.", "", ""], ["B-1-1", "공간추락방지", "지원", "양호", "o (지원영역)개방된 공간 등에서 추락을 방지하기 위한 안전·보호 조치(안전난간 높이) 기준을 충족하였습니다.", "", ""], ["B-1-1", "공간추락방지", "지원", "일부미흡", "o 일부 지원영역 공간 등에서 추락을 방지하기 위한 난간 높이가 기준(120cm 이상)에 미달하오니 개선해 주시기 바랍니다.", "", ""], ["B-1-1", "공간추락방지", "지원", "미흡", "o 지원영역 공간 등에서 추락을 방지하기 위한 난간 높이가 기준(120cm 이상)에 미달하오니 개선해 주시기 바랍니다.", "", ""], ["B-1-1", "공간추락방지", "공용", "양호", "o 복도, 옥상 및 개방된 공간 등에서 추락을 방지하기 위한 안전·보호 조치(안전난간 높이) 기준을 충족하였습니다.", "", ""], ["B-1-1", "공간추락방지", "공용", "일부미흡", "o 일부 복도, 옥상 및 개방된 공간 등에서 추락을 방지하기 위한 난간 높이가 기준(120cm 이상)에 미달하오니 개선해 주시기 바랍니다.", "", ""], ["B-1-1", "공간추락방지", "공용", "미흡", "o 전반적으로 복도, 옥상 및 개방된 공간 등에서 추락을 방지하기 위한 난간 높이가 기준(120cm 이상)에 미달하오니 개선해 주시기 바랍니다.", "", ""], ["B-1-1", "공간추락방지", "공용", "파라펫 미흡", "", "*파라펫으로 인한 추락에 유의하여 관리바랍니다", ""], ["B-1-2", "문 손끼임", "교수", "양호", "o (교수학습영역)출입문의 손끼임 방지 장치가 적절하게 설치되어 있습니다.", "", ""], ["B-1-2", "문 손끼임", "교수", "일부미흡", "o (교수학습영역)일부 공간의 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "교수", "미흡", "o (교수학습영역)전반적으로 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "교수", "해당없음", "o (교수학습영역)해당없음.", "", ""], ["B-1-2", "문 손끼임", "지원", "양호", "o (지원영역)출입문의 손끼임 방지 장치가 적절하게 설치되어 있습니다.", "", ""], ["B-1-2", "문 손끼임", "지원", "일부미흡", "o (지원영역)일부 공간의 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "지원", "미흡", "o (지원영역)전반적으로 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "지원", "해당없음", "o (지원영역)해당없음.", "", ""], ["B-1-2", "문 손끼임", "공용", "양호", "o (공용영역)출입문의 손끼임 방지 장치가 적절하게 설치되어 있습니다.", "", ""], ["B-1-2", "문 손끼임", "공용", "일부미흡", "o (공용영역)일부 공간의 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "공용", "미흡", "o (공용영역)전반적으로 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "공용", "해당없음", "o (공용영역)해당없음.", "", ""], ["B-1-2", "시인성·시창", "교수", "양호", "o (교수학습영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "시인성 양호, 시창 미흡", "o (교수학습영역)문이 열리는 반경을 인지할 수 있는 바닥 스티커 등은 적절하게 관리되고 있으나, 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "시인성 미흡, 시창 양호", "o (교수학습영역)문을 통해 내외부를 볼 수 있는 창 등은 적절하게 관리되고 있으나, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "시인성 해당없음, 시창 양호", "o (교수학습영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "시인성 해당없음, 시창 미흡", "o (교수학습영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "미흡", "o (교수학습영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "양호", "o (지원영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "시인성 양호, 시창 미흡", "o (지원영역)문이 열리는 반경을 인지할 수 있는 바닥 스티커 등은 적절하게 관리되고 있으나, 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "시인성 미흡, 시창 양호", "o (지원영역)문을 통해 내외부를 볼 수 있는 창 등은 적절하게 관리되고 있으나, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "시인성 해당없음, 시창 양호", "o (지원영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "시인성 해당없음, 시창 미흡", "o (지원영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "미흡", "o (지원영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "양호", "o (공용영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "시인성 양호, 시창 미흡", "o (공용영역)문이 열리는 반경을 인지할 수 있는 바닥 스티커 등은 적절하게 관리되고 있으나, 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "시인성 미흡, 시창 양호", "o (공용영역)문을 통해 내외부를 볼 수 있는 창 등은 적절하게 관리되고 있으나, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "시인성 해당없음, 시창 양호", "o (공용영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "시인성 해당없음, 시창 미흡", "o (공용영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "미흡", "o (공용영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "감점", "전체", "미흡", "(감점)일부 공간의 출입문에 돌출물(문턱, 잠금장치 등)이 있으므로 안전사고 예방을 위해 개선해 주시기 바랍니다.", "", ""], ["B-1-3", "돌출부", "공통", "양호", "o 공간 내 벽체, 기둥 등의 모서리가 날카로운 부분 없이 안전하게 관리되고 있습니다.", "", ""], ["B-1-3", "돌출부", "공통", "일부미흡", "o 공간 내 일부 벽체, 기둥 등의 모서리에 대한 개선이 필요합니다.", "", ""], ["B-1-3", "돌출부", "공통", "미흡", "o 공간 내 벽체, 기둥 등의 모서리에 대한 개선이 필요합니다.", "", ""], ["B-1-3", "단차", "공통", "양호", "o 공간 내 바닥에 단차이가 없거나 단차이 부분에 인지성을 확보하여 안전하게 관리되고 있습니다.", "", ""], ["B-1-3", "단차", "공통", "일부미흡", "o 공간 내 일부 바닥에 단차이가 있으므로 경사로 설치, 스티커 부착 등 조치가 필요합니다.", "", ""], ["B-1-3", "단차", "공통", "미흡", "o 공간 내 바닥에 단차이가 있으므로 경사로 설치, 스티커 부착 등 조치가 필요합니다.", "", ""], ["B-1-3", "감점", "전체", "미흡", "(감점)통행 안전과 피난 시 대피를 위해 복도 유효폭을 확보해주시기 바랍니다.", "", ""], ["B-1-4", "직통계단 거리", "공통", "양호", "o 피난 시 신속하게 대피할 수 있도록 각 교실로부터 계단까지의 거리(50m 이내)가 적절합니다.", "", ""], ["B-1-4", "직통계단 거리", "공통", "미흡", "o 피난 시 신속한 대피를 위해 각 교실로부터 기준 거리(50m) 이내에 계단을 설치해 주시기 바랍니다.", "", ""], ["B-1-4", "직통계단 거리", "공통", "해당없음", "o 해당없음.", "", ""], ["B-1-4", "인지성·미끄럼·단높이", "공통", "1,2,3양호", "o 각 계단의 인지성 확보, 미끄럼 방지 등이 적절하게 관리되고 있습니다.", "", ""], ["B-1-4", "인지성·미끄럼·단높이", "공통", "1,3 미흡", "o 각 계단의 단 높이 및 인지성 확보 등의 조치가 필요합니다.", "", ""], ["B-1-4", "인지성·미끄럼·단높이", "공통", "1,2 미흡", "o 각 계단의 인지성 확보, 미끄럼 방지 등의 조치가 필요합니다.", "", ""], ["B-1-4", "인지성·미끄럼·단높이", "공통", "1미흡", "o 각 계단의 미끄럼 방지 등이 적절하게 관리되고 있으나, 첫 단과 마지막 단의 디딤판에 인지성 확보 조치가 필요합니다.", "", ""], ["B-1-4", "인지성·미끄럼·단높이", "공통", "3미흡", "o 각 계단의 단 높이 및 너비가 기준에 맞지 않거나, 균일하지 않은 부분이 있으므로 조치가 필요합니다.", "", ""], ["B-1-4", "인지성·미끄럼·단높이", "공통", "일부미흡", "o 일부 계단의 단 높이 및 인지성 확보, 미끄럼 방지 등의 조치가 필요합니다.", "", ""], ["B-1-4", "인지성·미끄럼·단높이", "공통", "미흡", "o 각 계단의 단 높이 및 인지성 확보, 미끄럼 방지 등의 조치가 필요합니다.", "", ""], ["B-1-4", "난간", "공통", "1,2,3양호", "o 계단 난간 높이와 난간살 간격 등이 적절하게 관리되고 있습니다.", "", ""], ["B-1-4", "난간", "공통", "3미흡", "o 개방된 공간의 난간 높이(120cm) 또는 최상층 계단참의 난간 높이(150cm) 확보가 필요합니다.", "", ""], ["B-1-4", "난간", "공통", "1미흡", "o 계단의 난간살 간격을 개선해 주시기 바랍니다.", "", ""], ["B-1-4", "난간", "공통", "1,3미흡", "o 계단 난간살 간격 개선과 개방된 공간의 난간 높이(120cm) 및 최상층 계단참의 난간 높이(150cm) 확보가 필요합니다.", "", ""], ["B-1-4", "난간", "공통", "미흡", "o 안전한 이동을 위해 계단의 난간살 간격 및 난간 높이 등의 확보가 필요합니다.", "", ""], ["B-1-4", "감점", "전체", "미흡", "(감점)일부 계단 및 계단참의 유효폭이 기준(150cm)에 미달합니다.", "", ""], ["B-1-5", "대피(직통계단·출입문)", "공통", "1,2양호", "o 다목적강당의 출입문은 비상시 대피가 가능하도록 설치 및 관리되고 있습니다.", "", ""], ["B-1-5", "대피(직통계단·출입문)", "공통", "1미흡", "o 비상 시 대피가 가능하도록 체육관의 대피로를 확보해주시기 바랍니다.", "", ""], ["B-1-5", "대피(직통계단·출입문)", "공통", "2미흡", "o 비상 시 대피가 가능하도록 다목적강당의 모든 출입문이 상시 이용 가능하도록 관리해 주시기 바랍니다.", "", ""], ["B-1-5", "충격흡수재", "공통", "양호", "o 다목적강당 내 안전사고를 대비할 수 있도록 충격흡수재를 적절하게 관리하고 있습니다.", "", ""], ["B-1-5", "충격흡수재", "공통", "미흡", "o 다목적강당 내 안전사고를 대비할 수 있도록 충격흡수재를 설치 및 관리해 주시기 바랍니다.", "", ""], ["B-1-5", "감점", "전체", "미흡", "(감점)다목적강당 출입구가 기구 또는 시건장치 등으로 폐쇄되어 있으니 관리해 주시기 바랍니다.", "", ""], ["B-1-6", "전도방지", "공통", "양호", "o 도서실 내 책장(서고)이 넘어지지 않도록 적절하게 관리되고 있습니다.", "", ""], ["B-1-6", "전도방지", "공통", "미흡", "o 도서실 내 책장(서고)이 넘어지지 않도록 조치해 주시기 바랍니다.", "", ""], ["B-1-6", "마감", "공통", "양호", "o 도서실 마감재가 훼손 없이 관리되고 있습니다.", "", ""], ["B-1-6", "마감", "공통", "미흡", "o 도서실 마감재가 훼손되었으니 조치해 주시기 바랍니다.", "", ""], ["B-2-1", "공기질", "공통", "1,2양호", "o 주기적으로 실내공기질을 측정하고 있으며, 유해물질이 기준치를 초과하지 않는 등 적절하게 관리되고 있습니다.", "", ""], ["B-2-1", "공기질", "공통", "1미흡,미흡", "o 주기적으로 실내공기질을 측정하여 유해물질이 기준치를 초과하지 않도록 관리해 주시기 바랍니다.", "", ""], ["B-2-1", "공기질", "공통", "2미흡", "o 주기적으로 실내공기질을 측정하고 있으나 유해물질이 기준치를 초과하지 않도록 관리해 주시기 바랍니다.", "", ""], ["B-2-2", "유리", "공통", "양호", "o 출입문 및 난간에 사용된 유리가 파손 시 파편이 흩어지지 않도록 적절하게 관리되고 있습니다.", "", ""], ["B-2-2", "유리", "공통", "일부미흡", "o 일부 출입문 및 난간에 사용된 유리가 파손 시 파편이 흩어지지 않도록 조치해 주시기 바랍니다.", "", ""], ["B-2-2", "유리", "공통", "미흡", "o 출입문 및 난간에 사용된 유리가 파손 시 파편이 흩어지지 않도록 조치해 주시기 바랍니다.", "", ""], ["B-2-3", "실내 마감", "공통", "양호", "o 화재 발생 시 불이 확산되지 않도록 실내벽, 기둥, 천장 등에 (불연)마감재를 적절하게 사용하고 있습니다.", "", ""], ["B-2-3", "실내 마감", "공통", "미흡", "o 화재 발생 시 불이 확산되지 않도록 실내벽, 기둥, 천장 등의 마감재를 보완해 주시기 바랍니다.", "", ""], ["B-2-3", "외부 마감", "공통", "양호", "o 화재 발생 시 불이 확산되지 않도록 건축물 외부 마감재(불연마감재료)를 적절하게 사용하고 있습니다.", "", ""], ["B-2-3", "외부 마감", "공통", "미흡", "o 화재 발생 시 불이 확산되지 않도록 건축물 외부마감재를 일부 보완해 주시기 바랍니다.", "", ""], ["B-2-4", "석면", "공통", "양호", "o 인체에 유해한 석면이 함유된 건축자재를 사용하지 않았습니다.", "", ""], ["B-2-4", "석면", "공통", "일부미흡", "o 석면이 파손 및 흩어지지 않도록 관리하고 있으나 향후 석면 해체·제거 계획을 수립해 주시기 바랍니다.", "", ""], ["B-2-4", "석면", "공통", "미흡", "o 교실에 파손된 석면이 흩어지지 않도록 조치 및 관리하고, 향후 석면 해체·제거 계획을 수립해 주시기 바랍니다.", "", ""], ["B-3-1", "예방계획", "공통", "1,2양호", "o 학교안전사고 예방 계획을 수립하여 적절하게 추진하고 있습니다.", "", ""], ["B-3-1", "예방계획", "공통", "1미흡", "o 학교안전사고 예방 계획 중 업무분장 등에 대해 지속적으로 관리해 주시기 바랍니다.", "", ""], ["B-3-1", "예방계획", "공통", "2미흡", "o 학교안전사고 예방 계획은 적절하게 수립되었으나 대피훈련 등을 계획대로 이행해 주시기 바랍니다.", "", ""], ["B-3-1", "예방계획", "공통", "미흡", "o 학교안전사고 예방 계획은피난 매뉴얼을 토대로 적절하게 수립하게 수립하고, 대피훈련 등을 계획대로 이행해 주시기 바랍니다.", "", ""], ["B-3-2", "학생교육", "공통", "양호", "o 학생들의 안전교육을 기준대로 실시하고 있습니다.", "", ""], ["B-3-2", "학생교육", "공통", "미흡", "o 학생들의 안전을 위해 기준에 맞게 교육을 실시해 주시기 바랍니다.", "", ""], ["B-3-2", "교직원교육", "공통", "양호", "o 교직원들의 안전교육을 주기적으로 실시하고 있습니다.", "", ""], ["B-3-2", "교직원교육", "공통", "미흡", "o 교직원들의 안전교육을 주기적으로 실시해 주시기 바랍니다.", "", ""], ["B-3-2", "대피훈련", "공통", "양호", "o 비상 시 신속한 대처를 위해 학생과 교직원에게 대피훈련을 실시하고 있습니다.", "", ""], ["B-3-2", "대피훈련", "공통", "미흡", "o 비상 시 신속한 대처를 위해 학생과 교직원에게 대피훈련을 실시해주시기 바랍니다.(연 2회이상, 합동 1회포함)", "", ""], ["B-3-2", "어린이안전 담당자", "공통", "미흡", "o 어린이안전관리 담당자를 지정하여 주기적으로 안전교육을 실시해 주시기 바랍니다.", "", ""], ["B-3-2", "어린이안전 담당자", "공통", "미흡2", "o 어린이안전관리 담당자의 안전교육은 적정한 교육 실시해 주시기바랍니다.(소생심폐소생술 교육 필수 포함)", "", ""], ["B-3-3", "안전점검", "공통", "양호", "o 매월 4일에 안전점검을 실시하여 시설물을 안전하게 관리하고 있습니다.", "", ""], ["B-3-3", "안전점검", "공통", "1미흡", "o 각 실에 대하여 점검 담당자를 배정하여 관리하고 있으나, 매월 4일에 안전점검을 실시하여 시설물을 안전하게 관리해 주시기 바랍니다.", "", ""], ["B-3-3", "안전점검", "공통", "2미흡", "o 매월 4일에 안전점검을 실시하고 있으나 공간별 담당자를 배정하여 점검 및 지적된 사항에 대한 조치가 가능하도록 관리해 주시기 바랍니다.", "", ""], ["B-3-3", "안전점검", "공통", "미흡", "o 매월 4일에 안전점검을 실시하고 공간별 담당자를 배정하여 점검 및 지적된 사항에 대한 조치가 가능하도록 관리해 주시기 바랍니다.", "", ""], ["B-3-4", "응급통신", "공통", "양호", "o 범죄 예방을 위해 화장실 내 응급통신시설 설치 및 연동하여 관리하고 있습니다.", "", ""], ["B-3-4", "응급통신", "공통", "1미흡", "o 범죄 예방을 위해 화장실 및 사각지대에 응급통신시설(비상벨 등)을 설치해 주시기 바랍니다.", "", ""], ["B-3-4", "응급통신", "공통", "1일부미흡", "o 범죄 예방을 위해 일부 화장실 및 사각지대에 응급통신시설(비상벨 등)을 설치해 주시기 바랍니다.", "", ""], ["B-3-4", "응급통신", "공통", "2미흡", "o 설치된 응급통신시설(비상벨 등)은 상시 작동하고 관리자와 연동되도록 관리해 주시기 바랍니다.", "", ""], ["B-3-4", "응급통신", "공통", "미흡", "o 비상시 신속한 대처를 위해 화장실 비상벨, 비상전화 등을 설치해 주시기 바랍니다.", "", ""], ["B-3-4", "불법촬영 점검", "공통", "양호", "o 범죄 예방을 위해 화장실 내 불법 촬영에 대해 주기적으로 점검하고 있습니다.", "", ""], ["B-3-4", "불법촬영 점검", "공통", "미흡", "o 범죄 예방을 위해 화장실 내 불법 촬영기기 설치 여부 등에 대해서 점검해 주시기 바랍니다.", "", ""], ["B-3-4", "간이점검카드", "공통", "양호", "(가산점)사용자가 자체 점검할 수 있도록 불법 촬영 간이 점검 카드를 비치하고 있습니다.", "", ""]];
+// ── 별첨2 자동 문구: 동별 점수표(실내환경안전) 결과로 DB 문구 고르기 (지금은 B-1-1·B-1-2) ──
+function b2Db(code, g, a, st) { var ns = function (v) { return String(v).replace(/\s+/g, ''); }; for (var i = 0; i < B2DB.length; i++) { var x = B2DB[i]; if (x[0] === code && x[1] === g && (a == null || x[2] === a) && ns(x[3]) === ns(st)) return x; } return null; }
+var b2Memo = { t: 0, m: {} }; // 한 번 그릴 때 동별 계산은 한 번만
+function b2Cached(k, f) { var now = Date.now(); if (now - b2Memo.t > 800) b2Memo = { t: now, m: {} }; return k in b2Memo.m ? b2Memo.m[k] : (b2Memo.m[k] = f()); }
+function b2Rows(b) { return b2Cached('r' + b, function () { var keep = S.rooms; S.rooms = S.indRooms || S.rooms; try { return scoreRows(b).rows; } finally { S.rooms = keep; } }); }
+function b2B1(b, code) { var c = b2Cached('c' + b, function () { return b1Calc(b, 'indoor'); }), hit = null; c.groups.forEach(function (G) { G.rows.forEach(function (r) { if (r.code === code) hit = r; }); }); return hit; } // 별첨1 줄 (서류 점수 포함)
+// 그 항목 줄들의 비율 → 양호(100%) / 일부미흡 / 미흡(0%) / 해당없음(대상 없음)
+function b2St(rows, grp, pat, bin) {
+  var ex = pat.charAt(0) === '=', p2 = ex ? pat.slice(1) : pat;
+  var xs = rows.filter(function (x) { return x.grp.indexOf(grp) === 0 && x.pts > 0 && !x.bonus && (ex ? x.item === p2 : x.item.indexOf(p2) >= 0); }), all = 0, hit = 0;
+  xs.forEach(function (x) { all += x.all; hit += x.hit; });
+  if (!all) return '해당없음';
+  if (hit >= all) return '양호';
+  return hit === 0 || bin ? '미흡' : '일부미흡'; // bin: 양호 아니면 미흡 (시인성·시창)
+}
+function b2Neg(rows, grp, pat) { return rows.some(function (x) { return x.grp.indexOf(grp) === 0 && x.pts < 0 && x.item.indexOf(pat) >= 0 && x.hit > 0; }); } // 감점 해당 여부
+function b2Bonus(rows, grp, pat) { var x = rows.filter(function (y) { return y.grp.indexOf(grp) === 0 && y.bonus && y.item.indexOf(pat) >= 0; })[0]; return x && x.all ? (x.hit >= x.all ? '양호' : '미흡') : '해당없음'; }
+function b2Auto(b, code) {
+  if (b === ALL_UNI || isUni(b) || code.indexOf('B-') !== 0) return null;
+  var R = b2Rows(b), T = [], N = [], AR = [['교수', '교수학습영역'], ['지원', '지원영역'], ['공용', '공용영역']];
+  var push = function (x) { if (!x) return; if (x[4]) T.push(/^\s*o\s/.test(x[4]) || /^\s*\((감점|가산점)\)/.test(x[4]) ? x[4] : 'o ' + x[4]); if (x[5]) N.push(/^\s*\*/.test(x[5]) ? x[5] : '* ' + x[5]); };
+  if (code === 'B-1-1') {
+    push(b2Db(code, '창호추락방지', '교수', b2St(R, 'B-1-1', '(교수학습영역) 창호')));
+    push(b2Db(code, '창호추락방지', '지원', b2St(R, 'B-1-1', '(지원영역) 창호')));
+    var s3 = b2St(R, 'B-1-1', '(지원영역) 공간'); if (s3 !== '해당없음') push(b2Db(code, '공간추락방지', '지원', s3)); // 해당없음이면 문구 없음
+    push(b2Db(code, '창호추락방지', '공용', b2St(R, 'B-1-1', '(공용영역) 창호')));
+    var s5 = b2St(R, 'B-1-1', '(공용영역) 공간'); if (s5 !== '해당없음') push(b2Db(code, '공간추락방지', '공용', s5));
+    var par = Object.keys(S.indRooms || {}).some(function (k) { var r = S.indRooms[k]; return r.bldg === b && !r.na && isRoofLike(r.type) && rooftop(r).parapet === '미흡'; });
+    if (par) push(b2Db(code, '공간추락방지', '공용', '파라펫 미흡'));
+  } else if (code === 'B-1-2') {
+    AR.forEach(function (a) {
+      push(b2Db(code, '문 손끼임', a[0], b2St(R, 'B-1-2', '(' + a[1] + ') 문 손끼임')));
+      var v = b2St(R, 'B-1-2', '(' + a[1] + ') 여닫이문 시인성', true), w = b2St(R, 'B-1-2', '(' + a[1] + ') 여닫이문 시창', true);
+      var st = v === '양호' && w === '양호' ? '양호' : v === '미흡' && w === '미흡' ? '미흡' : v === '해당없음' && w === '해당없음' ? '해당없음' : '시인성 ' + v + ', 시창 ' + w;
+      push(b2Db(code, '시인성·시창', a[0], st));
+    });
+    var bad = R.some(function (x) { return x.grp.indexOf('B-1-2') === 0 && x.item.indexOf('문 돌출물') >= 0 && x.hit > 0; });
+    if (bad) push(b2Db(code, '감점', '전체', '미흡'));
+  } else if (code === 'B-1-3') { // 모서리(돌출부) · 단차 · 감점(복도 유효폭)
+    var e1 = b2St(R, 'B-1-3', '모서리'); if (e1 !== '해당없음') push(b2Db(code, '돌출부', '공통', e1));
+    var e2 = b2St(R, 'B-1-3', '단차'); if (e2 !== '해당없음') push(b2Db(code, '단차', '공통', e2));
+    if (b2Neg(R, 'B-1-3', '유효')) push(b2Db(code, '감점', '전체', '미흡'));
+  } else if (code === 'B-1-4') { // B: 1 첫·끝단 인지성 · 2 미끄럼(논슬립) · 3 단높이·너비 / C: 1 난간살 · 2 난간 높이 · 3 최상층·개방구간 난간
+    var q = function (p) { return b2St(R, 'B-1-4', p, true); }, f = [];
+    var b1 = q('첫 단'), b2 = q('논슬립'), b3 = q('단너비');
+    if ([b1, b2, b3].every(function (v) { return v === '해당없음'; })) { /* 계단 없음 */ } else {
+      [b1, b2, b3].forEach(function (v, i) { if (v === '미흡') f.push(i + 1); });
+      var k = f.join(','), stB = !f.length ? '1,2,3양호' : k === '1,2,3' ? '미흡' : k === '1' || k === '3' || k === '1,3' || k === '1,2' ? k + '미흡' : '일부미흡';
+      push(b2Db(code, '인지성·미끄럼·단높이', '공통', stB));
+      var c1 = q('난간살'), c2 = q('=난간 높이'), c3 = q('최상단'), g2 = [];
+      [c1, c2, c3].forEach(function (v, i) { if (v === '미흡') g2.push(i + 1); });
+      var k2 = g2.join(','), stC = !g2.length ? '1,2,3양호' : k2 === '1' || k2 === '3' || k2 === '1,3' ? k2 + '미흡' : '미흡';
+      push(b2Db(code, '난간', '공통', stC));
+      if (b2Neg(R, 'B-1-4', '유효너비')) push(b2Db(code, '감점', '전체', '미흡'));
+    }
+  } else if (code === 'B-1-5') { // 1 외부 직통 · 2 출입문 상시 / 충격흡수재 / 감점 시건
+    var d1 = b2St(R, 'B-1-5', '외부 직접', true), d2 = b2St(R, 'B-1-5', '출입문 상시', true);
+    if (d1 === '미흡') push(b2Db(code, '대피(직통계단·출입문)', '공통', '1미흡'));
+    if (d2 === '미흡') push(b2Db(code, '대피(직통계단·출입문)', '공통', '2미흡'));
+    if (d1 !== '미흡' && d2 !== '미흡' && (d1 === '양호' || d2 === '양호')) push(b2Db(code, '대피(직통계단·출입문)', '공통', '1,2양호'));
+    var pd = b2St(R, 'B-1-5', '충격흡수재', true); if (pd !== '해당없음') push(b2Db(code, '충격흡수재', '공통', pd));
+    if (b2Neg(R, 'B-1-5', '시건')) push(b2Db(code, '감점', '전체', '미흡'));
+  } else if (code === 'B-1-6') {
+    var l1 = b2St(R, 'B-1-6', '전도방지', true), l2 = b2St(R, 'B-1-6', '마감', true);
+    if (l1 !== '해당없음') push(b2Db(code, '전도방지', '공통', l1));
+    if (l2 !== '해당없음') push(b2Db(code, '마감', '공통', l2));
+  } else if (code === 'B-2-2' || code === 'B-2-4') { // 별첨1 점수 비율: 100% 양호 · 0% 미흡 · 그 사이 일부미흡
+    var r1 = b2B1(b, code); if (r1 && !r1.na && r1.p > 0) push(b2Db(code, code === 'B-2-2' ? '유리' : '석면', '공통', r1.s >= r1.p ? '양호' : r1.s <= 0 ? '미흡' : '일부미흡'));
+  } else if (code === 'B-2-3') { // 실내·외부 마감: 각 4점 만점이면 양호, 아니면 미흡
+    var F = b2Cached('f' + b, function () { var keep = S.rooms; S.rooms = S.indRooms || S.rooms; try { return finScores(b, critOf(b)); } finally { S.rooms = keep; } });
+    if (typeof F.inScore === 'number') push(b2Db(code, '실내 마감', '공통', F.inScore >= 4 ? '양호' : '미흡'));
+    if (typeof F.outScore === 'number') push(b2Db(code, '외부 마감', '공통', F.outScore >= 4 ? '양호' : '미흡'));
+  } else if (code === 'B-2-1' || code === 'B-3-1' || code === 'B-3-3' || code === 'B-3-2') { // 서류 항목: 별첨1 점수가 100%·0%일 때만 (그 사이는 직접 고르기)
+    var r2 = b2B1(b, code); if (r2 && !r2.na && r2.p > 0 && (r2.s >= r2.p || r2.s <= 0)) {
+      var ok = r2.s >= r2.p;
+      if (code === 'B-2-1') push(b2Db(code, '공기질', '공통', ok ? '1,2양호' : '1미흡,미흡'));
+      else if (code === 'B-3-1') push(b2Db(code, '예방계획', '공통', ok ? '1,2양호' : '미흡'));
+      else if (code === 'B-3-3') push(b2Db(code, '안전점검', '공통', ok ? '양호' : '미흡'));
+      else ['학생교육', '교직원교육', '대피훈련'].forEach(function (g) { push(b2Db(code, g, '공통', ok ? '양호' : '미흡')); });
+    }
+  } else if (code === 'B-3-4') { // 1 응급통신 설치 · 2 연계 / 가산점 간이점검카드 (불법촬영 점검은 서류 → 직접)
+    var i1 = b2St(R, 'B-3-4', '설치여부'), i2 = b2St(R, 'B-3-4', '연계여부', true);
+    if (i1 !== '해당없음') {
+      if (i1 === '양호' && i2 !== '미흡') push(b2Db(code, '응급통신', '공통', '양호'));
+      else { if (i1 === '미흡') push(b2Db(code, '응급통신', '공통', '1미흡')); if (i1 === '일부미흡') push(b2Db(code, '응급통신', '공통', '1일부미흡')); if (i2 === '미흡') push(b2Db(code, '응급통신', '공통', '2미흡')); }
+    }
+    if (b2Bonus(R, 'B-3-4', '간이점검카드') === '양호') push(b2Db(code, '간이점검카드', '공통', '양호'));
+  }
+  return T.length || N.length ? { t: T.join('\n'), n: N.join('\n'), auto: true } : null;
+}
 // 별첨2 인증결과: 문구(o 말머리) + 주석(* 말머리) · 수기 입력 (DB 연결 전) · 누르면 입력 창
 function b2Txt(b) { if (!S.site.b2txt) S.site.b2txt = {}; var k = b === ALL_UNI ? '*' : b; return S.site.b2txt[k] || (S.site.b2txt[k] = {}); }
 function b2Get(b, code) { var v = ((S.site.b2txt || {})[b === ALL_UNI ? '*' : b] || {})[code]; return typeof v === 'string' ? { t: v, n: '' } : v || null; }
@@ -3412,12 +3526,22 @@ function b2Para(txt, mark, cls) {
   var items = [];
   String(txt || '').split('\n').forEach(function (ln) {
     var m = ln.match(new RegExp('^\\s*' + (mark === '*' ? '\\*' : 'o') + '\\s?(.*)$'));
-    if (m) items.push({ b: true, t: m[1] }); else if (items.length) items[items.length - 1].t += '\n' + ln.replace(/^\s+/, ''); else if (ln.trim()) items.push({ b: false, t: ln });
+    if (mark === 'o' && /^\s*\((감점|가산점)\)/.test(ln)) items.push({ b: false, t: ln.replace(/^\s+/, '') }); // (감점) 줄: 말머리 없이 따로
+    else if (m) items.push({ b: true, t: m[1] }); else if (items.length) items[items.length - 1].t += '\n' + ln.replace(/^\s+/, ''); else if (ln.trim()) items.push({ b: false, t: ln });
   });
   return items.map(function (x) { return '<div class="' + cls + '">' + (x.b ? '<span class="b2mk2">' + (mark === '*' ? '*' : 'o') + '</span>' : '<span class="b2mk2"></span>') + '<span>' + esc(x.t).replace(/\n/g, '<br>') + '</span></div>'; }).join('');
 }
+function b2DbPanel(b, code) {
+  var sc = critOf(b === ALL_UNI ? (uniBldgs()[0] || S.site.bldgList[0]) : b).school, list = [];
+  B2DB.forEach(function (x, i) { if ((x[0] === code || x[0] === '전체공통') && (!x[6] || x[6] === '공통' || x[6] === sc)) list.push(i); });
+  if (!list.length) return '<p class="note" style="margin:8px 0 0">이 항목의 문구 DB가 아직 없습니다.</p>';
+  var grp = [], gk = {};
+  list.forEach(function (i) { var x = B2DB[i], k = x[0] === '전체공통' ? '공통' : [x[1], x[2]].filter(Boolean).join(' · '); if (!gk[k]) { gk[k] = []; grp.push(k); } gk[k].push(i); });
+  return '<div class="b2db"><div class="note" style="font-weight:700;margin:8px 0 4px">문구 DB에서 넣기 <span style="font-weight:400">· 누르면 문구 칸 아래에 추가 (여러 개 가능)</span></div>' +
+    grp.map(function (k) { return '<div class="b2dbg"><span class="b2dbk">' + esc(k) + '</span>' + gk[k].map(function (i) { var x = B2DB[i]; return '<button type="button" class="b2dbb" data-db="' + i + '" title="' + esc(x[4]) + '">' + esc(x[3]) + '</button>'; }).join('') + '<div class="b2dbt">' + gk[k].map(function (i) { return '<div><b>' + esc(B2DB[i][3]) + '</b> ' + esc(B2DB[i][4].replace(/^o\s*/, '')) + '</div>'; }).join('') + '</div></div>'; }).join('') + '</div>';
+}
 function b2TxtCell(b, r) {
-  var v = b2Get(b, r.code);
+  var v = b2Get(b, r.code) || (r.na ? null : b2Auto(b, r.code)); // 직접 쓴 문구가 없으면 자동 문구
   var inner = v && (v.t || v.n) ? b2Para(v.t, 'o', 'b2o') + (v.n ? '<div class="b2nt">' + b2Para(v.n, '*', 'b2n2') + '</div>' : '') : r.na ? b2Para('o 해당없음', 'o', 'b2o') : '<span class="b2hint">눌러서 인증결과 문구 입력</span>';
   return btn('b2rbtn', inner, function () { openB2Txt(b, r); });
 }
@@ -3437,22 +3561,30 @@ function b2Enter(ta, mark) {
   });
 }
 function openB2Txt(b, r) {
-  var m = document.getElementById('modal'), T = b2Txt(b), cur0 = b2Get(b, r.code) || { t: '', n: '' };
+  var m = document.getElementById('modal'), T = b2Txt(b), au = r.na ? null : b2Auto(b, r.code), cur0 = b2Get(b, r.code) || au || { t: '', n: '' };
   var taCss = 'width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:6px;padding:8px;font:inherit;font-size:14px;line-height:1.6';
   m.innerHTML = '<div class="modal" role="dialog" aria-label="인증결과 문구"><div class="box wide"><h3 style="margin:0 0 6px;font-size:15px">' + esc(r.code) + ' ' + esc(r.label) + ' · 인증결과 (' + esc(b === ALL_UNI ? '전체' : b) + ')</h3>' +
-    '<p class="note" style="margin:0 0 6px"><b>Enter</b> = 새 줄에 말머리 자동 · <b>Shift+Enter</b> = 말머리 없이 줄바꿈</p>' +
+    '<p class="note" style="margin:0 0 6px"><b>Enter</b> = 새 줄에 말머리 자동 · <b>Shift+Enter</b> = 말머리 없이 줄바꿈' + (au ? ' · <span style="color:#166534;font-weight:700">' + (b2Get(b, r.code) ? '직접 고친 문구' : '점수에 따른 자동 문구') + '</span> <button type="button" class="hb sm" id="b2ta0">자동 문구로</button>' : '') + '</p>' +
     '<label class="note" style="font-weight:700">문구 (o)</label><textarea id="b2ta" style="' + taCss + ';min-height:150px">' + esc(cur0.t || (r.na ? 'o 해당없음' : 'o ')) + '</textarea>' +
     '<label class="note" style="font-weight:700;display:block;margin-top:6px">주석 (*) <span style="font-weight:400">· 근거·장소 등 · 없으면 비워 두세요</span></label><textarea id="b2tn" style="' + taCss + ';min-height:70px;font-size:13px">' + esc(cur0.n || '') + '</textarea>' +
+    b2DbPanel(b, r.code) +
     '<div class="row" style="justify-content:flex-end;gap:6px;margin-top:8px"><button type="button" class="hb red" id="b2td">지우기</button><button type="button" class="hb" id="b2tc">취소</button><button type="button" class="hb blue" id="b2ts">저장</button></div></div></div>';
   var ta = document.getElementById('b2ta'), tn = document.getElementById('b2tn');
   b2Enter(ta, 'o'); b2Enter(tn, '*');
+  Array.prototype.forEach.call(m.querySelectorAll('[data-db]'), function (el) { el.onclick = function () { // DB 문구 넣기: 비어 있으면 바꾸고, 있으면 아래 줄에 추가
+    var x = B2DB[+el.getAttribute('data-db')], t = x[4].replace(/^\s*o\s*/, ''), cur = ta.value.replace(/\s+$/, '');
+    ta.value = (cur === '' || cur === 'o' ? '' : cur + '\n') + (/^\((감점|가산점)\)/.test(t) ? '' : 'o ') + t; // (감점)·(가산점)은 말머리 없이
+    if (x[5]) { var cn = tn.value.replace(/\s+$/, ''); tn.value = (cn === '' || cn === '*' ? '' : cn + '\n') + x[5].split('\n').map(function (z) { return /^\s*\*/.test(z) ? z : '* ' + z; }).join('\n'); }
+    el.classList.add('on'); ta.scrollTop = ta.scrollHeight;
+  }; });
   tn.addEventListener('focus', function () { if (!tn.value) tn.value = '* '; });
   try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
   var close = function () { m.innerHTML = ''; render(); };
   var clean = function (v, mk) { v = v.replace(/\s+$/, ''); return v.split('\n').filter(function (l) { return l.trim() !== mk; }).join('\n').trim() ? v.split('\n').filter(function (l) { return l.trim() !== mk; }).join('\n') : ''; }; // 말머리만 있는 빈 줄은 버림
   document.getElementById('b2tc').onclick = function () { m.innerHTML = ''; };
+  var a0 = document.getElementById('b2ta0'); if (a0) a0.onclick = function () { ta.value = au.t; tn.value = au.n; };
   document.getElementById('b2td').onclick = function () { delete T[r.code]; markSite(); close(); };
-  document.getElementById('b2ts').onclick = function () { var t = clean(ta.value, 'o'), n = clean(tn.value, '*'); if (t || n) T[r.code] = { t: t, n: n }; else delete T[r.code]; markSite(); close(); };
+  document.getElementById('b2ts').onclick = function () { var t = clean(ta.value, 'o'), n = clean(tn.value, '*'); if (au && t === au.t && n === au.n) delete T[r.code]; else if (t || n) T[r.code] = { t: t, n: n }; else delete T[r.code]; markSite(); close(); }; // 자동 문구 그대로면 저장 안 함 (점수가 바뀌면 따라감)
 }
 // 실별 입력 쪽 별첨2·별첨3: 지금 분야만 (별첨2는 동별, 별첨3은 전체 동 1개)
 function b23Page(v) {
@@ -3848,7 +3980,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](e); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v33-01', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v33-02', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /v(\d+)(?:-(\d+))?/.exec(v || ''); return m ? +m[1] * 1000 + (+m[2] || 0) : 0; } // RCA-v33 < RCA-v33-01 < RCA-v33-02 < RCA-v34
 function verChip() {
