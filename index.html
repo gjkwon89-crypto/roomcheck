@@ -281,6 +281,11 @@ table.b3tb td{border-left:1px solid #D9D9D9}table.b3tb td:first-child{border-lef
 .b3lbl{font-size:10.5px;color:#9CA3AF;white-space:nowrap}#prt .b3lbl{visibility:hidden}
 .b3dash{font-weight:400;color:#111}
 .b3del{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(185,28,28,.9);color:#fff;font-size:15px;line-height:24px;padding:0;cursor:pointer}
+.b3slots{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px;padding:8px;background:#F1F5F9;border-radius:8px}
+.b3sc{flex:0 0 150px}.b3sp{display:grid;gap:4px;height:96px;grid-template-columns:1fr;grid-template-rows:96px}.b3sp.n2{grid-template-columns:1fr 1fr}
+.b3sl{position:relative;min-width:0;height:96px;overflow:hidden}.b3sl>button:first-child{width:100%;height:100%;border:2px dashed #CBD5E1;border-radius:6px;background:#fff;padding:0;overflow:hidden;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;color:#94A3B8;font-size:22px}
+.b3sl.on>button:first-child{border:3px solid #2563EB}.b3sl img{width:100%;height:100%;object-fit:cover;display:block}.b3sl b{position:absolute;left:3px;top:2px;font-size:11px;color:#fff;background:rgba(15,23,42,.6);border-radius:3px;padding:0 4px}
+.b3sx{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(185,28,28,.9);color:#fff;font-size:13px;line-height:20px;padding:0;cursor:pointer}
 .b3grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 .prp.b1p{padding:0;display:block}.prp.b1p .b1doc{width:794px;height:1120px;min-height:0;overflow:hidden}
 .hsl{list-style:none;margin:0;padding:0;overflow:auto;flex:1 1 auto;min-height:120px}.hsd{font-weight:800;font-size:12px;color:#475569;padding:8px 0 2px;border-bottom:1px solid #E2E8F0}.hsr{display:flex;gap:10px;align-items:baseline;padding:4px 0;border-bottom:1px solid #F1F5F9;font-size:13px}.hsd2{flex:0 0 auto;font-size:11px;background:#E0F2FE;color:#075985;border-radius:4px;padding:0 6px;white-space:nowrap}.hst{color:#64748B;font-variant-numeric:tabular-nums;flex:0 0 auto}.hsw{flex:1 1 auto;min-width:0;word-break:break-all}
@@ -3249,13 +3254,14 @@ function b3Units(only) { // only: 분야 하나만 (실별 입력 쪽 별첨3 �
             return { id: x.id, t: x.e.free ? ((M[x.id + '-1'] || {}).cap || '') : tTpl, n: nAuto };
           });
           var lead = []; rw.forEach(function (x, xi) { lead[xi] = xi > 0 && M['m:' + rw[xi - 1].id] ? lead[xi - 1] : xi; });
+          var gcells = {}; // 묶음별 칸 목록 (사진 창에서 묶인 칸 사진을 함께)
           rw.forEach(function (x, xi) {
             var any = false, cells = x.e.c.split('');
             var L = info[lead[xi]], tTpl = L.t, nAuto = L.n;
-            var ent = { id: L.id, t: L.t, n: L.n, me: x.id, prev: xi > 0 ? rw[xi - 1].id : null, next: xi < rw.length - 1 ? x.id : null, mPrev: xi > 0 && !!M['m:' + rw[xi - 1].id], mNext: xi < rw.length - 1 && !!M['m:' + x.id] };
+            var ent = { group: gcells[lead[xi]] || (gcells[lead[xi]] = []), id: L.id, t: L.t, n: L.n, me: x.id, prev: xi > 0 ? rw[xi - 1].id : null, next: xi < rw.length - 1 ? x.id : null, mPrev: xi > 0 && !!M['m:' + rw[xi - 1].id], mNext: xi < rw.length - 1 && !!M['m:' + x.id] };
             cells.forEach(function (c, k) {
               var ck = x.id + '-' + (k + 1), defN = c === 'D' ? 2 : 1, cn = Math.min(2, M[ck + '#'] || defN); // 한 칸 사진 수 (1~2장, 칸마다 조절)
-              var labs = b3Labs(ck, c === 'D', cn), cell = { k: ck, n: cn, d: c === 'D', def: defN };
+              var labs = b3Labs(ck, c === 'D', cn), cell = { k: ck, n: cn, d: c === 'D', def: defN }; ent.group.push(cell);
               var has = labs.some(function (lb) { var s = M[lb]; return s && s.key && localUrls[s.key]; }); if (has) any = true;
               ph += '<td class="b3ph"><div class="b3pp n' + (has ? labs.length : 1) + '">' + (has ? labs.map(function (lb) {
                 var s = M[lb], u = s && s.key && localUrls[s.key] ? b3Url(s.key) : null;
@@ -3309,65 +3315,80 @@ function b3UpEntries(projectId, site, recs, prefix) {
     return { name: path, blob: rec.blob, rec: { key: u.key, project: projectId, roomId: null, name: u.name, kind: 'b3', type: rec.blob.type || 'image/jpeg' } };
   }).filter(Boolean);
 }
-// 사진 고르기 창: 분야별 실 사진 + 서류 사진(외부에서 올림) · doc: 서류심사 항목이면 '외부 사진 올리기' · capEdit: 고정 문구가 없는 항목만 임시 설명
+// 사진 고르기 창: 누른 칸(문구가 묶인 칸은 묶음 전체)의 사진 자리만 위에 보여 주고, 아래 사진을 누르면 지금 자리에 넣고 다음 빈 자리로 → 여러 장을 한 번에
 function openB3Pick(code, lb, capEdit, doc, ent, cell) {
-  var m = document.getElementById('modal'), M = b3Map(code), cur0 = M[lb] || {}, mod = { A: 'facility', B: 'indoor', C: 'outdoor' }[code.charAt(0)];
-  var ups = b3Ups(), tab = S.b3sel && S.b3sel.k === code + '|' + lb ? S.b3sel.t : doc ? 'doc' : mod; // 서류 항목은 서류 사진부터
+  var m = document.getElementById('modal'), M = b3Map(code), mod = { A: 'facility', B: 'indoor', C: 'outdoor' }[code.charAt(0)];
+  var group = ent && ent.group && ent.group.length ? ent.group : cell ? [cell] : [];
+  var slots = []; group.forEach(function (c, ci) { b3Labs(c.k, c.d, c.n).forEach(function (l) { slots.push({ lb: l, c: c, ci: ci }); }); });
+  if (slots.length && !slots.some(function (x) { return x.lb === lb; })) lb = slots[0].lb;
+  var keyOf = function (l) { var v = M[l]; return v && v.key && localUrls[v.key] ? v.key : null; };
+  var used = {}; slots.forEach(function (x, i) { var k = keyOf(x.lb); if (k) used[k] = i + 1; });
+  var ups = b3Ups(), sk = code + '|' + (ent ? ent.id : lb), tab = S.b3sel && S.b3sel.k === sk ? S.b3sel.t : doc ? 'doc' : mod; // 서류 항목은 서류 사진부터
   var all = b3Photos(), list = all.filter(function (x) { return x.mod === tab; });
   var groups = [], gk = {};
   list.forEach(function (x) { var key = x.r.id; if (!gk[key]) { gk[key] = { r: x.r, ps: [] }; groups.push(gk[key]); } gk[key].ps.push(x.p); });
-  var tabs = (doc || ups.length ? '<button type="button" class="lb' + (tab === 'doc' ? ' on' : '') + '" data-b3t="doc">서류 사진 ' + ups.length + '</button>' : '') +
+  var tabs = '<button type="button" class="lb' + (tab === 'doc' ? ' on' : '') + '" data-b3t="doc">외부 사진 ' + ups.length + '</button>' +
     MODS.map(function (t) { var n = all.filter(function (x) { return x.mod === t[0]; }).length; return '<button type="button" class="lb' + (t[0] === tab ? ' on' : '') + '" data-b3t="' + t[0] + '">' + esc(t[1]) + ' ' + n + '</button>'; }).join('');
-  var thumb = function (key, name, del) { return '<div style="position:relative"><button type="button" class="gi' + (key === cur0.key ? ' sel' : '') + '" data-b3p="' + esc(key) + '" style="width:100%"><img alt="" src="' + esc(localUrls[key]) + '"><span class="note" style="font-size:11px;word-break:break-all">' + esc(name) + '</span></button>' + (del ? '<button type="button" class="b3del" data-b3d="' + esc(key) + '" title="이 서류 사진 삭제">×</button>' : '') + '</div>'; };
+  var thumb = function (key, name, del) { return '<div style="position:relative"><button type="button" class="gi' + (used[key] ? ' sel' : '') + '" data-b3p="' + esc(key) + '" style="width:100%">' + (used[key] ? '<b class="ck">' + used[key] + '</b>' : '') + '<img alt="" src="' + esc(localUrls[key]) + '"><span class="note" style="font-size:11px;word-break:break-all">' + esc(name) + '</span></button>' + (del ? '<button type="button" class="b3del" data-b3d="' + esc(key) + '" title="이 서류 사진 삭제">×</button>' : '') + '</div>'; };
   var body = tab === 'doc'
-    ? (doc ? '<label class="hb blue" style="display:inline-flex;align-items:center;gap:6px;margin:4px 0 8px;cursor:pointer">📎 외부 사진 올리기<input type="file" accept="image/*" multiple id="b3up" style="display:none"></label><span class="note" style="margin-left:8px">서류·도면 캡처 등 · 여러 장 가능 · 첫 장이 이 칸에 들어갑니다</span>' : '') +
-      (ups.length ? '<div class="b3grid">' + ups.map(function (u) { return thumb(u.key, u.name, true); }).join('') + '</div>' : '<p class="note">올린 서류 사진이 없습니다.</p>')
+    ? (ups.length ? '<div class="b3grid">' + ups.map(function (u) { return thumb(u.key, u.name, true); }).join('') + '</div>' : '<p class="note">첨부한 외부 사진이 없습니다. 오른쪽 위 <b>📎 외부 사진 첨부</b>로 올리세요 (여러 장 가능 · 빈 자리에 차례로 들어감).</p>')
     : (groups.length ? groups.map(function (G) {
       return '<div style="margin:8px 0 4px;font-weight:700;font-size:13px">' + esc(G.r.bldg + ' ' + G.r.floor + ' · ' + G.r.name) + ' <span class="note">' + G.ps.length + '장</span></div><div class="b3grid">' + G.ps.map(function (p) { return thumb(p.key, p.name); }).join('') + '</div>';
     }).join('') : '<p class="note">이 분야에서 찍은 사진이 없습니다.</p>');
+  // 이 칸(묶음)의 사진 자리
+  var strip = '<div class="b3slots">' + group.map(function (c, ci) {
+    return '<div class="b3sc"><div class="b3sp n' + c.n + '">' + slots.filter(function (x) { return x.ci === ci; }).map(function (x) {
+      var k = keyOf(x.lb), no = slots.indexOf(x) + 1;
+      return '<div class="b3sl' + (x.lb === lb ? ' on' : '') + '"><button type="button" data-b3s="' + esc(x.lb) + '" title="이 자리 고르기">' + (k ? '<img alt="" src="' + esc(b3Url(k)) + '">' : '<span>+</span>') + '<b>' + no + '</b></button>' + (k ? '<button type="button" class="b3sx" data-b3sx="' + esc(x.lb) + '" title="이 자리 비우기">×</button>' : '') + '</div>';
+    }).join('') + '</div><div class="row" style="gap:4px;justify-content:center;margin-top:3px"><span class="note" style="font-size:11px">사진 수</span>' + [1, 2].map(function (n) { return '<button type="button" class="lb' + (c.n === n ? ' on' : '') + '" data-b3n="' + n + '" data-b3c="' + ci + '" style="min-width:28px;padding:0 6px;height:24px;font-size:12px">' + n + '</button>'; }).join('') + '</div></div>';
+  }).join('') + '</div>';
   m.innerHTML = '<div class="modal" role="dialog" aria-label="별첨3 사진 고르기"><div class="box gal" style="max-height:92vh;overflow:auto">' +
-    '<div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0;font-size:15px">' + esc(code) + ' 사진 고르기' + (doc ? ' <span class="critb" style="font-size:11px">서류심사</span>' : '') + '</h3><button type="button" class="hb" id="b3c">닫기</button></div>' +
-    '<div class="row" style="gap:6px;margin-bottom:8px">' + (cell ? '<span class="note" style="font-weight:700">이 칸 사진 수</span>' + [1, 2].map(function (n) { return '<button type="button" class="lb' + (cell.n === n ? ' on' : '') + '" data-b3n="' + n + '" style="min-width:34px">' + n + '</button>'; }).join('') + (cell.n > 1 ? '<span class="note">· 지금 ' + (b3Labs(cell.k, cell.d, cell.n).indexOf(lb) + 1) + '번째 자리</span>' : '') : '') +
-    '<span style="flex:1 1 auto"></span>' +
-    '<button type="button" class="hb red" id="b3x">이 사진 비우기</button></div>' +
+    '<div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0;font-size:15px">' + esc(code) + ' 사진' + (group.length > 1 ? ' · 묶인 칸 ' + group.length + '개' : '') + (doc ? ' <span class="critb" style="font-size:11px">서류심사</span>' : '') + '</h3><button type="button" class="hb blue" id="b3c">완료</button></div>' +
+    strip + '<p class="note" style="margin:2px 0 8px">위에서 자리를 고르고(파란 테두리) 아래 사진을 누르면 그 자리에 들어가고 다음 빈 자리로 넘어갑니다 · 같은 사진을 다시 누르면 빠집니다</p>' +
     (ent ? '<div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:start;margin-bottom:8px;padding:8px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC"><span class="note" style="font-weight:700;padding-top:6px">문구</span><textarea id="b3tt" rows="2" placeholder="예: 교사동 내진관리 현황 (양호)" style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:6px;padding:4px 8px;font:inherit;font-size:13px">' + esc(M[ent.id + ':t'] != null ? M[ent.id + ':t'] : ent.t) + '</textarea><button type="button" class="hb sm" id="b3tr" title="양식 문구로 되돌리기">원래대로</button>' +
       (ent.prev || ent.next ? '<span class="note" style="font-weight:700;padding-top:4px">묶기</span><div class="row" style="gap:6px">' + (ent.prev ? '<button type="button" class="lb' + (ent.mPrev ? ' on' : '') + '" id="b3mp">← 왼쪽 칸과 문구 하나로</button>' : '') + (ent.next ? '<button type="button" class="lb' + (ent.mNext ? ' on' : '') + '" id="b3mn">오른쪽 칸과 문구 하나로 →</button>' : '') + '</div><span></span>' : '') +
       '<span class="note" style="font-weight:700;padding-top:6px">주석</span><textarea id="b3tn" rows="1" style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:6px;padding:4px 8px;font:inherit;font-size:12px" placeholder="예: *본관동, 후관동">' + esc(M[ent.id + ':n'] != null ? M[ent.id + ':n'] : ent.n) + '</textarea><button type="button" class="hb sm" id="b3nr" title="자동 주석으로 되돌리기">원래대로</button></div>' : '') +
-    '<div class="row" style="gap:6px;margin-bottom:8px">' + tabs + '</div>' + body + '</div></div>';
-  var save = function (key) {
-    var ci = document.getElementById('b3cap'), cap = ci ? (ci.value || '').trim() : (cur0.cap || '');
-    var v = key === null ? null : { key: key !== undefined ? key : cur0.key, cap: cap };
-    if (v && !v.key && !v.cap) v = null;
-    if (v) M[lb] = v; else delete M[lb];
-    if (ent) { // 문구·주석 수기 수정 (양식·자동값과 같으면 수정 없음)
-      var tt = document.getElementById('b3tt'), tn = document.getElementById('b3tn');
-      if (tt) { var tv = tt.value.replace(/\s+$/, ''); if (tv === ent.t) delete M[ent.id + ':t']; else M[ent.id + ':t'] = tv; }
-      if (tn) { var nv = tn.value.replace(/\s+$/, ''); if (nv === ent.n) delete M[ent.id + ':n']; else M[ent.id + ':n'] = nv; }
-    }
-    markSite();
+    '<div class="row" style="gap:6px;margin-bottom:8px">' + tabs + '<label class="hb blue" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;cursor:pointer">📎 외부 사진 첨부<input type="file" accept="image/*" multiple id="b3up" style="display:none"></label></div>' + body + '</div></div>';
+  var saveTxt = function () { // 문구·주석 수기 수정 (양식·자동값과 같으면 수정 없음)
+    if (!ent) return;
+    var tt = document.getElementById('b3tt'), tn = document.getElementById('b3tn');
+    if (tt) { var tv = tt.value.replace(/\s+$/, ''); if (tv === ent.t) delete M[ent.id + ':t']; else M[ent.id + ':t'] = tv; }
+    if (tn) { var nv = tn.value.replace(/\s+$/, ''); if (nv === ent.n) delete M[ent.id + ':n']; else M[ent.id + ':n'] = nv; }
   };
-  document.getElementById('b3c').onclick = function () { save(); m.innerHTML = ''; render(); };
-  document.getElementById('b3x').onclick = function () { save(null); m.innerHTML = ''; render(); };
+  var put = function (l, key) { var o = M[l] || {}; if (key) M[l] = { key: key, cap: o.cap || '' }; else if (o.cap) M[l] = { cap: o.cap }; else delete M[l]; };
+  var nextEmpty = function (from) { var i0 = slots.map(function (x) { return x.lb; }).indexOf(from); for (var j = 1; j <= slots.length; j++) { var x = slots[(i0 + j) % slots.length]; if (!keyOf(x.lb)) return x.lb; } return from; };
+  var reopen = function (l) { markSite(); render(); openB3Pick(code, l, capEdit, doc, ent, cell); };
+  document.getElementById('b3c').onclick = function () { saveTxt(); markSite(); m.innerHTML = ''; render(); };
+  Array.prototype.forEach.call(m.querySelectorAll('[data-b3s]'), function (el) { el.onclick = function () { saveTxt(); reopen(el.getAttribute('data-b3s')); }; });
+  Array.prototype.forEach.call(m.querySelectorAll('[data-b3sx]'), function (el) { el.onclick = function () { saveTxt(); var l = el.getAttribute('data-b3sx'); put(l, null); reopen(l); }; });
   Array.prototype.forEach.call(m.querySelectorAll('[data-b3n]'), function (el) { el.onclick = function () {
-    save(); var n = +el.getAttribute('data-b3n'); b3SetN(code, cell, n);
-    var labs = b3Labs(cell.k, cell.d, n), nx = labs.indexOf(lb) >= 0 ? lb : labs[0];
-    for (var i = 0; i < labs.length; i++) { var sv = M[labs[i]]; if (!(sv && sv.key)) { nx = labs[i]; break; } } // 빈 자리로 이동
-    openB3Pick(code, nx, capEdit, doc, ent, cell);
+    saveTxt(); var c = group[+el.getAttribute('data-b3c')]; b3SetN(code, c, +el.getAttribute('data-b3n'));
+    var labs = b3Labs(c.k, c.d, c.n), nx = labs[0]; for (var i = 0; i < labs.length; i++) if (!keyOf(labs[i])) { nx = labs[i]; break; }
+    reopen(nx);
   }; });
   var mp = document.getElementById('b3mp'), mn = document.getElementById('b3mn');
-  var tog = function (id) { save(); if (M['m:' + id]) delete M['m:' + id]; else M['m:' + id] = 1; markSite(); m.innerHTML = ''; render(); };
+  var tog = function (id) { saveTxt(); if (M['m:' + id]) delete M['m:' + id]; else M['m:' + id] = 1; markSite(); m.innerHTML = ''; render(); };
   if (mp) mp.onclick = function () { tog(ent.prev); };
   if (mn) mn.onclick = function () { tog(ent.next); };
   var tr = document.getElementById('b3tr'), nr = document.getElementById('b3nr');
   if (tr) tr.onclick = function () { document.getElementById('b3tt').value = ent.t; };
   if (nr) nr.onclick = function () { document.getElementById('b3tn').value = ent.n; };
-  Array.prototype.forEach.call(m.querySelectorAll('[data-b3t]'), function (el) { el.onclick = function () { save(); S.b3sel = { k: code + '|' + lb, t: el.getAttribute('data-b3t') }; openB3Pick(code, lb, capEdit, doc, ent, cell); }; });
-  Array.prototype.forEach.call(m.querySelectorAll('[data-b3p]'), function (el) { el.onclick = function () { save(el.getAttribute('data-b3p')); m.innerHTML = ''; render(); }; });
-  Array.prototype.forEach.call(m.querySelectorAll('[data-b3d]'), function (el) { el.onclick = function (e) { e.stopPropagation(); var k = el.getAttribute('data-b3d'); b3DelUp(k); if (cur0.key === k) cur0 = {}; toast('서류 사진을 삭제했습니다'); openB3Pick(code, lb, capEdit, doc, ent, cell); }; });
+  Array.prototype.forEach.call(m.querySelectorAll('[data-b3t]'), function (el) { el.onclick = function () { saveTxt(); S.b3sel = { k: sk, t: el.getAttribute('data-b3t') }; openB3Pick(code, lb, capEdit, doc, ent, cell); }; });
+  Array.prototype.forEach.call(m.querySelectorAll('[data-b3p]'), function (el) { el.onclick = function () {
+    saveTxt(); var k = el.getAttribute('data-b3p');
+    if (used[k]) { var at = slots[used[k] - 1].lb; put(at, null); reopen(at); return; } // 이미 넣은 사진 → 빼기
+    put(lb, k); reopen(nextEmpty(lb));
+  }; });
+  Array.prototype.forEach.call(m.querySelectorAll('[data-b3d]'), function (el) { el.onclick = function (e) { e.stopPropagation(); saveTxt(); b3DelUp(el.getAttribute('data-b3d')); toast('서류 사진을 삭제했습니다'); reopen(lb); }; });
   var up = document.getElementById('b3up');
   if (up) up.onchange = function () {
-    var fs = Array.prototype.slice.call(up.files || []); if (!fs.length) return;
-    b3Upload(fs).then(function (keys) { save(keys[0]); m.innerHTML = ''; render(); toast('서류 사진 ' + keys.length + '장을 올렸습니다'); });
+    var fs = Array.prototype.slice.call(up.files || []); if (!fs.length) return; saveTxt();
+    b3Upload(fs).then(function (keys) { // 지금 자리부터 빈 자리에 차례로
+      var l = keyOf(lb) ? nextEmpty(lb) : lb, n = 0;
+      keys.forEach(function (k) { if (keyOf(l) && l === nextEmpty(l)) return; put(l, k); n++; l = nextEmpty(l); });
+      toast('서류 사진 ' + keys.length + '장을 올렸습니다' + (n < keys.length ? ' · 자리가 모자라 ' + (keys.length - n) + '장은 서류 사진 목록에만' : ''));
+      reopen(l);
+    });
   };
 }
 // 별첨2 인증결과: 문구(o 말머리) + 주석(* 말머리) · 수기 입력 (DB 연결 전) · 누르면 입력 창
@@ -3813,7 +3834,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](e); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v31', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v32', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /(\d+)\s*$/.exec(v || ''); return m ? +m[1] : 0; }
 function verChip() {
