@@ -2153,6 +2153,7 @@ function markSaved(keys) { var m = savedKeys(); keys.forEach(function (k) { m[k]
 function unsavedCount(mod) { // 지금 프로젝트·차수·분야에서 아직 파일 앱에 저장 안 한 사진·첨부 수
   var m = savedKeys(), n = 0, d = unitData(S.project) || {};
   [MOD_SET[mod || S.mod] || 'rooms'].forEach(function (k) { var R = d[k] || {}; Object.keys(R).forEach(function (id) { (R[id].photos || []).concat(R[id].files || []).forEach(function (ph) { if (ph.key && !m[ph.key] && localUrls[ph.key]) n++; }); }); });
+  ((d.site || {}).b3up || []).forEach(function (up) { if (!m[up.key] && localUrls[up.key]) n++; }); // 별첨3 서류 사진
   return n;
 }
 // ── 반자동 저장: 현장심사 / 프로젝트 / 최초심사(1차 보완…) / 1. 데이터 , 2. 사진/동 ──
@@ -2207,6 +2208,16 @@ function newBatches(u, mod) {
         by[dir].push({ key: ph.key, file: mkFile([x.blob], ph.fn, x.blob.type || x.type || 'image/jpeg') });
       });
     });
+    // 별첨3 서류 사진(외부에서 올린 사진)도 함께 · 어느 분야에서 저장해도 한 번만
+    var st = (unitData(u) || {}).site || {}, used = {}, ch = false;
+    (st.b3up || []).forEach(function (up) {
+      if (!up.fn) { var base = '별첨3_서류_' + safe(String(up.name || '사진').replace(/\.[^.]+$/, '')), f = base + '.jpg', j = 2; while (used[f]) f = base + ' (' + (j++) + ').jpg'; up.fn = f; ch = true; }
+      used[up.fn] = 1;
+      var x = blob[up.key]; if (!x || m[up.key]) return;
+      var dir = '별첨3_서류사진'; if (!by[dir]) { by[dir] = []; order.push(dir); }
+      by[dir].push({ key: up.key, file: mkFile([x.blob], up.fn, x.blob.type || 'image/jpeg') });
+    });
+    if (ch) { if (u === S.project) saveLocal(); else { var dd = unitData(u); if (dd) lsSet('rc:p:' + u, dd); } }
     var out = [];
     order.forEach(function (dir) {
       var all = by[dir], n = Math.ceil(all.length / SHARE_MAX);
@@ -2398,6 +2409,7 @@ function importBackup(input) {
       S.projects.forEach(function (p) { unitsOf(p).forEach(function (u) { order.push(u); }); });
       order.sort(function (a, b) { var w = function (u) { return u === S.project ? 0 : lastImported.indexOf(baseId(u)) >= 0 ? 1 : 2; }; return w(a) - w(b); });
       order.forEach(function (u) { var d = unitData(u); if (!d) return; units[u] = d;
+        ((d.site || {}).b3up || []).forEach(function (up) { if (up.fn) put(nfc(up.fn), { u: u, r: null, ph: up, b3: true }); }); // 별첨3 서류 사진
         ['rooms', 'frooms', 'orooms'].forEach(function (k) { var R = d[k] || {}; Object.keys(R).forEach(function (id) { var r = R[id];
           (r.photos || []).forEach(function (ph) { [ph.fn, ph.name].forEach(function (nm) { if (nm) put(nfc(nm), { u: u, r: r, ph: ph }); }); });
           (r.files || []).forEach(function (ph) { if (ph.fn) put(nfc(ph.fn), { u: u, r: r, ph: ph, file: true }); });
@@ -2410,8 +2422,8 @@ function importBackup(input) {
         var blob = new Blob([buf], { type: f.type || (h.file ? (h.ph.type || '') : 'image/jpeg') });
         try { if (localUrls[h.ph.key]) URL.revokeObjectURL(localUrls[h.ph.key]); localUrls[h.ph.key] = URL.createObjectURL(blob); } catch (e) {} // 지금 열린 프로젝트가 아니어도 바로 보이게 (예전엔 앱을 다시 열어야 보였음)
         photos++;
-        var rec = { key: h.ph.key, project: h.u, roomId: h.r.id, name: h.ph.name, blob: blob };
-        if (h.file) { rec.kind = 'file'; rec.type = h.ph.type || f.type || ''; } else rec.sign = !!h.ph.sign;
+        var rec = { key: h.ph.key, project: h.u, roomId: h.r ? h.r.id : null, name: h.ph.name, blob: blob };
+        if (h.b3) rec.kind = 'b3'; else if (h.file) { rec.kind = 'file'; rec.type = h.ph.type || f.type || ''; } else rec.sign = !!h.ph.sign;
         markSaved([h.ph.key]);
         return idbPut(rec);
       };
@@ -2992,8 +3004,37 @@ function printB1(b, title) {
   var done = false, back = function () { if (done) return; done = true; document.title = old; document.body.classList.remove('printing'); var r = document.getElementById('prt'); if (r) r.remove(); window.removeEventListener('afterprint', back); };
   window.addEventListener('afterprint', back);
   var go = function () { try { window.print(); } catch (e) { toast('이 기기에서 인쇄를 열 수 없습니다'); back(); } };
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(go, 50); }); else setTimeout(go, 50);
+  // 사진이 다 그려진 뒤 인쇄 (안 기다리면 PDF에 사진이 깨지거나 빈칸으로 나옴)
+  var imgs = Array.prototype.slice.call(root.querySelectorAll('img'));
+  if (imgs.length) toast('사진 ' + imgs.length + '장 준비 중…');
+  var ready = Promise.all(imgs.map(function (im) {
+    im.loading = 'eager';
+    var ld = im.complete && im.naturalWidth ? Promise.resolve() : new Promise(function (r) { im.onload = im.onerror = r; });
+    return ld.then(function () { return im.decode ? im.decode().catch(function () {}) : null; });
+  }));
+  var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  var to = new Promise(function (r) { setTimeout(r, 15000); });
+  Promise.race([Promise.all([ready, fonts]), to]).then(function () { setTimeout(go, 150); });
   setTimeout(back, 120000);
+}
+// 별첨3 사진: 원본(1,000만 화소대) 대신 줄인 사진(긴 변 1400px)을 써서 화면·PDF가 가볍고 깨지지 않게
+var b3Th = {}, b3ThBusy = {}, b3ThTimer = null;
+function b3Url(key) {
+  if (b3Th[key]) return b3Th[key];
+  if (!b3ThBusy[key] && window.createImageBitmap && localUrls[key]) {
+    b3ThBusy[key] = 1;
+    idbGet(key).then(function (rec) {
+      if (!rec || !rec.blob) return;
+      return createImageBitmap(rec.blob).then(function (bm) {
+        var M = 1400, sc = Math.min(1, M / Math.max(bm.width, bm.height)), w = Math.max(1, Math.round(bm.width * sc)), h = Math.max(1, Math.round(bm.height * sc));
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(bm, 0, 0, w, h); if (bm.close) bm.close();
+        return new Promise(function (res) { cv.toBlob(function (bl) { if (bl) b3Th[key] = URL.createObjectURL(bl); res(); }, 'image/jpeg', 0.85); });
+      });
+    }).catch(function () {}).then(function () {
+      clearTimeout(b3ThTimer); b3ThTimer = setTimeout(function () { if (S.view === 'report' || S.view === 'b3') { var ae = document.activeElement; if (!document.getElementById('modal').firstChild && !(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName))) render(); } }, 300);
+    });
+  }
+  return localUrls[key];
 }
 // ── 별첨2 건물동별 세부 심사 결과서 (A4 여러 쪽) · 점수는 별첨1 값, 해당없음은 '-' · 문구는 나중에 DB ──
 var B2GAUGE = { facility: [63, 79, 90], indoor: [59, 74, 84], outdoor: [65, 81, 92] }; // 과락 미만 · 우수 이상 · 최우수 이상
@@ -3198,26 +3239,36 @@ function b3Units(only) { // only: 분야 하나만 (실별 입력 쪽 별첨3 �
         ents.forEach(function (x) { var w = x.e.c.length; if (used + w > 4 || (x.e.brk && used)) { rows.push(row); row = []; used = 0; } row.push(x); used += w; });
         if (row.length) rows.push(row);
         rows.forEach(function (rw, ri) {
-          var ph = '', cp = '', used2 = 0;
-          rw.forEach(function (x) {
-            var any = false, cells = x.e.c.split('');
+          // 남는 칸도 칸으로 (비어 있으면 '-' · 사진·문구를 넣거나 옆 칸 문구와 묶을 수 있음)
+          var w0 = 0; rw.forEach(function (x) { w0 += x.e.c.length; }); rw = rw.slice();
+          for (var pk = w0; pk < 4; pk++) rw.push({ e: { t: '', c: 'S', free: true, pad: true }, id: 'p' + ri + '_' + pk, b: null });
+          var ph = '', cp = '', used2 = 0, caps = [];
+          // 문구 묶기: M['m:칸'] = 오른쪽 칸과 문구 하나로 → 묶음의 첫 칸 문구·주석을 씀
+          var info = rw.map(function (x) {
             var tTpl = x.e.free ? '' : x.e.t.replace(/\n$/, ''), nAuto = [x.e.n || '', x.b && x.b.length ? '*' + x.b.join(', ') : ''].filter(Boolean).join('\n');
-            var ent = { id: x.id, t: x.e.free ? ((M[x.id + '-1'] || {}).cap || '') : tTpl, n: nAuto };
+            return { id: x.id, t: x.e.free ? ((M[x.id + '-1'] || {}).cap || '') : tTpl, n: nAuto };
+          });
+          var lead = []; rw.forEach(function (x, xi) { lead[xi] = xi > 0 && M['m:' + rw[xi - 1].id] ? lead[xi - 1] : xi; });
+          rw.forEach(function (x, xi) {
+            var any = false, cells = x.e.c.split('');
+            var L = info[lead[xi]], tTpl = L.t, nAuto = L.n;
+            var ent = { id: L.id, t: L.t, n: L.n, me: x.id, prev: xi > 0 ? rw[xi - 1].id : null, next: xi < rw.length - 1 ? x.id : null, mPrev: xi > 0 && !!M['m:' + rw[xi - 1].id], mNext: xi < rw.length - 1 && !!M['m:' + x.id] };
             cells.forEach(function (c, k) {
               var ck = x.id + '-' + (k + 1), defN = c === 'D' ? 2 : 1, cn = Math.min(2, M[ck + '#'] || defN); // 한 칸 사진 수 (1~2장, 칸마다 조절)
               var labs = b3Labs(ck, c === 'D', cn), cell = { k: ck, n: cn, d: c === 'D', def: defN };
               var has = labs.some(function (lb) { var s = M[lb]; return s && s.key && localUrls[s.key]; }); if (has) any = true;
               ph += '<td class="b3ph"><div class="b3pp n' + (has ? labs.length : 1) + '">' + (has ? labs.map(function (lb) {
-                var s = M[lb], u = s && s.key ? localUrls[s.key] : null;
+                var s = M[lb], u = s && s.key && localUrls[s.key] ? b3Url(s.key) : null;
                 return btn('b3cell', u ? '<img alt="" src="' + esc(u) + '">' : '', function () { openB3Pick(code, lb, x.e.free, b3Doc(code, x.e), ent, cell); }, ' title="눌러서 사진 고르기"');
               }).join('') : btn('b3cell', x.e.free ? '<span class="b3dash">-</span>' : '', function () { openB3Pick(code, labs[0], x.e.free, b3Doc(code, x.e), ent, cell); }, ' title="' + esc((x.e.free ? '' : x.e.t.replace(/\n/g, ' ') + (x.b && x.b.length ? ' *' + x.b.join(', ') : '') + ' · ') + '눌러서 사진 고르기') + '"')) + '</div></td>';
             });
             used2 += cells.length;
-            var txt = M[x.id + ':t'] != null ? M[x.id + ':t'] : x.e.free ? ((M[x.id + '-1'] || {}).cap || '') : tTpl; // 수기로 쓴 문구 우선 (예전 '사진 설명'도 읽음)
-            var nn = M[x.id + ':n'] != null ? M[x.id + ':n'] : nAuto, notes = nn ? nn.split('\n').map(function (z) { return '<small>' + esc(z) + '</small>'; }).join('') : '';
-            cp += '<td class="b3cp" colspan="' + cells.length + '">' + (txt ? esc(txt).replace(/\n/g, '<br>') + notes : '-') + '</td>'; // 문구는 사진이 없어도 표시 · 남는 칸만 '-'
+            if (lead[xi] !== xi) { caps[caps.length - 1].span += cells.length; return; } // 앞 칸 문구에 묶임
+            var txt = M[L.id + ':t'] != null ? M[L.id + ':t'] : tTpl; // 수기로 쓴 문구 우선 (예전 '사진 설명'도 읽음)
+            var nn = M[L.id + ':n'] != null ? M[L.id + ':n'] : nAuto, notes = nn ? nn.split('\n').map(function (z) { return '<small>' + esc(z) + '</small>'; }).join('') : '';
+            caps.push({ span: cells.length, html: txt ? esc(txt).replace(/\n/g, '<br>') + notes : '-' }); // 문구는 사진이 없어도 표시 · 남는 칸만 '-'
           });
-          for (; used2 < 4; used2++) { ph += '<td class="b3ph"><span class="b3dash">-</span></td>'; cp += '<td class="b3cp">-</td>'; }
+          caps.forEach(function (c) { cp += '<td class="b3cp" colspan="' + c.span + '">' + c.html + '</td>'; });
           U.push([(ri === 0 ? '<div class="b3t">' + label + ui + '</div>' : '') + '<table class="b3tb"><colgroup><col><col><col><col></colgroup><tr>' + ph + '</tr><tr>' + cp + '</tr></table>', false, 'it']);
         });
       });
@@ -3280,6 +3331,7 @@ function openB3Pick(code, lb, capEdit, doc, ent, cell) {
     '<span style="flex:1 1 auto"></span>' +
     '<button type="button" class="hb red" id="b3x">이 사진 비우기</button></div>' +
     (ent ? '<div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:start;margin-bottom:8px;padding:8px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC"><span class="note" style="font-weight:700;padding-top:6px">문구</span><textarea id="b3tt" rows="2" placeholder="예: 교사동 내진관리 현황 (양호)" style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:6px;padding:4px 8px;font:inherit;font-size:13px">' + esc(M[ent.id + ':t'] != null ? M[ent.id + ':t'] : ent.t) + '</textarea><button type="button" class="hb sm" id="b3tr" title="양식 문구로 되돌리기">원래대로</button>' +
+      (ent.prev || ent.next ? '<span class="note" style="font-weight:700;padding-top:4px">묶기</span><div class="row" style="gap:6px">' + (ent.prev ? '<button type="button" class="lb' + (ent.mPrev ? ' on' : '') + '" id="b3mp">← 왼쪽 칸과 문구 하나로</button>' : '') + (ent.next ? '<button type="button" class="lb' + (ent.mNext ? ' on' : '') + '" id="b3mn">오른쪽 칸과 문구 하나로 →</button>' : '') + '</div><span></span>' : '') +
       '<span class="note" style="font-weight:700;padding-top:6px">주석</span><textarea id="b3tn" rows="1" style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:6px;padding:4px 8px;font:inherit;font-size:12px" placeholder="예: *본관동, 후관동">' + esc(M[ent.id + ':n'] != null ? M[ent.id + ':n'] : ent.n) + '</textarea><button type="button" class="hb sm" id="b3nr" title="자동 주석으로 되돌리기">원래대로</button></div>' : '') +
     '<div class="row" style="gap:6px;margin-bottom:8px">' + tabs + '</div>' + body + '</div></div>';
   var save = function (key) {
@@ -3302,6 +3354,10 @@ function openB3Pick(code, lb, capEdit, doc, ent, cell) {
     for (var i = 0; i < labs.length; i++) { var sv = M[labs[i]]; if (!(sv && sv.key)) { nx = labs[i]; break; } } // 빈 자리로 이동
     openB3Pick(code, nx, capEdit, doc, ent, cell);
   }; });
+  var mp = document.getElementById('b3mp'), mn = document.getElementById('b3mn');
+  var tog = function (id) { save(); if (M['m:' + id]) delete M['m:' + id]; else M['m:' + id] = 1; markSite(); m.innerHTML = ''; render(); };
+  if (mp) mp.onclick = function () { tog(ent.prev); };
+  if (mn) mn.onclick = function () { tog(ent.next); };
   var tr = document.getElementById('b3tr'), nr = document.getElementById('b3nr');
   if (tr) tr.onclick = function () { document.getElementById('b3tt').value = ent.t; };
   if (nr) nr.onclick = function () { document.getElementById('b3tn').value = ent.n; };
@@ -3757,7 +3813,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](e); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v30', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v31', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /(\d+)\s*$/.exec(v || ''); return m ? +m[1] : 0; }
 function verChip() {
