@@ -2204,7 +2204,7 @@ function importBackup(input) {
       pre.sort(function (a, b) { return b.p.length - a.p.length; }); // 긴 이름 먼저 (복도 / 복도-2 구분)
       var store = function (f, h, buf) {
         var blob = new Blob([buf], { type: f.type || (h.file ? (h.ph.type || '') : 'image/jpeg') });
-        if (h.u === S.project) localUrls[h.ph.key] = URL.createObjectURL(blob);
+        try { if (localUrls[h.ph.key]) URL.revokeObjectURL(localUrls[h.ph.key]); localUrls[h.ph.key] = URL.createObjectURL(blob); } catch (e) {} // 지금 열린 프로젝트가 아니어도 바로 보이게 (예전엔 앱을 다시 열어야 보였음)
         photos++;
         var rec = { key: h.ph.key, project: h.u, roomId: h.r.id, name: h.ph.name, blob: blob };
         if (h.file) { rec.kind = 'file'; rec.type = h.ph.type || f.type || ''; } else rec.sign = !!h.ph.sign;
@@ -2898,7 +2898,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v23', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v24', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /(\d+)\s*$/.exec(v || ''); return m ? +m[1] : 0; }
 function verChip() {
