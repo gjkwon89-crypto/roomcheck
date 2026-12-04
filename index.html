@@ -267,7 +267,7 @@ table.b2sc tr:last-child td{border-bottom:1px solid #9CA3AF;height:26px;box-sizi
 .b2area{width:110px;height:26px;border:1px solid #CBD5E1;border-radius:5px;padding:0 6px;text-align:right}
 /* 별첨3 · 표 좌우 바깥 테두리 없음 */
 .b3g{font-size:14.5px;font-weight:700;padding:4px 8px;border-top:2px solid #A3A3A3;border-bottom:1px solid #A3A3A3;background:#F2F2F2}.b3g.gap{margin-top:0}
-.b3t{background:#E6F2F8;font-size:13px;padding:3px 10px;border-bottom:1px solid #C8C8C8;display:flex;align-items:center;gap:6px}
+.b3t{background:#E6F2F8;font-size:13px;padding:3px 10px;border-top:2px solid #A3A3A3;border-bottom:2px solid #A3A3A3;display:flex;align-items:center;gap:6px}
 .b3ui{margin-left:auto;display:inline-flex;gap:4px}.b3ub{font-size:10.5px;border:1px solid #93C5FD;background:#fff;color:#1D4ED8;border-radius:4px;padding:0 6px;height:18px;cursor:pointer}
 #prt .b3ui{display:none}
 table.b3tb{width:100%;border-collapse:collapse;table-layout:fixed;border-bottom:2px solid #BDBDBD}
@@ -3061,7 +3061,7 @@ function b2Units(b, cs, only) { // only: 분야 하나만 (실별 입력 쪽 별
   var cover = '<div class="b2t"><span class="b1pill">별첨 2</span><span>건물동별 세부 심사 결과서</span></div>' +
     '<div class="b2h">' + b2Num('01') + '건물 개요 및 심사결과</div>' +
     '<table class="b2ov"><tr><th>학 교 명</th><td>:</td><td>' + esc(pname) + '</td></tr><tr><th>건 물 명</th><td>:</td><td>' + esc(b === ALL_UNI ? '전체' : b) + '</td></tr>' +
-    '<tr><th>연 면 적</th><td>:</td><td>' + (ar ? esc(ar) + '㎡' : '') + '</td></tr><tr class="b2sum"><th>평 가 점 수</th><td>:</td><td>' + (avg == null ? '-' : f2(avg) + '점') + '</td></tr></table>' +
+    '<tr><th>연 면 적</th><td>:</td><td>' + (ar ? esc(fmtArea(ar)) + '㎡' : '') + '</td></tr><tr class="b2sum"><th>평 가 점 수</th><td>:</td><td>' + (avg == null ? '-' : f2(avg) + '점') + '</td></tr></table>' +
     '<div class="b2gs">' + cs.map(function (c) { return '<div class="b2gr"><span>ㅇ ' + esc(c.sec.t) + '</span>' + b2Gauge(c.sec.mod, c.pct) + '</div>'; }).join('') + '</div>';
   if (only) U.push(['<div class="b2t"><span class="b1pill">별첨 2</span><span>건물동별 세부 심사 결과서 (' + esc(b === ALL_UNI ? '전체' : b) + ')</span></div>', true]);
   else { U.push([cover, false]); U.push(['<div class="b2h" style="margin-top:26px">' + b2Num('02') + '분야별 심사결과</div>', true]); }
@@ -3298,6 +3298,13 @@ function b3Upload(files) {
   })).then(function (ok) { markSite(); if (ok.indexOf(false) >= 0) toast('⚠ 사진 저장 실패 · 저장공간을 확인하세요'); return keys; });
 }
 // 외부 사진 파일 이름: 원래 이름 + 고유 번호(사진 key 끝자리) → 같은 이름 사진이 여러 장이어도 불러오기 때 섞이지 않음
+var B3ROOMS = {
+  'B-1-3': { t: '복도', f: function (t) { return t === '복도'; } },
+  'B-1-4': { t: '계단', f: function (t) { return t === '계단'; } },
+  'B-1-5': { t: '체육관', f: function (t) { return t === '체육관'; } },
+  'B-1-6': { t: '도서관', f: function (t) { return t === '도서관'; } },
+  'B-3-4': { t: '화장실·샤워실·복도', f: function (t) { return isWcLike(t) || t === '복도'; } }
+};
 function b3Fn(up) { return '별첨3_' + safe(String(up.name || '사진').replace(/\.[^.]+$/, '')).slice(0, 40) + '_' + String(up.key).slice(-6) + '.jpg'; }
 function b3DelUp(key) {
   S.site.b3up = (S.site.b3up || []).filter(function (u) { return u.key !== key; });
@@ -3327,6 +3334,8 @@ function openB3Pick(code, lb, capEdit, doc, ent, cell) {
   var used = {}; slots.forEach(function (x, i) { var k = keyOf(x.lb); if (k) used[k] = i + 1; });
   var ups = b3Ups(), sk = code + '|' + (ent ? ent.id : lb), tab = S.b3sel && S.b3sel.k === sk ? S.b3sel.t : doc ? 'doc' : mod; // 서류 항목은 서류 사진부터
   var all = b3Photos(), list = all.filter(function (x) { return x.mod === tab; });
+  var rf = code === 'B-1-5' && S.site.bldgList.length && critOf(S.site.bldgList[0]).school === '대학교' ? null : B3ROOMS[code], rfOn = rf && tab === 'indoor' && !S.b3allRooms; // 항목에 맞는 실 사진만 (계단·체육관·도서관·복도·화장실)
+  if (rfOn) list = list.filter(function (x) { return rf.f(x.r.type); });
   var groups = [], gk = {};
   list.forEach(function (x) { var key = x.r.id; if (!gk[key]) { gk[key] = { r: x.r, ps: [] }; groups.push(gk[key]); } gk[key].ps.push(x.p); });
   var tabs = '<button type="button" class="lb' + (tab === 'doc' ? ' on' : '') + '" data-b3t="doc">외부 사진 ' + ups.length + '</button>' +
@@ -3350,6 +3359,7 @@ function openB3Pick(code, lb, capEdit, doc, ent, cell) {
     (ent ? '<div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:start;margin-bottom:8px;padding:8px;border:1px solid #E2E8F0;border-radius:8px;background:#F8FAFC"><span class="note" style="font-weight:700;padding-top:6px">문구</span><textarea id="b3tt" rows="2" placeholder="예: 교사동 내진관리 현황 (양호)" style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:6px;padding:4px 8px;font:inherit;font-size:13px">' + esc(M[ent.id + ':t'] != null ? M[ent.id + ':t'] : ent.t) + '</textarea><button type="button" class="hb sm" id="b3tr" title="양식 문구로 되돌리기">원래대로</button>' +
       (ent.prev || ent.next ? '<span class="note" style="font-weight:700;padding-top:4px">묶기</span><div class="row" style="gap:6px">' + (ent.prev ? '<button type="button" class="lb' + (ent.mPrev ? ' on' : '') + '" id="b3mp">← 왼쪽 칸과 문구 하나로</button>' : '') + (ent.next ? '<button type="button" class="lb' + (ent.mNext ? ' on' : '') + '" id="b3mn">오른쪽 칸과 문구 하나로 →</button>' : '') + '</div><span></span>' : '') +
       '<span class="note" style="font-weight:700;padding-top:6px">주석</span><textarea id="b3tn" rows="1" style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:6px;padding:4px 8px;font:inherit;font-size:12px" placeholder="예: *본관동, 후관동">' + esc(M[ent.id + ':n'] != null ? M[ent.id + ':n'] : ent.n) + '</textarea><button type="button" class="hb sm" id="b3nr" title="자동 주석으로 되돌리기">원래대로</button></div>' : '') +
+    (rf && tab === 'indoor' ? '<div class="row" style="gap:6px;margin:-2px 0 6px"><span class="note">' + (rfOn ? '<b>' + esc(rf.t) + '</b> 사진만 보는 중' : '모든 실 사진을 보는 중') + '</span><button type="button" class="hb sm" id="b3rf">' + (rfOn ? '모든 실 보기' : esc(rf.t) + '만 보기') + '</button></div>' : '') +
     '<div class="row" style="gap:6px;margin-bottom:8px">' + tabs + '<label class="hb blue" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;cursor:pointer">📎 외부 사진 첨부<input type="file" accept="image/*" multiple id="b3up" style="display:none"></label></div>' + body + '</div></div>';
   var saveTxt = function () { // 문구·주석 수기 수정 (양식·자동값과 같으면 수정 없음)
     if (!ent) return;
@@ -3368,6 +3378,7 @@ function openB3Pick(code, lb, capEdit, doc, ent, cell) {
     var labs = b3Labs(c.k, c.d, c.n), nx = labs[0]; for (var i = 0; i < labs.length; i++) if (!keyOf(labs[i])) { nx = labs[i]; break; }
     reopen(nx);
   }; });
+  var rfb = document.getElementById('b3rf'); if (rfb) rfb.onclick = function () { saveTxt(); S.b3allRooms = !S.b3allRooms; openB3Pick(code, lb, capEdit, doc, ent, cell); };
   var mp = document.getElementById('b3mp'), mn = document.getElementById('b3mn');
   var tog = function (id) { saveTxt(); if (M['m:' + id]) delete M['m:' + id]; else M['m:' + id] = 1; markSite(); m.innerHTML = ''; render(); };
   if (mp) mp.onclick = function () { tog(ent.prev); };
@@ -3480,6 +3491,7 @@ function printAllReport() {
   printPages(html, '결과보고서_별첨1-3_' + ((projectInfo(S.project) || {}).name || ''));
 }
 // 학교 전체 점수: 초·중·고(대학교 아닌 동)는 동별 점수의 연면적 가중 평균 · 대학교는 전체 취합(실 단위 합산) 그대로
+function fmtArea(v) { var n = parseFloat(String(v || '').replace(/[,\s㎡]/g, '')); return isNaN(n) ? String(v || '').trim() : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); } // 12494.6 → 12,494.60
 function areaNum(b) { var v = (S.site.area || {})[b]; if (v == null) return 0; var n = parseFloat(String(v).replace(/[,\s㎡]/g, '')); return isNaN(n) || n <= 0 ? 0 : n; }
 function projScore() {
   var bl = S.site.bldgList.filter(function (b) { return !isUni(b); }), out = { bl: bl, miss: [], mods: {}, total: null };
@@ -3498,7 +3510,7 @@ function projScoreBar() {
   var v = function (x) { return x == null ? '-' : f2(x) + '점'; };
   return '<div class="card" style="padding:8px 12px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px"><b>학교 전체' + (P.bl.length > 1 ? ' (연면적 가중 평균)' : '') + '</b>' +
     MODS.map(function (m) { return '<span>' + esc(m[1]) + ' <b>' + v(P.mods[m[0]]) + '</b></span>'; }).join('') + '<span>종합 <b style="color:#1D4ED8">' + v(P.total) + '</b></span>' +
-    (P.bl.length > 1 ? '<span style="flex-basis:100%;height:0"></span>' + P.bl.map(function (b) { return '<label class="note" style="display:inline-flex;gap:4px;align-items:center">' + esc(b) + ' 연면적 <input class="b2area" data-b2area="' + esc(b) + '" value="' + esc((S.site.area || {})[b] || '') + '" inputmode="decimal" placeholder="㎡">㎡</label>'; }).join('') +
+    (P.bl.length > 1 ? '<span style="flex-basis:100%;height:0"></span>' + P.bl.map(function (b) { return '<label class="note" style="display:inline-flex;gap:4px;align-items:center">' + esc(b) + ' 연면적 <input class="b2area" data-b2area="' + esc(b) + '" value="' + esc((S.site.area || {})[b] ? fmtArea(S.site.area[b]) : '') + '" inputmode="decimal" placeholder="㎡">㎡</label>'; }).join('') +
       (P.miss.length ? '<span class="note" style="color:#B45309">연면적을 모두 입력하면 계산됩니다 (' + esc(P.miss.join(', ')) + ')</span>' : '') : '') + '</div>';
 }
 // ── 결과보고서 (내부 직원용 합본): 별첨1 세 분야 모두 · 별첨2·3은 양식 받으면 추가 ──
@@ -3529,7 +3541,7 @@ function reportPage() {
     S.layKind = 'b2';
     var ak = b === ALL_UNI ? '*' : b, av = (S.site.area || {})[ak] || '';
     S.b2units = b2Units(b, cs);
-    h += '<div class="row" style="margin:0 0 8px;gap:8px"><label class="note" style="font-weight:700">연면적 <input class="b2area" data-b2area="' + esc(ak) + '" value="' + esc(av) + '" inputmode="decimal" placeholder="예: 12,494.66"> ㎡</label>' +
+    h += '<div class="row" style="margin:0 0 8px;gap:8px"><label class="note" style="font-weight:700">연면적 <input class="b2area" data-b2area="' + esc(ak) + '" value="' + esc(av ? fmtArea(av) : '') + '" inputmode="decimal" placeholder="예: 12,494.66"> ㎡</label>' +
       '<span class="note">점수는 별첨1 값 그대로 · 해당없음은 - · 인증결과 문구는 DB 연결 후 채워집니다.</span>' +
       btn('hb sm blue', 'PDF / 인쇄 (A4)', function () { var hs = document.getElementById('b2host'); if (hs) printPages(hs.innerHTML, '결과보고서_별첨2_' + ((projectInfo(S.project) || {}).name || '') + '_' + title); }, ' style="margin-left:auto"') + '</div>' +
       '<div class="b1wrap"><div id="b2host"></div></div>';
@@ -3836,9 +3848,9 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](e); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v33', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v33-01', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
-function verNum(v) { var m = /(\d+)\s*$/.exec(v || ''); return m ? +m[1] : 0; }
+function verNum(v) { var m = /v(\d+)(?:-(\d+))?/.exec(v || ''); return m ? +m[1] * 1000 + (+m[2] || 0) : 0; } // RCA-v33 < RCA-v33-01 < RCA-v33-02 < RCA-v34
 function verChip() {
   var up = NEW_VER && verNum(NEW_VER) > verNum(APP_VER);
   var hb = S.project ? btn('add', '수정 기록', openHistory, ' style="background:transparent;color:#E2E8F0;border-color:#64748B;font-size:12px" title="분야별 수정 기록"') : ''; // 버전 바로 왼쪽
@@ -3886,7 +3898,7 @@ document.addEventListener('input', function (e) {
 document.addEventListener('change', function (e) {
   var t = e.target;
   if (t.id === 'projSel') { switchProject(latestUnit(t.value)); return; }
-  if (t.hasAttribute && t.hasAttribute('data-b2area')) { if (!S.site.area) S.site.area = {}; var av = t.value.trim(); if (av) S.site.area[t.getAttribute('data-b2area')] = av; else delete S.site.area[t.getAttribute('data-b2area')]; markSite(); render(); return; }
+  if (t.hasAttribute && t.hasAttribute('data-b2area')) { if (!S.site.area) S.site.area = {}; var av = fmtArea(t.value); if (av) S.site.area[t.getAttribute('data-b2area')] = av; else delete S.site.area[t.getAttribute('data-b2area')]; markSite(); render(); return; }
   if (t.hasAttribute && t.hasAttribute('data-b1')) { // 다음 칸으로 넘어간 뒤 다시 그리고 그 칸에 다시 커서
     setTimeout(function () { var ae = document.activeElement, k = ae && ae.getAttribute && ae.getAttribute('data-b1'), pos = null; try { pos = ae.selectionStart; } catch (er) {} render(); if (k) { var n = document.querySelector('[data-b1="' + k.replace(/"/g, '\\"') + '"]'); if (n) { n.focus(); try { if (pos != null) n.setSelectionRange(pos, pos); } catch (er) {} } } }, 0);
     return;
