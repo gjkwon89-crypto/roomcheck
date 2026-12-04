@@ -2216,7 +2216,7 @@ function newBatches(u, mod) {
     // 별첨3 서류 사진(외부에서 올린 사진)도 함께 · 어느 분야에서 저장해도 한 번만
     var st = (unitData(u) || {}).site || {}, used = {}, ch = false;
     (st.b3up || []).forEach(function (up) {
-      if (!up.fn) { var base = '별첨3_서류_' + safe(String(up.name || '사진').replace(/\.[^.]+$/, '')), f = base + '.jpg', j = 2; while (used[f]) f = base + ' (' + (j++) + ').jpg'; up.fn = f; ch = true; }
+      if (!up.fn || used[up.fn]) { up.fn = b3Fn(up); ch = true; } // 이름이 같으면(예: 아이패드 사진은 모두 image.jpg) 고유 번호를 붙인 이름으로
       used[up.fn] = 1;
       var x = blob[up.key]; if (!x || m[up.key]) return;
       var dir = '별첨3_서류사진'; if (!by[dir]) { by[dir] = []; order.push(dir); }
@@ -3289,7 +3289,7 @@ function b3Upload(files) {
   var keys = [];
   return Promise.all(files.map(function (f, i) {
     var key = 'd' + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 5), name = f.name || ('서류사진' + (S.site.b3up.length + 1) + '.jpg');
-    S.site.b3up.push({ key: key, name: name, at: new Date().toISOString() }); keys.push(key);
+    var up0 = { key: key, name: name, at: new Date().toISOString() }; up0.fn = b3Fn(up0); S.site.b3up.push(up0); keys.push(key);
     return f.arrayBuffer().then(function (buf) {
       var blob = new Blob([buf], { type: f.type || 'image/jpeg' });
       try { localUrls[key] = URL.createObjectURL(blob); } catch (e) {}
@@ -3297,6 +3297,8 @@ function b3Upload(files) {
     });
   })).then(function (ok) { markSite(); if (ok.indexOf(false) >= 0) toast('⚠ 사진 저장 실패 · 저장공간을 확인하세요'); return keys; });
 }
+// 외부 사진 파일 이름: 원래 이름 + 고유 번호(사진 key 끝자리) → 같은 이름 사진이 여러 장이어도 불러오기 때 섞이지 않음
+function b3Fn(up) { return '별첨3_' + safe(String(up.name || '사진').replace(/\.[^.]+$/, '')).slice(0, 40) + '_' + String(up.key).slice(-6) + '.jpg'; }
 function b3DelUp(key) {
   S.site.b3up = (S.site.b3up || []).filter(function (u) { return u.key !== key; });
   Object.keys(b3Store()).forEach(function (c) { var M = b3Store()[c]; Object.keys(M || {}).forEach(function (l) { if (M[l] && M[l].key === key) delete M[l]; }); });
@@ -3309,7 +3311,7 @@ function b3UpEntries(projectId, site, recs, prefix) {
   var used = {};
   return ((site && site.b3up) || []).map(function (u) {
     var rec = byKey[u.key]; if (!rec || !rec.blob) return null;
-    var path = prefix + '별첨3_서류사진/' + safe(u.name);
+    var path = prefix + '별첨3_서류사진/' + (u.fn || b3Fn(u));
     if (used[path]) { var j = 2; while (used[path.replace(/(\.[^.]+)?$/, ' (' + j + ')$1')]) j++; path = path.replace(/(\.[^.]+)?$/, ' (' + j + ')$1'); }
     used[path] = 1;
     return { name: path, blob: rec.blob, rec: { key: u.key, project: projectId, roomId: null, name: u.name, kind: 'b3', type: rec.blob.type || 'image/jpeg' } };
@@ -3834,7 +3836,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](e); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v32', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v33', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /(\d+)\s*$/.exec(v || ''); return m ? +m[1] : 0; }
 function verChip() {
