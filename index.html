@@ -2977,9 +2977,9 @@ function b2Units(b, cs, only) { // only: 분야 하나만 (실별 입력 쪽 별
   return U;
 }
 // 화면에 그린 뒤 실제 높이로 쪽을 나눔 (화면·인쇄 같은 쪽)
-function b2Layout() {
-  var host = document.getElementById('b2host'); if (!host || !S.b2units) return;
-  var U = S.b2units, TH = '<div class="b2th"><div>인증항목</div><div>인증결과</div></div>';
+function b2Layout(host0, U0, kind0) { // 인자 없으면 화면의 #b2host · 있으면 그 자리에 (한꺼번에 PDF용)
+  var host = host0 || document.getElementById('b2host'), U = U0 || S.b2units, kind = kind0 || S.layKind; if (!host || !U) return;
+  var TH = '<div class="b2th"><div>인증항목</div><div>인증결과</div></div>';
   host.innerHTML = ''; var pages = [], body, LIMIT, placed;
   var newPage = function () {
     var pg = document.createElement('div'); pg.className = 'prp b2p'; pg.innerHTML = '<div class="b2body"></div><div class="prf">- 0 -</div>';
@@ -2997,7 +2997,7 @@ function b2Layout() {
       while (placed.length > 1 && placed[placed.length - 1].u[1]) carry.unshift(placed.pop()); // 제목·머리줄은 내용과 함께 다음 쪽으로
       carry.forEach(function (x) { x.el.remove(); });
       newPage();
-      if (S.layKind !== 'b3' && (carry[0].u[2] === 'it' || carry[0].u[0].indexOf('class="b2g') >= 0)) add([TH, true, 'th']); // 표 중간에서 넘어가면 머리줄 다시
+      if (kind !== 'b3' && (carry[0].u[2] === 'it' || carry[0].u[0].indexOf('class="b2g') >= 0)) add([TH, true, 'th']); // 표 중간에서 넘어가면 머리줄 다시
       carry.forEach(function (x) { add(x.u); });
     }
   });
@@ -3236,6 +3236,22 @@ function b23Page(v) {
     '<div class="b1wrap"><div id="b2host"></div></div></div>';
   return h;
 }
+// 결과보고서 한꺼번에: A동 별첨1 → A동 별첨2 → B동 별첨1 → B동 별첨2 … → 별첨3(전체 1개)
+function printAllReport() {
+  var bl = S.site.bldgList; if (!bl.length) { toast('동을 먼저 추가하세요'); return; }
+  b1Font();
+  var tmp = document.createElement('div'); tmp.style.cssText = 'position:absolute;left:-20000px;top:0'; document.body.appendChild(tmp);
+  var html = '', lay = function (U, kind) { var h = document.createElement('div'); tmp.appendChild(h); b2Layout(h, U, kind); return h.innerHTML; };
+  var ub = uniBldgs(), targets = ub.length > 1 && ub.length === bl.length ? [ALL_UNI].concat(bl) : bl.slice();
+  targets.forEach(function (b) { // 동마다 별첨1 → 별첨2
+    var cs = MODS.map(function (m) { return b1Calc(b, m[0]); });
+    html += '<div class="prp b1p">' + b1Sheet(cs, b === ALL_UNI ? '전체' : b, true, true) + '</div>';
+    html += lay(b2Units(b, cs), 'b2');
+  });
+  html += lay(b3Units(), 'b3');
+  tmp.remove();
+  printPages(html, '결과보고서_별첨1-3_' + ((projectInfo(S.project) || {}).name || ''));
+}
 // ── 결과보고서 (내부 직원용 합본): 별첨1 세 분야 모두 · 별첨2·3은 양식 받으면 추가 ──
 function b1Blank(c) { var n = 0; c.groups.forEach(function (G) { G.rows.forEach(function (r) { if (r.blank) n++; }); }); return n; }
 function reportPage() {
@@ -3254,7 +3270,8 @@ function reportPage() {
   var sb = [['b1', '별첨1'], ['b2', '별첨2'], ['b3', '별첨3']].map(function (t) { return btn('lb' + (sub === t[0] ? ' on' : ''), t[1], function () { S.repTab = t[0]; render(); }); }).join('');
   var h = '<div class="page"><div class="row" style="margin-bottom:8px;gap:10px"><h2 style="margin:0;font-size:17px">결과보고서</h2><div class="row">' + (sub === 'b3' ? '' : tabs) + '</div>' +
     '<span class="critb">평가기준: <b>' + esc(cs[0].crit.school) + '</b></span>' +
-    (sub === 'b1' ? btn('hb sm blue', 'PDF / 인쇄 (A4)', function () { printSheet(b1Sheet(cs, title, true, true), '결과보고서_별첨1_' + ((projectInfo(S.project) || {}).name || '') + '_' + title); }, ' style="margin-left:auto"') : '') + '</div>' +
+    btn('hb sm', '별첨1·2·3 한꺼번에 PDF', printAllReport, ' style="margin-left:auto;font-weight:800;border-color:#2563EB;color:#1D4ED8" title="별첨1(세 분야) + 별첨2(모든 동) + 별첨3(전체)"') +
+    (sub === 'b1' ? btn('hb sm blue', 'PDF / 인쇄 (A4)', function () { printSheet(b1Sheet(cs, title, true, true), '결과보고서_별첨1_' + ((projectInfo(S.project) || {}).name || '') + '_' + title); }) : '') + '</div>' +
     '<div class="row" style="margin-bottom:8px;gap:6px">' + sb + '<span style="margin-left:8px"></span>' + st + '</div>';
   if (sub === 'b1') {
     h += '<p class="note" style="margin:0 0 8px">시설안전·실내환경안전·외부환경안전 세 분야를 한 장으로 모은 표입니다. 점수 입력·수정은 각 분야의 <b>별첨1</b> 탭에서 하세요. 심사 결과 = 세 분야 100점 환산 점수의 평균' + (done ? '' : ' (모든 분야를 입력하면 계산됩니다)') + '.</p>' +
@@ -3570,7 +3587,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](e); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v26', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v27', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /(\d+)\s*$/.exec(v || ''); return m ? +m[1] : 0; }
 function verChip() {
