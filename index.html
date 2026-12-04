@@ -410,7 +410,7 @@ var DEFAULT_AREA = { '개별실': '교수학습영역', '도서관': '지원영�
 var SHOWER_TYPES = ['샤워실(남)', '샤워실(여)'];
 function isShower(t) { return SHOWER_TYPES.indexOf(t) >= 0; }
 function isWcLike(t) { return isWc(t) || isShower(t); } // 응급통신시설·불법촬영 카드: 화장실과 같게
-var FIXED_AREA = { '샤워실(남)': '관리행정영역', '샤워실(여)': '관리행정영역', '도서관': '지원영역', '체육관': '지원영역', '복도': '공용영역', '화장실(남)': '공용영역', '화장실(여)': '공용영역', '장애인화장실(남)': '공용영역', '장애인화장실(여)': '공용영역' };
+var FIXED_AREA = { '샤워실(남)': '관리행정영역', '샤워실(여)': '관리행정영역', '도서관': '지원영역', '체육관': '지원영역', '복도': '공용영역', '화장실(남)': '공용영역', '화장실(여)': '공용영역', '장애인화장실(남)': '공용영역', '장애인화장실(여)': '공용영역', '계단': '공용영역' }; // 계단실은 공용영역 (창호추락방지 공용영역에 산정)
 function fixedAreaOf(r) { return isUni(r.bldg) && isShower(r.type) ? '공용영역' : FIXED_AREA[r.type]; } // 대학교 샤워실은 공용영역 고정
 function fixArea(r) { var a = fixedAreaOf(r); if (a && r.area !== a) r.area = a; if (!a && r.area === '전용영역' && !isUni(r.bldg)) r.area = '교수학습영역'; return a; }
 // 대학교: 공용영역 외(교수학습·지원·관리행정)는 모두 전용영역
@@ -2043,7 +2043,7 @@ function openSavePanel(mod) {
   m.innerHTML = '<div class="modal" role="dialog" aria-label="저장 · 불러오기"><div class="box wide"><h3 style="margin:0 0 6px;font-size:16px">저장 · 불러오기</h3>' +
     '<div class="row" style="gap:6px;margin:0 0 8px">' + tabs + '</div>' +
     '<p class="note" style="margin:0 0 10px">저장 폴더: ' + path + ' (파일 앱 → 나의 iPad에 한 번만 만들어 두세요)</p>' +
-    '<div style="font-weight:800;font-size:13px;margin:0 0 4px">① 사진 → 2. 사진' + (mod === 'outdoor' ? ' 폴더' : ' / 동 폴더') + '</div><div class="dl" id="svp"><p class="note" style="margin:0">새 사진 확인 중…</p></div>' +
+    '<p class="note" style="margin:0 0 6px;color:#9A3412">공유 화면에서 꼭 <b>"파일에 저장"</b>을 고르세요. "이미지 저장"을 누르면 사진 앱에 들어가 이름이 바뀌어 나중에 불러올 수 없습니다.</p>' + '<div style="font-weight:800;font-size:13px;margin:0 0 4px">① 사진 → 2. 사진' + (mod === 'outdoor' ? ' 폴더' : ' / 동 폴더') + '</div><div class="dl" id="svp"><p class="note" style="margin:0">새 사진 확인 중…</p></div>' +
     '<div style="font-weight:800;font-size:13px;margin:10px 0 4px">② 데이터 → 1. 데이터 폴더 <span class="note" style="font-weight:400">· 마지막 ' + (bAt ? esc(shortTime(bAt)) : '없음') + (need ? ' · <b style="color:#9A3412">바뀐 입력 있음</b>' : ' · 최신') + '</span></div>' +
     '<div class="dl"><button type="button" class="hb' + (need ? ' blue' : '') + '" id="sv1">' + esc(fn) + ' 데이터 저장 <span style="font-weight:400">· ' + esc(dataFileName(u, mod)) + '</span></button></div>' +
     '<p class="note" style="margin:4px 0 0">데이터 파일 이름은 늘 같습니다. 저장할 때 <b>"대치"</b>를 누르면 파일 하나가 계속 최신으로 바뀝니다. 분야마다 따로 저장되며, 동·층 목록은 세 분야 파일에 모두 들어갑니다.</p>' +
@@ -2088,16 +2088,21 @@ function exportBackup(mode) {
 }
 // 백업 불러오기: 새 백업(.zip, 여러 개 한 번에 가능)과 예전 백업(.json) 모두
 var lastImported = [];
+var idMap = {}, roomMap = {}; // 불러오기 중 이름으로 합친 프로젝트·실의 ID 바꿈표
+function mapUnit(u) { var b = baseId(u), t = idMap[b]; return t ? unitId(t, roundOf(u)) : u; }
 function mergeBackup(b) {
   modCache = {};
   if (!b || b.app !== 'roomcheck') throw new Error('이 앱의 백업 파일이 아닙니다');
   var n = 0;
-  (b.projects || []).forEach(function (p) { if (lastImported.indexOf(p.id) < 0) lastImported.push(p.id); });
+  // 같은 프로젝트 = 프로젝트 ID가 같고 이름도 같은 것 · ID가 같아도 이름이 다르면 다른 프로젝트(새 ID로) · ID가 다르면 다른 프로젝트
+  var nm = function (x) { return String(x || '').normalize ? String(x || '').normalize('NFC').replace(/\s+/g, ' ').trim() : String(x || '').trim(); };
   (b.projects || []).forEach(function (bp) {
-    var mine = projectInfo(bp.id);
-    if (!mine) { mine = { id: bp.id, name: bp.name }; S.projects.push(mine); }
+    var mine = projectInfo(bp.id); if (mine && nm(mine.name) !== nm(bp.name)) mine = null;
+    if (!mine) { mine = { id: projectInfo(bp.id) ? 'P' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) : bp.id, name: bp.name }; S.projects.push(mine); }
+    if (mine.id !== bp.id) idMap[bp.id] = mine.id; // 들어온 ID → 이 기기 프로젝트 ID
+    if (lastImported.indexOf(mine.id) < 0) lastImported.push(mine.id);
     (bp.rounds || []).forEach(function (x) { mine.rounds = mine.rounds || []; if (!mine.rounds.some(function (y) { return y.n === x.n; })) mine.rounds.push(x); });
-    unitsOf(bp).forEach(function (u) { mergeUnit(u, (b.data || {})[u] || {}); });
+    unitsOf(bp).forEach(function (u) { mergeUnit(mapUnit(u), (b.data || {})[u] || {}); });
   });
   lsSet('rc:projects', S.projects); saveLocal();
   return n;
@@ -2122,8 +2127,16 @@ function mergeBackup(b) {
     if (p.id === S.project) { S.indRooms = cur.rooms; S.facRooms = cur.frooms; S.outRooms = cur.orooms; S.rooms = setOf(S.mod); S.site = cur.site; } else lsSet('rc:p:' + p.id, cur);
   }
   function mergeSet(R, I) {
-    Object.keys(I).forEach(function (id) {
-      var a = R[id], x = I[id];
+    Object.keys(I).forEach(function (id0) {
+      var id = id0, a = R[id], x = I[id0];
+      if (!a) { // 다른 기기에서 따로 만든 같은 실(같은 동·층·종류·이름, 예: 자동으로 생긴 복도)이면 하나로 합침
+        var tw = Object.keys(R).map(function (k) { return R[k]; }).filter(function (y) { return !I[y.id] && y.bldg === x.bldg && y.floor === x.floor && y.type === x.type && y.name === x.name; })[0];
+        if (tw) { id = tw.id; a = tw; roomMap[id0] = id; x.id = id; }
+      }
+      if (a && !((x.updatedAt || '') > (a.updatedAt || ''))) { // 이 기기 것이 최신이어도 들어온 사진·첨부는 붙임
+        (x.photos || []).forEach(function (ph) { if (!a.photos.some(function (y) { return y.key === ph.key; })) a.photos.push(ph); });
+        (x.files || []).forEach(function (ph) { a.files = a.files || []; if (!a.files.some(function (y) { return y.key === ph.key; })) a.files.push(ph); });
+      }
       if (!a || (x.updatedAt || '') > (a.updatedAt || '')) {
         if (a) (a.photos || []).forEach(function (ph) { if (!x.photos.some(function (y) { return y.key === ph.key; })) x.photos.push(ph); });
         if (a) (a.files || []).forEach(function (ph) { x.files = x.files || []; if (!x.files.some(function (y) { return y.key === ph.key; })) x.files.push(ph); });
@@ -2135,8 +2148,9 @@ function mergeBackup(b) {
 function importBackup(input) {
   var files = Array.prototype.slice.call(input.files || []); if (!files.length) return;
   exportModal('백업 불러오기', function (prog) {
-    lastImported = [];
+    lastImported = []; idMap = {}; roomMap = {};
     var rooms = 0, photos = 0, chain = Promise.resolve();
+    files = files.filter(function (f) { return !/^\._/.test(f.name) && f.size > 0; }); // USB 등에 생기는 숨김 파일(._이름)·빈 파일은 건너뜀
     var isData = function (f) { return /\.(json|zip)$/i.test(f.name); }, media = files.filter(function (f) { return !isData(f); });
     files = files.filter(isData);
     files.forEach(function (f) {
@@ -2156,7 +2170,7 @@ function importBackup(input) {
                 if (localUrls[x.rec.key]) return;
                 var e = get(x.path); if (!e) return;
                 return e.blob.arrayBuffer().then(function (buf) {
-                  var rec = x.rec, blob = new Blob([buf], { type: rec.type || 'image/jpeg' });
+                  var rec = x.rec, blob = new Blob([buf], { type: rec.type || 'image/jpeg' }); rec.project = mapUnit(rec.project); if (roomMap[rec.roomId]) rec.roomId = roomMap[rec.roomId]; // 이름으로 합친 프로젝트·실이면 이 기기 ID로
                   rec.blob = blob; localUrls[rec.key] = URL.createObjectURL(blob); photos++;
                   return idbPut(rec);
                 });
@@ -2228,7 +2242,7 @@ function importBackup(input) {
       if (go) { saveLocal(); switchProject(go); }
       render();
       var names = lastImported.map(function (id) { var p = projectInfo(id); return p ? p.name : id; }).join(', ');
-      return { files: [], msg: (names ? '프로젝트 ' + names + ' · 실 ' + rooms + '개 · ' : '') + '사진 ' + photos + '장 반영' + (have ? ' · 이미 있는 사진 ' + have + '장' : '') + (miss ? ' · 맞는 실을 못 찾은 파일 ' + miss + '개 (예: ' + missNames.join(', ') + ')' : '') };
+      return { files: [], msg: (names ? '프로젝트 ' + names + ' · 실 ' + rooms + '개 · ' : '') + '사진 ' + photos + '장 반영' + (have ? ' · 이미 있는 사진 ' + have + '장' : '') + (miss ? ' · 맞는 실을 못 찾은 파일 ' + miss + '개 (예: ' + missNames.join(', ') + ')' + (missNames.some(function (x) { return /^(IMG_|image|photo|사진)/i.test(x) || !/[가-힣]/.test(x); }) ? ' — 사진 앱(사진 보관함)에서 고른 사진은 이름이 바뀌어 실을 찾을 수 없습니다. 파일 앱의 2. 사진 폴더에서 골라 주세요' : '') : '') };
     });
   });
 }
@@ -2288,7 +2302,7 @@ function scoreRows(b) {
     rows.push({ grp: grp, item: item, pts: pts, all: all, hit: hit, red: opt.red, note: opt.note, bonus: opt.bonus, whole: opt.whole, fixRatio: opt.ratio });
   };
   if (C.school === '대학교') return uniScore(rooms, gen, rows, row, C);
-  var inArea = function (a) { return function (r) { return r.area === a; }; }; // B-1-1: 영역 그대로 (관리행정영역 제외)
+  var inArea = function (a) { return function (r) { return (fixedAreaOf(r) || r.area) === a; }; }; // B-1-1: 영역 그대로 (관리행정영역 제외) · 고정 영역 실(계단 등)은 고정값
   // B-1-1
   var G1 = 'B-1-1|추락방지 조치';
   var win = gen.filter(function (r) { return evalOn(r.win) || oneStory(r.bldg); }); // 계단 포함 · 단층건물은 실이 있으면 대상
@@ -2884,7 +2898,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v22', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v23', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /(\d+)\s*$/.exec(v || ''); return m ? +m[1] : 0; }
 function verChip() {
