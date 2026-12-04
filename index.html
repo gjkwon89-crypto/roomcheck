@@ -103,7 +103,7 @@ aside{width:320px;flex:0 0 auto;display:flex;flex-direction:column;background:#f
 .room .nm span{font-size:11px;color:#4B5563;overflow:hidden;text-overflow:ellipsis}
 .room.two .nm{flex-direction:column;align-items:flex-start;gap:1px;white-space:normal}.room.two .nm span{line-height:1.3}
 .pill{flex:0 0 auto;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700}
-.memo textarea{width:100%;min-height:76px;resize:vertical;border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.45;font-family:inherit;background:#FFFDF5}.memo textarea:focus{outline:2px solid #2563EB;border-color:#2563EB}.c.cs{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.15;padding-top:3px;padding-bottom:3px}.c.cs small{font-size:10.5px;font-weight:500;opacity:.8;margin-top:1px}.pill.na{background:#E5E7EB;color:#6B7280}.pw{flex:0 0 auto;display:flex;align-items:center;gap:3px}.pill.done{background:#16A34A;color:#fff;padding:1px 6px}.hb.done{background:#16A34A;color:#fff;border-color:#16A34A}.pill.ng{background:#FFEDD5;color:#9A3412}.pill.ok{background:#F3F4F6;color:#374151}.pill.fix{background:#DCFCE7;color:#166534}
+.memo textarea{width:100%;min-height:76px;resize:vertical;border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.45;font-family:inherit;background:#FFFDF5}.memo textarea:focus{outline:2px solid #2563EB;border-color:#2563EB}.c.cs{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.15;padding-top:3px;padding-bottom:3px}.c.cs small{font-size:10.5px;font-weight:500;opacity:.8;margin-top:1px}.zv{position:relative;overflow:hidden;height:68vh;background:#111;border-radius:8px;margin:4px 0 2px;touch-action:none;display:flex;align-items:center;justify-content:center}.zv img{width:100%;height:100%;object-fit:contain;transform-origin:0 0;user-select:none;-webkit-user-select:none;pointer-events:none}.pill.na{background:#E5E7EB;color:#6B7280}.pw{flex:0 0 auto;display:flex;align-items:center;gap:3px}.pill.done{background:#16A34A;color:#fff;padding:1px 6px}.hb.done{background:#16A34A;color:#fff;border-color:#16A34A}.pill.ng{background:#FFEDD5;color:#9A3412}.pill.ok{background:#F3F4F6;color:#374151}.pill.fix{background:#DCFCE7;color:#166534}
 .ofc h3{margin-bottom:6px}.of{display:flex;align-items:flex-start;gap:10px;padding:5px 0;border-top:1px solid #F1F5F9}.of:first-of-type{border-top:0}.of>.l{flex:0 0 220px;font-size:12.5px;font-weight:600;color:#111827;line-height:1.3;padding-top:7px}.of>.l small{display:block;font-weight:400;color:#6B7280;font-size:10.5px}.of .optrow{flex:1 1 auto;flex-wrap:wrap;row-gap:4px}.needs{margin:6px 0 0;font-size:12px;color:#B45309;font-weight:600}.ocnt{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#374151;margin-right:4px}.ocnt input{width:56px;height:32px;border:1px solid #CBD5E1;border-radius:6px;padding:0 6px;font-size:14px}
 .satth{display:flex;gap:8px;flex-wrap:wrap}.satth img{height:120px;border-radius:6px;border:1px solid #E5E7EB;object-fit:cover}.satth figure{margin:0;text-align:center}.satth figcaption{font-size:11px;color:#4B5563}.satbox{width:min(96vw,1200px);max-width:none}.satwrap{display:flex;justify-content:center;overflow:auto;max-height:calc(var(--app-h,100vh) - 170px)}.satwrap canvas{border:1px solid #CBD5E1;border-radius:4px;touch-action:none;background:#F3F4F6}.hb.sw.on{outline:2px solid #1B2A41}
 .facgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.facgrid .ab{min-height:44px}
@@ -1712,12 +1712,38 @@ function movePhotos(r, t, list) {
     toast('사진 ' + list.length + '장을 ' + t.name + '(으)로 옮겼습니다');
   });
 }
+// 사진 확대/축소: 마우스 휠(커서 위치 기준) · 두 손가락 벌리기 · 끌어서 이동 · 두 번 누르면 원래대로
+function zoomable(box, img) {
+  var z = 1, x = 0, y = 0, pts = {}, start = null;
+  var apply = function () { img.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + z + ')'; box.style.cursor = z > 1 ? 'grab' : 'zoom-in'; };
+  var zoomAt = function (nz, cx, cy) { // (cx,cy): 상자 기준 좌표 · 그 점이 제자리에 있도록
+    nz = Math.max(1, Math.min(8, nz)); var k = nz / z;
+    x = cx - (cx - x) * k; y = cy - (cy - y) * k; z = nz;
+    if (z === 1) { x = 0; y = 0; }
+    apply();
+  };
+  box.addEventListener('wheel', function (e) { e.preventDefault(); var b = box.getBoundingClientRect(); zoomAt(z * Math.exp(-e.deltaY * 0.0015), e.clientX - b.left, e.clientY - b.top); }, { passive: false });
+  box.addEventListener('dblclick', function (e) { var b = box.getBoundingClientRect(); if (z > 1) zoomAt(1, 0, 0); else zoomAt(2.5, e.clientX - b.left, e.clientY - b.top); });
+  box.addEventListener('pointerdown', function (e) { box.setPointerCapture(e.pointerId); pts[e.pointerId] = { x: e.clientX, y: e.clientY }; start = null; });
+  box.addEventListener('pointermove', function (e) {
+    if (!pts[e.pointerId]) return;
+    var prev = pts[e.pointerId], ids = Object.keys(pts); pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (ids.length === 2) { // 두 손가락: 거리 비율만큼 확대, 가운데 기준
+      var a = pts[ids[0]], c = pts[ids[1]], d = Math.hypot(a.x - c.x, a.y - c.y), b = box.getBoundingClientRect();
+      if (!start) start = { d: d, z: z }; else zoomAt(start.z * d / start.d, (a.x + c.x) / 2 - b.left, (a.y + c.y) / 2 - b.top);
+    } else if (z > 1) { x += e.clientX - prev.x; y += e.clientY - prev.y; apply(); }
+  });
+  var up = function (e) { delete pts[e.pointerId]; start = null; };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  apply();
+}
 function openPhoto(r, p, fromGallery) {
   var m = document.getElementById('modal'), u = localUrls[p.key];
   m.innerHTML = '<div class="modal" role="dialog" aria-label="사진 보기"><div class="box wide">' +
     '<h3 style="margin:0 0 6px;font-size:14px;word-break:break-all">' + esc(p.name) + '</h3>' +
-    (u ? '<img class="sign-img" style="max-height:70vh" alt="" src="' + esc(u) + '">' : '<p class="note">사진을 불러올 수 없습니다.</p>') +
+    (u ? '<div class="zv" id="zv"><img id="zi" alt="" src="' + esc(u) + '" draggable="false"></div><p class="note" style="margin:2px 0 6px">마우스 휠·두 손가락으로 확대/축소 · 끌어서 이동 · 두 번 누르면 원래 크기</p>' : '<p class="note">사진을 불러올 수 없습니다.</p>') +
     '<div class="row" style="justify-content:space-between"><button type="button" class="hb red" id="pd">이 사진 삭제</button><div class="row" style="gap:6px"><button type="button" class="hb blue" id="pm">다른 실로 옮기기</button><button type="button" class="hb dark" id="pc">닫기</button></div></div></div></div>';
+  if (u) zoomable(document.getElementById('zv'), document.getElementById('zi'));
   document.getElementById('pc').onclick = function () { if (fromGallery) openGallery(r); else m.innerHTML = ''; };
   document.getElementById('pm').onclick = function () { openMoveTo(r, [p]); };
   document.getElementById('pd').onclick = function () {
@@ -2439,7 +2465,7 @@ function uniScore(rooms, gen, rows, row, C) {
   var G5 = 'B-1-5|실내 출입관리시스템 설치 및 운영방안';
   var acc = gen.filter(accAreaOn), blk = gen.filter(function (r) { return accForm(r).length > 0; }); // 적치물 감점도 전용영역만
   acc.forEach(function (r) { accFix(uxOf(r)); });
-  row(G5, '공간(실)마다 보안시스템 설치', 3, acc, function (r) { return uxOf(r).acc !== '미설치'; }, { note: '보안시스템·도어락·시건장치 인정 · 설치된 실 비율' });
+  row(G5, '공간(실)마다 보안시스템 설치', 3, acc, function (r) { return uxOf(r).acc !== '미설치'; }, { note: '보안시스템·도어락·시건장치 인정 · 모든 실 설치 시만 점수', whole: true });
   row(G5, '비상시 모든 출입문 관리 가능', 2, acc, function (r) { return uxOf(r).emgDoor !== '불가'; }, { note: '출입보완관리 가능·마스터키 인정 · 모든 실 충족 시만 점수', whole: true });
   row(G5, '출입문 폐쇄·적치물로 탈출구 활용 불가', -1, blk.filter(function (r) { return blockDoors(r).length; }), function (r) { return blockHit(r).length > 0; });
   // B-1-6
@@ -2898,7 +2924,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v24', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v25', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /(\d+)\s*$/.exec(v || ''); return m ? +m[1] : 0; }
 function verChip() {
