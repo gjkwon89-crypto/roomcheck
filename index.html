@@ -220,6 +220,7 @@ table.b1 th.scr{font-weight:700;color:#4B5563;text-align:left;font-size:12px}
 .b1in{width:100%;height:16px;border:1px solid #93C5FD;background:#EFF6FF;border-radius:2px;text-align:center;font:inherit;padding:0 2px;box-sizing:border-box}
 .b1in.sm{width:44px;margin-left:3px}
 .b1tag{font-size:10px;background:#DCFCE7;color:#166534;border-radius:3px;padding:0 4px;margin-right:4px}
+.cbl{display:flex!important;gap:8px;align-items:center;justify-content:flex-start;font-size:13px;margin:2px 0;color:#111827}.cbl input{width:18px!important;height:18px!important;min-height:0!important;flex:0 0 auto;margin:0;padding:0}
 .svsec{border:1px solid #E2E8F0;border-radius:8px;padding:8px 10px;margin:0 0 8px}.svsec.adm{background:#F8FAFC;border-color:#94A3B8}.svh{font-weight:800;font-size:13px;margin:0 0 6px;color:#1B2A41}.svh span{font-size:10.5px;font-weight:700;background:#1B2A41;color:#fff;border-radius:3px;padding:1px 5px;margin-left:4px}
 .svbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}.svbtns .hb{flex-direction:column;align-items:flex-start;min-height:52px;padding:6px 10px;text-align:left}.svbtns .hb b{font-size:14px}.svbtns .hb span{font-size:10.5px;font-weight:400;opacity:.85;word-break:break-all}
 .svadm{background:none;border:0;color:#64748B;font-size:12.5px;text-decoration:underline;padding:10px 8px 10px 0;min-height:40px}
@@ -2976,21 +2977,28 @@ var B1DOC = {
   'B-3-3': [{ k: 'day', t: '안전점검의 날(최근 3개월) 체크리스트', o: YN(3) }, { k: 'mgr', t: '각 공간별 담당자 배정', o: YN(2) }],
   'B-3-4': [{ k: 'spy', t: '불법촬영기기 점검(연 1회 이상)', o: YN(2) }]
 };
-function b1DocOf(code) { return ((S.site && S.site.b1doc) || {})[code] || {}; }
-function b1DocScore(code) { // 고른 항목만 합산 → {p, s} · 하나도 안 골랐으면 null
-  var L = B1DOC[code]; if (!L) return null; var D = b1DocOf(code), p = 0, s = 0, any = false;
+// 동마다 따로: site.b1doc['@동이름'][code][k] (전체 취합은 '@*') · 예전(모든 동 공통) site.b1doc[code]는 아직 손대지 않은 동의 기본값으로 씀
+function b1DocKey(b) { return b === ALL_UNI || b === '*' ? '*' : b; }
+function b1DocOf(code, key) { var D = (S.site && S.site.b1doc) || {}, B = D['@' + key]; return B ? (B[code] || {}) : (D[code] || {}); }
+function b1DocW(code, key) { // 쓰기용: 이 동 칸이 처음이면 예전 공통값을 복사해 둠
+  if (!S.site.b1doc) S.site.b1doc = {}; var D = S.site.b1doc, B = D['@' + key];
+  if (!B) { B = D['@' + key] = {}; Object.keys(D).forEach(function (c) { if (c.charAt(0) !== '@') B[c] = JSON.parse(JSON.stringify(D[c])); }); }
+  return B[code] || (B[code] = {});
+}
+function b1DocScore(code, key) { // 고른 항목만 합산 → {p, s} · 하나도 안 골랐으면 null
+  var L = B1DOC[code]; if (!L) return null; var D = b1DocOf(code, key), p = 0, s = 0, any = false;
   L.forEach(function (it) { var v = D[it.k]; if (v == null || !it.o[v]) return; any = true; p += Math.max.apply(null, it.o.map(function (o) { return o[1]; })); s += it.o[v][1]; });
   return any ? { p: p, s: s, all: L.every(function (it) { return D[it.k] != null; }) } : null;
 }
-function b1DocSt(code, k) { var v = b1DocOf(code)[k]; return v == null ? null : v === 0 ? '양호' : '미흡'; }
-function b1DocUI(code) {
+function b1DocSt(code, k, key) { var v = b1DocOf(code, key)[k]; return v == null ? null : v === 0 ? '양호' : '미흡'; }
+function b1DocUI(code, key) {
   var L = B1DOC[code]; if (!L) return '';
-  var D = b1DocOf(code);
+  var D = b1DocOf(code, key);
   return '<div class="b1dc"><div class="b1dch">서류 심사 <span>· 모든 동 공통</span></div>' + L.map(function (it) {
     var mx = Math.max.apply(null, it.o.map(function (o) { return o[1]; }));
     return '<div class="b1dr"><span class="b1dl">' + esc(it.t) + ' <i>(' + mx + '점)</i></span><span class="b1dbs">' + it.o.map(function (o, i) {
       return btn('b1db' + (D[it.k] === i ? ' on' + (o[1] < mx ? ' ng' : '') : ''), esc(o[0]) + (it.o.length > 2 ? ' ' + o[1] : ''), function () {
-        if (!S.site.b1doc) S.site.b1doc = {}; var M = S.site.b1doc[code] || (S.site.b1doc[code] = {});
+        var M = b1DocW(code, key);
         if (M[it.k] === i) delete M[it.k]; else M[it.k] = i; markSite(); render();
       }, ' tabindex="-1"');
     }).join('') + '</span></div>';
@@ -3001,7 +3009,7 @@ function b1Calc(b, mod) {
   var A = mod === 'indoor' ? b1Auto(b) : { v: {}, crit: critOf(b === ALL_UNI ? uniBldgs()[0] : b) }, C = A.crit;
   var sumP = 0, sumS = 0, groups = sec.g.map(function (g) {
     return { g: g, rows: g.it.map(function (t, i) {
-      var code = g.c + '-' + (i + 1), m = st[code] || {}, au = A.v[code], mp = b1Num(m.p), ms = b1Num(m.s), dc = mod === 'indoor' ? b1DocScore(code) : null;
+      var code = g.c + '-' + (i + 1), m = st[code] || {}, au = A.v[code], mp = b1Num(m.p), ms = b1Num(m.s), dc = mod === 'indoor' ? b1DocScore(code, key) : null;
       if (dc) { mp = dc.p; ms = dc.s; } // 서류 체크가 있으면 서류 배점·평점 칸 대신
       var r = { code: code, label: b1Label(code, t, C), i: i, auto: au, m: m, p: null, s: null, na: false, doc: !!dc };
       if (m.na) r.na = true;
@@ -3035,7 +3043,7 @@ function b1Sheet(cs, title, print, full) { // cs: 분야 계산 목록 (결과�
       h += '<tr' + cls + '>';
       if (first) { h += '<td class="b1big b1L" rowspan="' + nAll + '">' + esc(c.sec.t.replace('환경안전', '\n환경\n안전').replace('시설안전', '시설\n안전')).replace(/\n/g, '<br>') + '<br>(' + c.sec.c + ')</td>'; first = false; }
       if (k === 0) h += '<td class="b1mid" rowspan="' + G.rows.length + '">' + esc(G.g.t) + '<br>(' + G.g.c + ')</td>';
-      h += '<td class="b1it">' + CIRC.charAt(r.i) + ' ' + esc(r.label) + (!print && c.sec.c === 'B' && !r.m.na ? b1DocUI(r.code) : '') + '</td>';
+      h += '<td class="b1it">' + CIRC.charAt(r.i) + ' ' + esc(r.label) + (!print && c.sec.c === 'B' && !r.m.na ? b1DocUI(r.code, c.key) : '') + '</td>';
       var val = function (k2, v) {
         if (!print && !r.auto && !r.na && !r.doc) return '<td class="b1v' + (k2 === 's' ? ' b1R' : '') + '"><input class="b1in" inputmode="decimal" data-b1="' + esc(c.key) + '|' + r.code + '|' + k2 + '" value="' + esc(r.m[k2] == null ? '' : String(r.m[k2])) + '"></td>';
         return '<td class="b1v' + (k2 === 's' ? ' b1R' : '') + '">' + (v == null ? '' : f2(v)) + '</td>';
@@ -3077,10 +3085,40 @@ function b1Page() {
     bl.map(function (x) { return btn('lb' + (x === b ? ' on' : ''), esc(x), function () { S.scoreB = x; render(); }); }).join('');
   return '<div class="page"><div class="stk"><div class="row" style="margin-bottom:8px;gap:10px"><h2 style="margin:0;font-size:17px">별첨1 · ' + esc(c.sec.t) + '</h2><div class="row">' + tabs + '</div>' +
     '<span class="critb">평가기준: <b>' + esc(c.crit.school) + '</b></span>' +
-    btn('hb sm blue', 'PDF / 인쇄 (A4)', function () { printB1(b, title); }, ' style="margin-left:auto"') + '</div>' +
-    '<p class="note" style="margin:0 0 8px">' + (S.mod === 'indoor' ? '현장심사 항목(추락방지·출입문·돌출부·계단·체육관·도서실·유리·마감재·응급통신)은 동별 점수표에서 자동으로 들어갑니다. 서류심사 부분은 오른쪽 <b>+서류</b> 칸에 더하고, 나머지 항목은 배점·평점 칸에 직접 입력하세요.' : '배점·평점 칸에 직접 입력하세요. 비워 둔 항목은 환산에서 빠집니다.') +
+    (b !== ALL_UNI && bl.length > 1 ? btn('hb sm', '이 동 내용 → 다른 동에 복사', function () { openB1Copy(b, S.mod); }, ' style="margin-left:auto" title="별첨1 입력값·서류 체크(· 별첨2 고친 문구)를 다른 동에 복사"') : '') +
+    btn('hb sm blue', 'PDF / 인쇄 (A4)', function () { printB1(b, title); }, b !== ALL_UNI && bl.length > 1 ? '' : ' style="margin-left:auto"') + '</div>' +
+    '<p class="note" style="margin:0 0 8px">' + (S.mod === 'indoor' ? '현장심사 항목(추락방지·출입문·돌출부·계단·체육관·도서실·유리·마감재·응급통신)은 동별 점수표에서 자동으로 들어갑니다. 서류심사는 항목 문구 아래에서 <b>양호·미흡</b>을 체크하고(동마다 따로), 나머지 항목은 배점·평점 칸에 직접 입력하세요.' : '배점·평점 칸에 직접 입력하세요. 비워 둔 항목은 환산에서 빠집니다.') +
     ' 환산 점수 = 평점 합 ÷ 배점 합 × 100 (해당없음 제외).' + (avg != null ? ' <b>세 분야 평균 ' + f2(avg) + '점</b>' : '') + (function () { var P = projScore(); return P.bl.length > 1 ? ' · 학교 전체(연면적 가중) ' + esc(c.sec.t) + ' <b>' + (P.mods[S.mod] == null ? '-' : f2(P.mods[S.mod]) + '점') + '</b>' : ''; })() + '</p>' +
     '</div><div class="b1wrap">' + b1Sheet([c], title, false) + '</div></div>';
+}
+// 별첨1(같은 분야) 입력값 · 서류 체크 · (고른 경우) 별첨2 고친 문구를 다른 동으로 복사 · 대상 동의 같은 분야 값은 덮어씀
+function openB1Copy(from, mod) {
+  var L = b1Sec(mod).c, pre = function (c) { return c.indexOf(L + '-') === 0; }, sel = {}, m = document.getElementById('modal');
+  var others = S.site.bldgList.filter(function (x) { return x !== from; });
+  var draw = function () {
+    var n = Object.keys(sel).length;
+    m.innerHTML = '<div class="modal" role="dialog" aria-label="다른 동에 복사"><div class="box"><h3 style="margin:0 0 4px;font-size:16px">' + esc(from) + ' 별첨1 → 다른 동에 복사</h3>' +
+      '<p class="note" style="margin:0 0 8px">' + esc(MOD_NAME[mod]) + ' 분야만 복사합니다. 고른 동의 같은 분야 값은 <b>덮어씁니다</b>. 복사한 뒤에도 동마다 따로 고칠 수 있습니다.</p>' +
+      '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">' + others.map(function (x, i) { return '<button type="button" class="hb' + (sel[x] ? ' blue' : '') + '" data-cb="' + i + '">' + (sel[x] ? '✓ ' : '') + esc(x) + '</button>'; }).join('') +
+      '<button type="button" class="hb" id="cball">' + (n === others.length ? '전체 해제' : '전체 선택') + '</button></div>' +
+      '<label class="cbl"><input type="checkbox" id="cb1" checked disabled> 별첨1 배점·평점 입력값, 해당없음, 서류 체크</label>' +
+      '<label class="cbl" style="margin-bottom:10px"><input type="checkbox" id="cb2"> 별첨2에서 직접 고친 문구도 같이</label>' +
+      '<div class="row" style="justify-content:flex-end;gap:6px"><button type="button" class="hb" id="cbc">취소</button><button type="button" class="hb blue" id="cbo"' + (n ? '' : ' disabled') + '>' + n + '개 동에 복사</button></div></div></div>';
+    Array.prototype.forEach.call(m.querySelectorAll('[data-cb]'), function (el) { el.onclick = function () { var x = others[+el.getAttribute('data-cb')]; if (sel[x]) delete sel[x]; else sel[x] = 1; draw(); }; });
+    document.getElementById('cball').onclick = function () { if (Object.keys(sel).length === others.length) sel = {}; else others.forEach(function (x) { sel[x] = 1; }); draw(); };
+    document.getElementById('cbc').onclick = function () { m.innerHTML = ''; };
+    document.getElementById('cbo').onclick = function () {
+      var w2 = document.getElementById('cb2').checked, cl = function (o) { return JSON.parse(JSON.stringify(o)); };
+      var src = (S.site.b1 || {})[from] || {};
+      Object.keys(sel).forEach(function (to) {
+        var dst = b1Store(to); Object.keys(dst).forEach(function (c) { if (pre(c)) delete dst[c]; }); Object.keys(src).forEach(function (c) { if (pre(c)) dst[c] = cl(src[c]); });
+        Object.keys(B1DOC).forEach(function (c) { if (!pre(c)) return; var v = b1DocOf(c, from), w = b1DocW(c, to); Object.keys(w).forEach(function (k) { delete w[k]; }); Object.keys(v).forEach(function (k) { w[k] = v[k]; }); });
+        if (w2) { var T = S.site.b2txt || (S.site.b2txt = {}), fs = T[from] || {}, ts = T[to] || (T[to] = {}); Object.keys(ts).forEach(function (c) { if (pre(c)) delete ts[c]; }); Object.keys(fs).forEach(function (c) { if (pre(c)) ts[c] = cl(fs[c]); }); }
+      });
+      markSite(); m.innerHTML = ''; render(); toast(Object.keys(sel).join(', ') + '에 복사했습니다');
+    };
+  };
+  draw();
 }
 var b1FontOn = false;
 function b1Font() { // 나눔고딕 (한 번 받으면 오프라인에서도 쓰도록 sw가 보관)
@@ -3520,6 +3558,7 @@ function b2St(rows, grp, pat, bin) {
 function b2Neg(rows, grp, pat) { return rows.some(function (x) { return x.grp.indexOf(grp) === 0 && x.pts < 0 && x.item.indexOf(pat) >= 0 && x.hit > 0; }); } // 감점 해당 여부
 function b2Bonus(rows, grp, pat) { var x = rows.filter(function (y) { return y.grp.indexOf(grp) === 0 && y.bonus && y.item.indexOf(pat) >= 0; })[0]; return x && x.all ? (x.hit >= x.all ? '양호' : '미흡') : '해당없음'; }
 function b2Auto(b, code) {
+  var dk = b1DocKey(b); // 별첨1 서류 체크 (동별)
   if (b === ALL_UNI || isUni(b) || code.indexOf('B-') !== 0) return null;
   var R = b2Rows(b), T = [], N = [], AR = [['교수', '교수학습영역'], ['지원', '지원영역'], ['공용', '공용영역']];
   var push = function (x) { if (!x) return; if (x[4]) T.push(/^\s*o\s/.test(x[4]) || /^\s*\((감점|가산점)\)/.test(x[4]) ? x[4] : 'o ' + x[4]); if (x[5]) N.push(/^\s*\*/.test(x[5]) ? x[5] : '* ' + x[5]); };
@@ -3549,7 +3588,7 @@ function b2Auto(b, code) {
     var v4 = I4.map(function (x) { return b2St(R, 'B-1-4', x[1]); }), rl = b2St(R, 'B-1-4', '=난간 높이'), tp = b2St(R, 'B-1-4', '최상단');
     v4.push(rl, tp);
     if (v4.some(function (v) { return v !== '해당없음'; })) {
-      push(b2Db(code, '직통계단 거리', '공통', b1DocSt(code, 'dist') === '미흡' ? '미흡' : '양호')); // 별첨1 서류 체크 · 안 골랐으면 기본 양호
+      push(b2Db(code, '직통계단 거리', '공통', b1DocSt(code, 'dist', dk) === '미흡' ? '미흡' : '양호')); // 별첨1 서류 체크 · 안 골랐으면 기본 양호
       I4.forEach(function (x, i) { if (v4[i] !== '해당없음') push(b2Db(code, x[0], '공통', v4[i])); });
       // 난간 높이 + 최상층/개방된 공간 난간 묶음: 일부미흡도 미흡 · 난간 높이는 계단이 있으면 늘 평가 · 최상단은 해당없음 가능
       var rb = rl === '미흡' || rl === '일부미흡', tb = tp === '미흡' || tp === '일부미흡', tn = tp === '해당없음';
@@ -3576,15 +3615,15 @@ function b2Auto(b, code) {
     if (typeof F.inScore === 'number') push(b2Db(code, '실내 마감', '공통', F.inScore >= 4 ? '양호' : '미흡'));
     if (typeof F.outScore === 'number') push(b2Db(code, '외부 마감', '공통', F.outScore >= 4 ? '양호' : '미흡'));
   } else if (code === 'B-2-1') { // 실내공기질: 별첨1 배점·평점으로 경우 판단 (해당없음/0·0 → 측정기간 미도래)
-    var q1 = b2B1(b, code), qd = b1DocScore(code); if (qd && !qd.all) q1 = null; // 서류 체크를 다 안 했으면 자동 문구 없음
+    var q1 = b2B1(b, code), qd = b1DocScore(code, dk); if (qd && !qd.all) q1 = null; // 서류 체크를 다 안 했으면 자동 문구 없음
     if (q1 && (q1.na || (q1.p === 0 && q1.s === 0))) push(b2Db(code, '공기질', '공통', '해당없음'));
     else if (q1 && q1.p > 0) { var qs = { 8: '횟수 양호·결과 적정', 5: '횟수 양호·결과 미흡', 3: '횟수 미흡·결과 적정', 0: '횟수 미흡·결과 미흡' }[Math.round(q1.s / q1.p * 8 * 100) / 100]; if (qs) push(b2Db(code, '공기질', '공통', qs)); }
-  } else if ((code === 'B-3-1' || code === 'B-3-3') && b1DocScore(code)) { // 서류 체크: 1·2번 조합
-    var K = code === 'B-3-1' ? ['plan', 'run'] : ['day', 'mgr'], e1 = b1DocSt(code, K[0]), e2 = b1DocSt(code, K[1]);
+  } else if ((code === 'B-3-1' || code === 'B-3-3') && b1DocScore(code, dk)) { // 서류 체크: 1·2번 조합
+    var K = code === 'B-3-1' ? ['plan', 'run'] : ['day', 'mgr'], e1 = b1DocSt(code, K[0], dk), e2 = b1DocSt(code, K[1], dk);
     var gn = code === 'B-3-1' ? '예방계획' : '안전점검', bad1 = e1 === '미흡', bad2 = e2 === '미흡';
     push(b2Db(code, gn, '공통', bad1 && bad2 ? '미흡' : bad1 ? '1미흡' : bad2 ? '2미흡' : code === 'B-3-1' ? '1,2양호' : '양호'));
-  } else if (code === 'B-3-2' && b1DocScore(code)) { // 서류 체크: 학생·교직원·대피훈련 각각
-    [['stu', '학생교육'], ['staff', '교직원교육'], ['drill', '대피훈련']].forEach(function (x) { var v = b1DocSt(code, x[0]); if (v) push(b2Db(code, x[1], '공통', v)); });
+  } else if (code === 'B-3-2' && b1DocScore(code, dk)) { // 서류 체크: 학생·교직원·대피훈련 각각
+    [['stu', '학생교육'], ['staff', '교직원교육'], ['drill', '대피훈련']].forEach(function (x) { var v = b1DocSt(code, x[0], dk); if (v) push(b2Db(code, x[1], '공통', v)); });
   } else if (code === 'B-3-1' || code === 'B-3-3' || code === 'B-3-2') { // 서류 항목: 별첨1 점수가 100%·0%일 때만 (그 사이는 직접 고르기)
     var r2 = b2B1(b, code); if (r2 && !r2.na && r2.p > 0 && (r2.s >= r2.p || r2.s <= 0)) {
       var ok = r2.s >= r2.p;
@@ -3598,7 +3637,7 @@ function b2Auto(b, code) {
       if (i1 === '양호' && i2 !== '미흡') push(b2Db(code, '응급통신', '공통', '양호'));
       else { if (i1 === '미흡') push(b2Db(code, '응급통신', '공통', '1미흡')); if (i1 === '일부미흡') push(b2Db(code, '응급통신', '공통', '1일부미흡')); if (i2 === '미흡') push(b2Db(code, '응급통신', '공통', '2미흡')); }
     }
-    var sp = b1DocSt(code, 'spy'); if (sp) push(b2Db(code, '불법촬영 점검', '공통', sp)); // 별첨1 서류 체크
+    var sp = b1DocSt(code, 'spy', dk); if (sp) push(b2Db(code, '불법촬영 점검', '공통', sp)); // 별첨1 서류 체크
     if (b2Bonus(R, 'B-3-4', '간이점검카드') === '양호') push(b2Db(code, '간이점검카드', '공통', '양호'));
   }
   return T.length || N.length ? { t: T.join('\n'), n: N.join('\n'), auto: true } : null;
@@ -4176,7 +4215,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](e); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v33-08', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v33-09', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /v(\d+)(?:-(\d+))?/.exec(v || ''); return m ? +m[1] * 1000 + (+m[2] || 0) : 0; } // RCA-v33 < RCA-v33-01 < RCA-v33-02 < RCA-v34
 function verChip() {
