@@ -465,11 +465,14 @@ function blockGroup(r, onlyDi) {
   }).join('') + '</div></div>';
 }
 function accAreaOn(r) { return uxAccess(r) && uArea(r) === '전용영역'; } // 출입관리방식·출입보완관리: 대학교 전용영역 실만
-function accForm(r) { if (!isUni(r.bldg) || !isGeneral(r.type) || r.type === '계단' || uArea(r) === '공용영역') return []; return accAreaOn(r) ? ACC_FORM : ACC_FORM.slice(2); } // 대학교 출입관리·적치물: 전용영역 실만
+function hasRealDoor(r) { return (r.doors || []).some(function (d) { return d.shape !== '문없음'; }); }
+function accDoorOn(r) { return accAreaOn(r) && hasRealDoor(r); } // 출입관리방식·출입보완관리: 문이 없는 실은 평가 안 함 (대학교·기타시설)
+function accForm(r) { if (!isUni(r.bldg) || !isGeneral(r.type) || r.type === '계단' || uArea(r) === '공용영역') return []; return accDoorOn(r) ? ACC_FORM : ACC_FORM.slice(2); } // 대학교 출입관리·적치물: 전용영역 실만
 // 보안시스템·도어락 → 보완관리 가능 고정 · 미설치 → 보완관리도 미흡(불가)으로 평가, 칸은 숨김
 function accFix(u) { if (ACC_SECURE.indexOf(u.acc) >= 0) u.emgDoor = '가능'; else if (u.acc === '미설치') u.emgDoor = '불가'; return u; }
 // 대학교: 출입관리방식·출입보완관리(실 단위)와 적치물여부(문마다)를 출입문 카드 안에 같이 표시
 function accInner(r) {
+  if (isUni(r.bldg) && isGeneral(r.type) && accAreaOn(r) && !hasRealDoor(r)) return '<div class="g"><span class="l">출입관리방식</span><span class="note">문없음 · 평가 제외</span></div>';
   var f = accForm(r).filter(function (x) { return x.key !== 'block'; }); if (!f.length) return '';
   var u = accFix(uxOf(r));
   return chips(f, u, function (k, v) { upd(function (x) { var w = uxOf(x), was = w.acc; w[k] = v; if (k === 'acc' && was === '미설치' && v !== '미설치') w.emgDoor = '가능'; accFix(w); }); });
@@ -2780,8 +2783,9 @@ function uniScore(rooms, gen, rows, row, C) {
   var G5 = 'B-1-5|실내 출입관리시스템 설치 및 운영방안';
   var acc = gen.filter(accAreaOn), blk = gen.filter(function (r) { return accForm(r).length > 0; }); // 적치물 감점도 전용영역만
   acc.forEach(function (r) { accFix(uxOf(r)); });
-  row(G5, '공간(실)마다 보안시스템 설치', 3, acc, function (r) { return uxOf(r).acc !== '미설치'; }, { note: '보안시스템·도어락·시건장치 인정 · 모든 실 설치 시만 점수', whole: true });
-  row(G5, '비상시 모든 출입문 관리 가능', 2, acc, function (r) { return uxOf(r).emgDoor !== '불가'; }, { note: '출입보완관리 가능·마스터키 인정 · 모든 실 충족 시만 점수', whole: true });
+  var accD = acc.filter(hasRealDoor); // 문이 없는 실은 출입관리 평가 제외
+  row(G5, '공간(실)마다 보안시스템 설치', 3, accD, function (r) { return uxOf(r).acc !== '미설치'; }, { note: '보안시스템·도어락·시건장치 인정 · 모든 실 설치 시만 점수', whole: true });
+  row(G5, '비상시 모든 출입문 관리 가능', 2, accD, function (r) { return uxOf(r).emgDoor !== '불가'; }, { note: '출입보완관리 가능·마스터키 인정 · 모든 실 충족 시만 점수', whole: true });
   row(G5, '출입문 폐쇄·적치물로 탈출구 활용 불가', -1, blk.filter(function (r) { return blockDoors(r).length; }), function (r) { return blockHit(r).length > 0; });
   // B-1-6
   var G6 = 'B-1-6|도서실(자료실)의 안전환경 조성';
@@ -4074,7 +4078,7 @@ function reportGroups(rooms) {
     var many = r.doors.length > 1, uni = isUni(r.bldg);
     if (uni) {
       var ux = uxOf(r), uf = uxForm(r).map(function (f) { return f.key; });
-      if (accForm(r).length && accAreaOn(r)) { accFix(ux); if (ux.acc === '미설치') add(9, 0, r, '미설치'); if (ux.emgDoor === '불가') add(9, 1, r, ux.acc === '미설치' ? '출입관리 미설치' : '불가'); }
+      if (accForm(r).length && accDoorOn(r)) { accFix(ux); if (ux.acc === '미설치') add(9, 0, r, '미설치'); if (ux.emgDoor === '불가') add(9, 1, r, ux.acc === '미설치' ? '출입관리 미설치' : '불가'); }
       if (accForm(r).length) { var bh = blockHit(r); if (bh.length) { add(9, 2, r, ''); var it = g[9].subs[2].items[g[9].subs[2].items.length - 1]; it.name += '(' + bh.join(', ') + ')'; it.room += '(' + bh.join(', ') + ')'; } } // 문 이름은 PDF에서도 보이도록 실명 옆에
       if (uf.indexOf('emerg') >= 0) { if (ux.emerg === '없음') add(7, 0, r, '미설치'); else if (ux.emerg === '있음' && ux.link === '미연계') add(7, 0, r, '미연계'); }
       if (uf.indexOf('cctv') >= 0 && ux.cctv === '미설치') add(7, 2, r, '미설치');
@@ -4316,7 +4320,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](e); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v33-15', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v33-16', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /v(\d+)(?:-(\d+))?/.exec(v || ''); return m ? +m[1] * 1000 + (+m[2] || 0) : 0; } // RCA-v33 < RCA-v33-01 < RCA-v33-02 < RCA-v34
 function verChip() {
