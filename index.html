@@ -379,7 +379,9 @@ var DOOR_FORM = [
 // ── 대학교 기준 양식 (동 평가기준이 '대학교'일 때) ──
 // 영역: 전용영역 · 공용영역 / B-1-2: 여닫이문 시창 · 속도제어장치 / B-1-3: 복도 유효너비 · 통행공간 장애물 · 바닥 단차이
 var UNI_AREAS = ['전용영역', '공용영역'];
-function isUni(b) { return schoolOf(b) === '대학교'; }
+// 대학 및 기타 교육시설 기준: 대학교 · 기타시설(도서관)은 같은 B 기준표(전용/공용영역, 실내 출입관리, 응급통신·CCTV·불법촬영)
+function uniLike(sc) { return sc === '대학교' || sc === '기타시설(도서관)'; }
+function isUni(b) { return uniLike(schoolOf(b)); }
 function uniWay(d) { return d.shape === '여닫이' || d.shape === '미닫이'; } // 속도제어장치 평가 대상 문
 var UNI_DOOR_FORM = [
   DOOR_FORM[0], DOOR_FORM[2], DOOR_FORM[3], DOOR_FORM[4],
@@ -1626,7 +1628,7 @@ function stairCard(r) {
   return h + '</div></section>';
 }
 function pickBar() { if (S.pick && !S.rooms[S.pick]) S.pick = null; return ''; } // 값 가져오기: 띠 없이 목록 위 버튼으로만 안내·취소
-// 평가기준 학교급 (공통) · 유치원·기타시설은 버튼만 먼저 두고 기준은 추후 반영 (지금은 중·고등학교 기준 적용)
+// 평가기준 학교급 (공통) · 기타시설(도서관)은 대학 및 기타 교육시설 기준(대학교와 같은 B 기준표) · 기타시설(수련원)은 기준 받기 전(중·고 기준)
 var SCHOOLS = ['유치원', '초등학교', '중·고등학교', '대학교', '기타시설(도서관)', '기타시설(수련원)'];
 // 동마다 따로 저장 (정하지 않은 동은 예전 공통값, 그것도 없으면 중·고등학교)
 function schoolOf(b) { var m = S.site.schoolBy || {}; return m[b] || S.site.school || '중·고등학교'; }
@@ -1640,6 +1642,15 @@ function setSchool(b, x) { if (!S.site.schoolBy) S.site.schoolBy = {}; S.site.sc
 // 항목명은 동별 점수표의 '항목' 칸 글자 그대로입니다. (영역 이름 포함)
 var CRIT = {
   '초등학교': { riser: '(160mm 이하)' },
+  // 유치원 (심사매뉴얼): B-1 46 · B-2 32 · B-3 22 (B-3-4 없음)
+  '유치원': {
+    riser: '(160mm 이하)',
+    pts: {
+      'B-1-1 (공용영역) 공간추락방지 난간': 1,
+      'B-1-2 (교수학습영역) 문 손끼임': 3, 'B-1-2 (교수학습영역) 여닫이문 시창': 1.5,
+      'B-1-4 첫 단, 마지막 단 시인성': 0.5, 'B-1-4 난간살 기준': 0.5, 'B-1-4 난간 높이': 0.5, 'B-1-4 최상단(150cm)/개방구간(120cm) 난간 높이': 0.5
+    }
+  },
   '대학교': {
     pts: {},
     off: {}
@@ -2613,14 +2624,15 @@ function scoreRows(b) {
     var all = list ? list.length : 0, hit = list ? list.filter(function (x) { return x && x.__grp ? x.ok : ok(x); }).length : 0;
     rows.push({ grp: grp, item: item, pts: pts, all: all, hit: hit, red: opt.red, note: opt.note, bonus: opt.bonus, whole: opt.whole, fixRatio: opt.ratio });
   };
-  if (C.school === '대학교') return uniScore(rooms, gen, rows, row, C);
-  var inArea = function (a) { return function (r) { return (fixedAreaOf(r) || r.area) === a; }; }; // B-1-1: 영역 그대로 (관리행정영역 제외) · 고정 영역 실(계단 등)은 고정값
+  if (uniLike(C.school)) return uniScore(rooms, gen, rows, row, C);
+  var KG1 = C.school === '유치원', kgA = function (ar) { return KG1 && ar === '관리행정영역' ? '지원영역' : ar; }; // 유치원 B-1-1: 관리행정(교무실·교장실)은 지원영역으로
+  var inArea = function (a) { return function (r) { return kgA(fixedAreaOf(r) || r.area) === a; }; }; // B-1-1: 영역 그대로 (중·고 등은 관리행정영역 제외) · 고정 영역 실(계단 등)은 고정값
   // B-1-1
   var G1 = 'B-1-1|추락방지 조치';
   var win = gen.filter(function (r) { return evalOn(r.win) || oneStory(r.bldg); }); // 계단 포함 · 단층건물은 실이 있으면 대상
   row(G1, '(교수학습영역) 창호추락방지 120cm이하', 3, win.filter(inArea('교수학습영역')), winOk);
   row(G1, '(지원영역) 창호추락방지 120cm이하', 2, win.filter(inArea('지원영역')), winOk);
-  var openIn = function (a) { return gen.filter(function (r) { return r.area === a && openOn(r); }); };
+  var openIn = function (a) { return gen.filter(function (r) { return kgA(r.area) === a && openOn(r); }); };
   row(G1, '(지원영역) 공간추락방지 난간', 1, openIn('지원영역'), function (r) { return r.open.rail === '1.2m 이상'; }, { note: '2개층 OPEN구간' });
   row(G1, '(공용영역) 창호추락방지 120cm이하', 2, win.filter(inArea('공용영역')), winOk);
   row(G1, '(공용영역) 공간추락방지 난간', 5, rooms.filter(function (r) { return isRoofLike(r.type); }).concat(openIn('공용영역')), function (r) { return isRoofLike(r.type) ? rooftop(r).rail === '1.2m 이상' : r.open.rail === '1.2m 이상'; }, { note: '옥상·테라스·OPEN구간' });
@@ -2670,7 +2682,7 @@ function hsStairToEnd(rooms, gen, cor, rows, row, C) {
   row(G4, '난간살 기준', 1, st, function (s) { return s.baluster === '양호'; });
   row(G4, '난간 높이', 1, st, function (s) { return s.rail === '양호'; });
   row(G4, '최상단(150cm)/개방구간(120cm) 난간 높이', 2, st.filter(function (s) { return s.top !== '해당없음'; }), function (s) { return s.top === '1.5m 이상'; });
-  row(G4, '유효너비 150cm', -2, st, function (s) { return s.wStair === '미흡' || s.wLand === '미흡'; });
+  row(G4, C.school === '유치원' ? '계단·계단참 유효너비 120cm' : '유효너비 150cm', -2, st, function (s) { return s.wStair === '미흡' || s.wLand === '미흡'; });
   // B-1-5
   var KG = C.school === '유치원', G5 = KG ? 'B-1-5|다목적강당의 안전환경 조성' : 'B-1-5|체육관의 안전환경 조성';
   var gy = gen.filter(function (r) { return r.type === '체육관'; }).map(function (r) { return Object.assign(newGym(), r.gym || {}); });
@@ -2680,7 +2692,7 @@ function hsStairToEnd(rooms, gen, cor, rows, row, C) {
   row(G5, '충격흡수재 설치(H:150cm)', 2, gy, function (g) { return g.pad === '설치(1.5m 이상)'; });
   row(G5, KG ? '건물 출입구 폐쇄(시건)' : '출입구 시건', -1, gy, function (g) { return g.lock === '시건O' || g.lock === '시건'; });
   // B-1-6
-  var G6 = 'B-1-6|도서실(자료실)의 안전환경 조성';
+  var G6 = KG ? 'B-1-6|도서실(열람실)의 안전환경 조성' : 'B-1-6|도서실(자료실)의 안전환경 조성';
   var lb = gen.filter(function (r) { return r.type === '도서관'; }).map(function (r) { return Object.assign(newLib(), r.lib || {}); });
   row(G6, '도서관 전도방지', 2, lb, function (l) { return l.tip === '적용'; });
   row(G6, '도서관 마감관리', 1, lb, function (l) { return l.finish === '양호'; });
@@ -2820,7 +2832,7 @@ function finScores(b, C) {
       // 실외재료 (엑셀 산정식, 동 외벽 길이 기준): 실내재료와 같음 — 전체 0 → 해당없음 · 불연+준불연=전체이고 불연=준불연 → 2.5 · 합>전체 → 점수확인필요 · 그 외 4×계수(불연) + 2×계수(준불연)
       var oD = 0, oA = 0, oB = 0; outR.forEach(function (r) { var w = wallLen(r); oD += w.total; oA += w.a; oB += w.b; });
       var num = function (v) { return Math.round(v * 100) / 100; };
-      var uniB = C.school === '대학교', oHalf = uniB ? 2.75 : 2.5, oP2 = uniB ? 3 : 2; // 대학교: 외부 준불연 3점, 같을 때 2.75
+      var uniB = uniLike(C.school) || C.school === '유치원', oHalf = uniB ? 2.75 : 2.5, oP2 = uniB ? 3 : 2; // 대학교: 외부 준불연 3점, 같을 때 2.75
       var outScore = !outR.length || !oD ? null : (oA + oB === oD && oA === oB ? oHalf : oA + oB > oD ? 'chk' : 4 * scCoef(oA / oD) + oP2 * scCoef(oB / oD));
   return { iD: iD, iA: iA, iB: iB, inScore: inScore, oD: oD, oA: oA, oB: oB, outScore: outScore, num: num };
 }
@@ -2979,7 +2991,7 @@ var B1 = [
 var CIRC = '①②③④⑤⑥⑦⑧⑨';
 function b1Sec(mod) { return B1.filter(function (s) { return s.mod === mod; })[0] || B1[1]; }
 // 학교급별 항목 이름 (대학교 B-1-5는 실내 출입관리시스템)
-function b1Label(code, t, C) { if (C && C.school === '대학교' && code === 'B-1-5') return '실내 출입관리시스템 설치 및 운영방안'; if (C && C.school === '유치원' && code === 'B-1-5') return '다목적강당의 안전환경 조성'; return t; }
+function b1Label(code, t, C) { if (C && uniLike(C.school) && code === 'B-1-5') return '실내 출입관리시스템 설치 및 운영방안'; if (C && C.school === '유치원' && code === 'B-1-5') return '다목적강당의 안전환경 조성'; if (C && C.school === '유치원' && code === 'B-1-6') return '도서실(열람실)의 안전환경 조성'; return t; }
 // 실내환경안전 현장심사 항목: 동별 점수표에서 자동 (배점 = 해당 항목 배점 합, 평점 = 평점·감점·가산 합)
 function b1Auto(b) {
   var keep = S.rooms; S.rooms = S.indRooms || S.rooms; // 다른 분야 화면에서도 실내환경안전 실로 계산
@@ -2993,6 +3005,7 @@ function b1Auto0(b) {
     if (x.score == null) return;
     out[code].empty = false;
     add(code, x.pts > 0 && !x.bonus ? x.pts : 0, x.score);
+    if (x.item.indexOf('불법촬영 간이점검카드') === 0) out[code].card = { p: x.pts, s: x.score }; // 대학·기타: 카드 + 위탁·자체 점검 합 최대 3점
   });
   var g = d.glass; out['B-2-2'] = g.n ? { p: 6, s: g.final } : { p: 0, s: 0, empty: true };
   var F = finScores(b, d.crit), f = { p: 0, s: 0, empty: true };
@@ -3006,7 +3019,7 @@ function b1Num(v) { if (v == null || v === '') return null; var n = parseFloat(S
 // 한 분야 계산: 줄마다 { code, label, auto, man, p, s, na }
 // ── B분야 서류 심사 체크 (학교 전체 공통 · 모든 동에 같이 적용) · site.b1doc[code][k] = 고른 보기 번호(0 = 양호) ──
 var YN = function (p) { return [['양호', p], ['미흡', 0]]; };
-var B1DOC = {
+var B1DOC_SCH = {
   'B-1-4': [{ k: 'dist', t: '직통계단 거리 적정 여부', o: YN(3) }],
   'B-2-1': [{ k: 'meas', t: '측정 여부(상·하반기)', o: YN(5) }, { k: 'res', t: '결과 적정 여부', o: YN(3) }],
   'B-2-4': [{ k: 'asb', t: '석면 건축자재', o: [['무석면', 8], ['석면 비산방지 관리', 3], ['미흡', 0]] }],
@@ -3015,6 +3028,28 @@ var B1DOC = {
   'B-3-3': [{ k: 'day', t: '안전점검의 날(최근 3개월) 체크리스트', o: YN(3) }, { k: 'mgr', t: '각 공간별 담당자 배정', o: YN(2) }],
   'B-3-4': [{ k: 'spy', t: '불법촬영기기 점검(연 1회 이상)', o: YN(2) }]
 };
+// 대학 및 기타 교육시설(대학교·기타시설(도서관)) 서류 항목
+var B1DOC_UNI = {
+  'B-1-4': [{ k: 'dist', t: '직통계단 보행거리 적정 (30m 이하 · 내화구조 50m 이하)', o: YN(2) }],
+  'B-2-1': [{ k: 'meas', t: '공기질 위생 점검(상·하반기)', o: YN(5) }, { k: 'res', t: '측정 결과 기준치 이내', o: YN(3) }],
+  'B-2-4': [{ k: 'asb', t: '석면 건축자재', o: [['무석면', 8], ['석면 비산방지 관리', 3], ['미흡', 0]] }],
+  'B-3-1': [{ k: 'plan', t: '재난유형별 대응 매뉴얼·대응조직 구축 운영', o: YN(8) }],
+  'B-3-2': [{ k: 'drill', t: '재난대비·소방훈련 연 2회 이상', o: YN(5) }, { k: 'sex', t: '성희롱·성폭력 예방교육 (기타시설: 자료 게시·제공 인정)', o: YN(3) }],
+  'B-3-3': [{ k: 'day', t: '안전점검의 날 월 1회 점검', o: YN(4) }, { k: 'mgr', t: '실별 점검 담당자 배정·조치', o: YN(2) }],
+  'B-3-4': [{ k: 'spyOut', t: '불법촬영기기 전문업체 위탁 점검(연 1회 이상)', o: YN(1.5) }, { k: 'spySelf', t: '불법촬영기기 자체 점검(연 1회 이상)', o: YN(1.5) }]
+};
+// 유치원 서류 항목 (심사매뉴얼): B-2-1 6+4 (+1 환경안심 인증) · B-3-2 원아·교직원·어린이안전관리 담당자 각 2 + 훈련 4 · B-3-3 4+2 · B-3-4 없음
+var B1DOC_KG = {
+  'B-1-4': B1DOC_SCH['B-1-4'],
+  'B-2-1': [{ k: 'meas', t: '공기질 위생 점검(상·하반기)', o: YN(6) }, { k: 'res', t: '측정 결과 기준치 이내', o: YN(4) }, { k: 'eco', t: '(가산점) 어린이활동공간 환경안심 인증', o: [['인증', 1], ['미인증', 0]], bonus: true }],
+  'B-2-4': B1DOC_SCH['B-2-4'],
+  'B-3-1': B1DOC_SCH['B-3-1'],
+  'B-3-2': [{ k: 'stu', t: '(원아) 학교 안전교육 이수 시간 준수', o: YN(2) }, { k: 'staff', t: '(교직원) 안전교육 이수 시간 준수', o: YN(2) }, { k: 'kid', t: '(어린이안전관리 담당자) 안전교육 이수', o: YN(2) }, { k: 'drill', t: '재난대비·소방훈련 연 2회 이상', o: YN(4) }],
+  'B-3-3': [{ k: 'day', t: '안전점검의 날(매월 4일) 월 1회 점검', o: YN(4) }, { k: 'mgr', t: '공간별 점검 담당자 배정·조치', o: YN(2) }]
+};
+var B1DOC = (function () { var o = {}; [B1DOC_SCH, B1DOC_UNI, B1DOC_KG].forEach(function (D) { Object.keys(D).forEach(function (c) { o[c] = 1; }); }); return o; })(); // 서류 체크가 있는 항목 코드
+function b1DocSchool(key) { var b = key === '*' ? (uniBldgs()[0] || S.site.bldgList[0]) : key; return b ? schoolOf(b) : ''; }
+function b1Defs(code, key) { var sc = b1DocSchool(key); return (uniLike(sc) ? B1DOC_UNI : sc === '유치원' ? B1DOC_KG : B1DOC_SCH)[code] || null; }
 // 동마다 따로: site.b1doc['@동이름'][code][k] (전체 취합은 '@*') · 예전(모든 동 공통) site.b1doc[code]는 아직 손대지 않은 동의 기본값으로 씀
 function b1DocKey(b) { return b === ALL_UNI || b === '*' ? '*' : b; }
 function b1DocOf(code, key) { var D = (S.site && S.site.b1doc) || {}, B = D['@' + key]; return B ? (B[code] || {}) : (D[code] || {}); }
@@ -3024,13 +3059,13 @@ function b1DocW(code, key) { // 쓰기용: 이 동 칸이 처음이면 예전 �
   return B[code] || (B[code] = {});
 }
 function b1DocScore(code, key) { // 고른 항목만 합산 → {p, s} · 하나도 안 골랐으면 null
-  var L = B1DOC[code]; if (!L) return null; var D = b1DocOf(code, key), p = 0, s = 0, any = false;
-  L.forEach(function (it) { var v = D[it.k]; if (v == null || !it.o[v]) return; any = true; p += Math.max.apply(null, it.o.map(function (o) { return o[1]; })); s += it.o[v][1]; });
-  return any ? { p: p, s: s, all: L.every(function (it) { return D[it.k] != null; }) } : null;
+  var L = b1Defs(code, key); if (!L) return null; var D = b1DocOf(code, key), p = 0, s = 0, any = false;
+  L.forEach(function (it) { var v = D[it.k]; if (v == null || !it.o[v]) return; any = true; if (!it.bonus) p += Math.max.apply(null, it.o.map(function (o) { return o[1]; })); s += it.o[v][1]; });
+  return any ? { p: p, s: s, all: L.every(function (it) { return it.bonus || D[it.k] != null; }) } : null;
 }
 function b1DocSt(code, k, key) { var v = b1DocOf(code, key)[k]; return v == null ? null : v === 0 ? '양호' : '미흡'; }
 function b1DocUI(code, key) {
-  var L = B1DOC[code]; if (!L) return '';
+  var L = b1Defs(code, key); if (!L) return '';
   var D = b1DocOf(code, key);
   return '<div class="b1dc"><div class="b1dch">서류 심사 <span>· 모든 동 공통</span></div>' + L.map(function (it) {
     var mx = Math.max.apply(null, it.o.map(function (o) { return o[1]; }));
@@ -3053,6 +3088,7 @@ function b1Calc(b, mod) {
       if (m.na) r.na = true;
       else if (au) { // 현장 자동값 + 서류 추가
         var p = (au.empty ? 0 : au.p) + (mp || 0), s = (au.empty ? 0 : au.s) + (ms || 0);
+        if (dc && code === 'B-3-4' && au.card && !au.empty) { p = au.p - au.card.p + 3; s = au.s - au.card.s + Math.min(3, au.card.s + dc.s); } // C) 불법촬영 대책: 카드·위탁·자체 각 1.5, 합 최대 3
         if (au.chk) r.chk = true;
         if (au.empty && mp == null && ms == null) r.na = true; else { r.p = p; r.s = s; }
         var op = b1Num(m.op), os = b1Num(m.os); // 수기 입력: 자동값 대신
@@ -3095,10 +3131,10 @@ function b1Sheet(cs, title, print, full) { // cs: 분야 계산 목록 (결과�
         if (r.auto) {
           var au = r.auto;
           side = '<span class="b1tag">현장 자동</span>' + (au.empty ? '<span class="note">해당 실 없음</span>' : '<span class="note">' + f2(au.p) + ' / ' + f2(au.s) + (au.chk ? ' · 마감재 확인필요' : '') + '</span>') +
-            (B1DOC[r.code] && c.sec.c === 'B' ? '' : ' <span class="note">+서류</span><input class="b1in sm" inputmode="decimal" placeholder="배점" data-b1="' + esc(c.key) + '|' + r.code + '|p" value="' + esc(r.m.p == null ? '' : String(r.m.p)) + '"><input class="b1in sm" inputmode="decimal" placeholder="평점" data-b1="' + esc(c.key) + '|' + r.code + '|s" value="' + esc(r.m.s == null ? '' : String(r.m.s)) + '">') +
+            (b1Defs(r.code, c.key) && c.sec.c === 'B' ? '' : ' <span class="note">+서류</span><input class="b1in sm" inputmode="decimal" placeholder="배점" data-b1="' + esc(c.key) + '|' + r.code + '|p" value="' + esc(r.m.p == null ? '' : String(r.m.p)) + '"><input class="b1in sm" inputmode="decimal" placeholder="평점" data-b1="' + esc(c.key) + '|' + r.code + '|s" value="' + esc(r.m.s == null ? '' : String(r.m.s)) + '">') +
             ' <span class="note' + (r.ov ? ' b1ov' : '') + '">수기</span><input class="b1in sm" inputmode="decimal" placeholder="배점" data-b1="' + esc(c.key) + '|' + r.code + '|op" value="' + esc(r.m.op == null ? '' : String(r.m.op)) + '"><input class="b1in sm" inputmode="decimal" placeholder="평점" data-b1="' + esc(c.key) + '|' + r.code + '|os" value="' + esc(r.m.os == null ? '' : String(r.m.os)) + '">';
         }
-        if (c.sec.c === 'B' && B1DOC[r.code] && !r.m.na) side += (side ? '' : (r.doc ? '<span class="b1tag">서류 체크</span>' : '<span class="note">서류: 왼쪽 체크 또는 칸에 직접 입력</span>'));
+        if (c.sec.c === 'B' && b1Defs(r.code, c.key) && !r.m.na) side += (side ? '' : (r.doc ? '<span class="b1tag">서류 체크</span>' : '<span class="note">서류: 왼쪽 체크 또는 칸에 직접 입력</span>'));
         h += '<td class="scr sp0"></td><td class="scr b1side">' + side + tg + '</td>';
       }
       h += '</tr>';
@@ -3304,7 +3340,7 @@ function b3Tpl(code, C) {
     var Pk = function (t, m, c) { return [{ t: t + ' (양호)', c: c || 'S', ok: true, m: m }, { t: t + ' (미흡)', c: c || 'S', ok: false, m: m }]; };
     return [].concat(Pk('다목적강당 출입문\n상시 사용 여부', 'm:B-1-5|출입문 상시'), Pk('내부 충격흡수재 설치\n', 'm:B-1-5|충격흡수재', 'D'));
   }
-  if (C && C.school === '대학교') {
+  if (C && uniLike(C.school)) {
     var P = function (t, m, c) { return [{ t: t + ' (양호)', c: c || 'S', ok: true, m: m }, { t: t + ' (미흡)', c: c || 'S', ok: false, m: m }]; };
     if (code === 'B-1-1') return [].concat(P('(전용영역)\n창호추락방지조치', 'm:B-1-1|(전용영역) 창호', 'D'), P('(공용영역)\n창호추락방지조치', 'm:B-1-1|(공용영역) 창호', 'D'), P('(공용영역)\n공간 추락방지조치', 'm:B-1-1|(공용영역) 공간', 'D'));
     if (code === 'B-1-2') return [].concat(P('(모든 실)여닫이문\n시창 적용', 'm:B-1-2|여닫이문 시창'), P('(모든 실)출입문\n속도제어장치 설치', 'm:B-1-2|속도제어장치'));
@@ -3388,7 +3424,7 @@ function b3Units(only) { // only: 분야 하나만 (실별 입력 쪽 별첨3 �
       g.it.forEach(function (t, i) {
         var code = g.c + '-' + (i + 1), label = CIRC.charAt(i) + ' ' + esc(b1Label(code, t, C));
         // ⑤ 체육관(대학교·기타시설 제외)·⑥ 도서실: 해당되면 ' : 해당 동'
-        var where = code === 'B-1-5' && C.school !== '대학교' && C.school.indexOf('기타시설') < 0 ? b3Where('체육관') : code === 'B-1-6' ? b3Where('도서관') : null;
+        var where = code === 'B-1-5' && !uniLike(C.school) && C.school.indexOf('기타시설') < 0 ? b3Where('체육관') : code === 'B-1-6' ? b3Where('도서관') : null;
         if (where && where.length) label += ' : ' + esc(where.join(', '));
         var tpl = b3Tpl(code, C) || [0, 1, 2, 3].map(function () { return { t: '', c: 'S', free: true }; }); // A·C: 고정 문구 받기 전 → 칸마다 임시 설명
         // 판정에 따라 보일 칸 고르기
@@ -3501,7 +3537,7 @@ function openB3Pick(code, lb, capEdit, doc, ent, cell) {
   var ups = b3Ups(), sk = code + '|' + (ent ? ent.id : lb), tab = S.b3sel && S.b3sel.k === sk ? S.b3sel.t : doc ? 'doc' : mod; // 서류 항목은 서류 사진부터
   if (!bx0) top0 = (S.b3scr || {})[code + '|' + tab] || 0; // 창을 새로 열어도 이 항목·탭에서 보던 위치로
   var all = b3Photos(), list = all.filter(function (x) { return x.mod === tab; });
-  var rf = code === 'B-1-5' && S.site.bldgList.length && critOf(S.site.bldgList[0]).school === '대학교' ? null : B3ROOMS[code], rfOn = rf && tab === 'indoor' && !S.b3allRooms; // 항목에 맞는 실 사진만 (계단·체육관·도서관·복도·화장실)
+  var rf = code === 'B-1-5' && S.site.bldgList.length && uniLike(critOf(S.site.bldgList[0]).school) ? null : B3ROOMS[code], rfOn = rf && tab === 'indoor' && !S.b3allRooms; // 항목에 맞는 실 사진만 (계단·체육관·도서관·복도·화장실)
   if (rfOn) list = list.filter(function (x) { return rf.f(x.r.type); });
   var groups = [], gk = {};
   list.forEach(function (x) { var key = x.r.id; if (!gk[key]) { gk[key] = { r: x.r, ps: [] }; groups.push(gk[key]); } gk[key].ps.push(x.p); });
@@ -3671,7 +3707,13 @@ function b2Auto(b, code) {
   } else if (code === 'B-2-1') { // 실내공기질: 별첨1 배점·평점으로 경우 판단 (해당없음/0·0 → 측정기간 미도래)
     var q1 = b2B1(b, code), qd = b1DocScore(code, dk); if (qd && !qd.all) q1 = null; // 서류 체크를 다 안 했으면 자동 문구 없음
     if (q1 && (q1.na || (q1.p === 0 && q1.s === 0))) push(b2Db(code, '공기질', '공통', '해당없음'));
-    else if (q1 && q1.p > 0) { var qs = { 8: '횟수 양호·결과 적정', 5: '횟수 양호·결과 미흡', 3: '횟수 미흡·결과 적정', 0: '횟수 미흡·결과 미흡' }[Math.round(q1.s / q1.p * 8 * 100) / 100]; if (qs) push(b2Db(code, '공기질', '공통', qs)); }
+    else if (q1 && q1.p > 0) {
+      var m1 = b1DocSt(code, 'meas', dk), r1 = b1DocSt(code, 'res', dk), qs;
+      if (qd && qd.all && m1 && r1) qs = '횟수 ' + (m1 === '양호' ? '양호' : '미흡') + '·결과 ' + (r1 === '양호' ? '적정' : '미흡'); // 서류 체크로 바로 판단
+      else qs = (q1.p === 10 ? { 10: '횟수 양호·결과 적정', 6: '횟수 양호·결과 미흡', 4: '횟수 미흡·결과 적정', 0: '횟수 미흡·결과 미흡' }[q1.s] // 유치원 6+4
+        : { 8: '횟수 양호·결과 적정', 5: '횟수 양호·결과 미흡', 3: '횟수 미흡·결과 적정', 0: '횟수 미흡·결과 미흡' }[Math.round(q1.s / q1.p * 8 * 100) / 100]);
+      if (qs) push(b2Db(code, '공기질', '공통', qs));
+    }
   } else if ((code === 'B-3-1' || code === 'B-3-3') && b1DocScore(code, dk)) { // 서류 체크: 1·2번 조합
     var K = code === 'B-3-1' ? ['plan', 'run'] : ['day', 'mgr'], e1 = b1DocSt(code, K[0], dk), e2 = b1DocSt(code, K[1], dk);
     var gn = code === 'B-3-1' ? '예방계획' : '안전점검', bad1 = e1 === '미흡', bad2 = e2 === '미흡';
@@ -4270,7 +4312,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](e); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v33-13', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v33-14', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /v(\d+)(?:-(\d+))?/.exec(v || ''); return m ? +m[1] * 1000 + (+m[2] || 0) : 0; } // RCA-v33 < RCA-v33-01 < RCA-v33-02 < RCA-v34
 function verChip() {
