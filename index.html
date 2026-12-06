@@ -1024,8 +1024,8 @@ function defsOf(r) {
   if (isWcLike(r.type) && !isDisWc(r.type) && !isKg(r.bldg)) issues(WC_FORM, Object.assign(newWc(), r.wc || {})).forEach(function (x) { out.push({ where: isShower(r.type) ? '샤워실' : '화장실', what: x }); });
   if (r.type === '체육관' && !uni) {
     var gy = r.gym || newGym();
-    issues(GYM_FORM.filter(function (f) { return f.key !== 'lock'; }), gy).forEach(function (x) { out.push({ where: '체육관', what: x }); });
-    if (gy.lock === '시건O' || gy.lock === '시건') out.push({ where: '체육관', what: '감점항목(건축물 시건)' });
+    issues(GYM_FORM.filter(function (f) { return f.key !== 'lock' && !(f.key === 'direct' && isKg(r.bldg)); }), gy).forEach(function (x) { out.push({ where: isKg(r.bldg) ? '다목적강당' : '체육관', what: x }); });
+    if (gy.lock === '시건O' || gy.lock === '시건') out.push({ where: isKg(r.bldg) ? '다목적강당' : '체육관', what: '감점항목(건축물 시건)' });
   }
   if (winState(r.win) === 'bad') out.push({ where: '추락방지조치', what: '미흡' });
   issues(FIN_FORM, r.fin).forEach(function (x) { out.push({ where: '마감재료', what: x }); });
@@ -1571,7 +1571,7 @@ function mainPanel() {
     if (r.type === '도서관') { if (!r.lib) r.lib = newLib(); h += '<section class="card"><h3>도서관 <small>도서관에만 추가되는 항목</small></h3><div class="wcgrid">' + chips(LIB_FORM, r.lib, function (k, v) { upd(function (x) { x.lib[k] = v; }); }) + '</div></section>'; }
     if (isWcLike(r.type) && !isKg(r.bldg)) { if (!r.wc) r.wc = newWc(); if (r.wc.card == null) r.wc.card = '비치'; if (r.wc.card === '미비치') r.wc.card = '없음'; h += '<section class="card"><h3>' + (isShower(r.type) ? '샤워실' : '화장실') + ' <small>' + (isShower(r.type) ? '응급통신시설 · 불법촬영 카드' : '화장실에만 추가되는 항목') + '' + (isDisWc(r.type) ? ' · <b style="color:#9A3412">장애인화장실은 응급통신시설 배점 미반영</b>' : '') + '</small></h3><div class="wcgrid">' + chips(isUni(r.bldg) ? WC_FORM.map(function (f) { return f.key === 'card' ? Object.assign({}, f, { sub: '(층별 1개소 이상 비치 시 점수)' }) : (isDisWc(r.type) ? Object.assign({}, f, { bad: [] }) : f); }) : isDisWc(r.type) ? WC_FORM.map(function (f) { return f.key === 'card' ? f : Object.assign({}, f, { bad: [] }); }) : WC_FORM, r.wc, function (k, v) { upd(function (x) { x.wc[k] = v; }); }) + '</div></section>'; }
     if (isUni(r.bldg)) h += uxCard(r);
-    if (r.type === '체육관' && !isUni(r.bldg)) { if (!r.gym) r.gym = newGym(); h += '<section class="card"><h3>체육관 <small>체육관에만 추가되는 항목</small></h3><div class="grid2">' + chips(GYM_FORM, r.gym, function (k, v) { upd(function (x) { x.gym[k] = v; }); }) + '</div></section>'; }
+    if (r.type === '체육관' && !isUni(r.bldg)) { if (!r.gym) r.gym = newGym(); var kgG = isKg(r.bldg); h += '<section class="card"><h3>' + (kgG ? '다목적강당 <small>유치원 B-1-5 · 직통계단 평가 없음</small>' : '체육관 <small>체육관에만 추가되는 항목</small>') + '</h3><div class="grid2">' + chips(kgG ? GYM_FORM.filter(function (f) { return f.key !== 'direct'; }) : GYM_FORM, r.gym, function (k, v) { upd(function (x) { x.gym[k] = v; }); }) + '</div></section>'; }
   } else {
     if (r.type === '외벽') { var wl = wallLen(r);
       var inp = function (k, label) { return '<label class="wl"><span>' + label + '</span><input type="number" inputmode="decimal" min="0" step="any" data-wl="' + k + '" value="' + esc(wl[k]) + '"><i>m</i></label>'; };
@@ -2672,12 +2672,13 @@ function hsStairToEnd(rooms, gen, cor, rows, row, C) {
   row(G4, '최상단(150cm)/개방구간(120cm) 난간 높이', 2, st.filter(function (s) { return s.top !== '해당없음'; }), function (s) { return s.top === '1.5m 이상'; });
   row(G4, '유효너비 150cm', -2, st, function (s) { return s.wStair === '미흡' || s.wLand === '미흡'; });
   // B-1-5
-  var G5 = 'B-1-5|체육관의 안전환경 조성';
+  var KG = C.school === '유치원', G5 = KG ? 'B-1-5|다목적강당의 안전환경 조성' : 'B-1-5|체육관의 안전환경 조성';
   var gy = gen.filter(function (r) { return r.type === '체육관'; }).map(function (r) { return Object.assign(newGym(), r.gym || {}); });
-  row(G5, '외부 직접 연결 / 직통계단', 1, gy.filter(function (g) { return g.direct !== '해당없음'; }), function (g) { return g.direct === '설치'; });
-  row(G5, '출입문 상시 이용 가능', 1, gy, function (g) { return g.open === '상시개방'; });
+  // 유치원(다목적강당): 직통계단 없음 · A 출입문 상시 사용 2 + B 충격흡수재 2 + 감점 출입구 폐쇄 -1
+  if (!KG) row(G5, '외부 직접 연결 / 직통계단', 1, gy.filter(function (g) { return g.direct !== '해당없음'; }), function (g) { return g.direct === '설치'; });
+  row(G5, KG ? '모든 출입문 상시 사용 가능' : '출입문 상시 이용 가능', KG ? 2 : 1, gy, function (g) { return g.open === '상시개방'; });
   row(G5, '충격흡수재 설치(H:150cm)', 2, gy, function (g) { return g.pad === '설치(1.5m 이상)'; });
-  row(G5, '출입구 시건', -1, gy, function (g) { return g.lock === '시건O' || g.lock === '시건'; });
+  row(G5, KG ? '건물 출입구 폐쇄(시건)' : '출입구 시건', -1, gy, function (g) { return g.lock === '시건O' || g.lock === '시건'; });
   // B-1-6
   var G6 = 'B-1-6|도서실(자료실)의 안전환경 조성';
   var lb = gen.filter(function (r) { return r.type === '도서관'; }).map(function (r) { return Object.assign(newLib(), r.lib || {}); });
@@ -2978,7 +2979,7 @@ var B1 = [
 var CIRC = '①②③④⑤⑥⑦⑧⑨';
 function b1Sec(mod) { return B1.filter(function (s) { return s.mod === mod; })[0] || B1[1]; }
 // 학교급별 항목 이름 (대학교 B-1-5는 실내 출입관리시스템)
-function b1Label(code, t, C) { if (C && C.school === '대학교' && code === 'B-1-5') return '실내 출입관리시스템 설치 및 운영방안'; return t; }
+function b1Label(code, t, C) { if (C && C.school === '대학교' && code === 'B-1-5') return '실내 출입관리시스템 설치 및 운영방안'; if (C && C.school === '유치원' && code === 'B-1-5') return '다목적강당의 안전환경 조성'; return t; }
 // 실내환경안전 현장심사 항목: 동별 점수표에서 자동 (배점 = 해당 항목 배점 합, 평점 = 평점·감점·가산 합)
 function b1Auto(b) {
   var keep = S.rooms; S.rooms = S.indRooms || S.rooms; // 다른 분야 화면에서도 실내환경안전 실로 계산
@@ -3299,6 +3300,10 @@ var B3T = (function () {
 })();
 // 학교급별 영역: 대학교는 전용영역·공용영역, B-1-2는 모든 실 기준 · 그 외(유치원·초·중·고)는 교수학습·지원·공용영역
 function b3Tpl(code, C) {
+  if (C && C.school === '유치원' && code === 'B-1-5') { // 다목적강당: 직통계단 없음
+    var Pk = function (t, m, c) { return [{ t: t + ' (양호)', c: c || 'S', ok: true, m: m }, { t: t + ' (미흡)', c: c || 'S', ok: false, m: m }]; };
+    return [].concat(Pk('다목적강당 출입문\n상시 사용 여부', 'm:B-1-5|출입문 상시'), Pk('내부 충격흡수재 설치\n', 'm:B-1-5|충격흡수재', 'D'));
+  }
   if (C && C.school === '대학교') {
     var P = function (t, m, c) { return [{ t: t + ' (양호)', c: c || 'S', ok: true, m: m }, { t: t + ' (미흡)', c: c || 'S', ok: false, m: m }]; };
     if (code === 'B-1-1') return [].concat(P('(전용영역)\n창호추락방지조치', 'm:B-1-1|(전용영역) 창호', 'D'), P('(공용영역)\n창호추락방지조치', 'm:B-1-1|(공용영역) 창호', 'D'), P('(공용영역)\n공간 추락방지조치', 'm:B-1-1|(공용영역) 공간', 'D'));
@@ -4080,7 +4085,7 @@ function reportGroups(rooms) {
     }
     if (r.type === '체육관' && !uni) {
       var y = Object.assign(newGym(), r.gym || {});
-      if (y.direct === '미설치') add(4, 0, r, '미설치');
+      if (y.direct === '미설치' && !isKg(r.bldg)) add(4, 0, r, '미설치');
       if (y.open === '미개방') add(4, 1, r, '미개방');
       if (y.pad !== '설치(1.5m 이상)') add(4, 2, r, y.pad);
       if (y.lock === '시건O' || y.lock === '시건') add(4, 3, r, '시건');
@@ -4107,6 +4112,7 @@ function reportGroups(rooms) {
   [1, 2, 3, 7].forEach(function (j) { g[j].subs = g[j].subs.filter(function (x) { return !x.kind || (x.kind === 'uni' ? anyUni : anyHs); }); });
   if (anyKg) g[2].title = allKg ? '시설물 돌출부 (교실·복도 등)' : '복도 · 시설물 돌출부';
   if (allKg) g[7].hide = true; // 유치원만 있으면 응급통신시설(B-3-4) 항목 없음
+  if (allKg) { g[4].title = '다목적강당'; g[4].subs = g[4].subs.slice(1); } // 유치원: 직통계단 연결여부 없음
   // 출입관리(B-1-5)는 체육관 자리(계단 다음)로
   var acc = g.splice(9, 1)[0]; g.splice(5, 0, acc);
   g = g.filter(function (x) { return !x.hide && (!x.kind || (x.kind === 'uni' ? anyUni : anyHs)); });
@@ -4264,7 +4270,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](e); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v33-12', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v33-13', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /v(\d+)(?:-(\d+))?/.exec(v || ''); return m ? +m[1] * 1000 + (+m[2] || 0) : 0; } // RCA-v33 < RCA-v33-01 < RCA-v33-02 < RCA-v34
 function verChip() {
