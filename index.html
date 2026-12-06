@@ -25,7 +25,6 @@ button{cursor:pointer}
 .bkp{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:14px;font-size:12px;font-weight:700;border:0}
 .bkp.ok{background:#DCFCE7;color:#166534}.bkp.need{background:#FED7AA;color:#9A3412}
 .install{flex:0 0 auto;background:#FEF3C7;color:#78350F;font-size:13px;padding:6px 12px;border-bottom:1px solid #FCD34D}
-.sign-img{width:100%;max-height:46vh;object-fit:contain;border-radius:8px;background:#111;margin:4px 0 8px;-webkit-user-select:text;user-select:text}
 .dl{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .dl .hb{justify-content:center;min-height:40px}
 .modal .box.wide{max-width:640px;max-height:92vh;overflow:auto}
@@ -41,6 +40,9 @@ table.st th,table.st td{border:1px solid #CBD5E1;padding:1px 6px;height:20px}
 .st .sg{font-size:11.5px!important;line-height:1.2}
 table.st thead th{background:#4B5563;color:#fff;font-weight:700;text-align:center}
 .st .sg{background:#fff;font-weight:700;text-align:center;color:#111827;font-size:12.5px}
+table.st tr.gz1>td.sp,table.st tr.gz1>td.si,table.st tr.gz1>td.sn,table.st tr.gz1>th.sg{background:#EEF2F7}
+table.st tr.gmaj>th,table.st tr.gmaj>td{border-top:2.5px solid #334155}
+table.st tr.gsub>th,table.st tr.gsub>td{border-top:1.5px solid #94A3B8}
 .st .si.red{color:#DC2626}.st .si small{color:#6B7280;font-size:10.5px}
 .st .sp{text-align:center;background:#F3F4F6}.st .sp.neg{color:#DC2626}
 .st .sn{text-align:center}.st .sh{text-align:center;background:#E0F2FE}
@@ -65,7 +67,6 @@ table.st thead th{background:#4B5563;color:#fff;font-weight:700;text-align:cente
 .gal{max-width:1000px!important;width:96vw}.gi.sel{border:3px solid #2563EB;padding:2px;background:#EFF6FF}.gi{position:relative}.gi b.ck{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:12px;background:#2563EB;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}.mvl{max-height:60vh;overflow:auto;display:flex;flex-direction:column;gap:4px}.mvl h4{margin:8px 0 2px;font-size:12px;color:#6B7280}.mvl .hb{justify-content:flex-start;text-align:left}.galg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:76vh;overflow:auto}
 .gi{display:flex;flex-direction:column;gap:3px;padding:4px;border:1px solid #CBD5E1;border-radius:8px;background:#fff}.gi img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;background:#111}.gi em{font-style:normal;font-size:10.5px;color:#374151;word-break:break-all;text-align:left}
 .wcgrid .g>.l{flex-basis:110px}
-.pickbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 12px;background:#DBEAFE;border-bottom:1px solid #93C5FD;color:#1E3A8A;font-size:13px;flex-wrap:wrap}.pickbar span{flex:1 1 auto}
 .room.pick{border:1px dashed #1D4ED8;background:#F8FBFF}
 .prog{height:8px;border-radius:4px;background:#E5E7EB;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:#1D4ED8;width:0}
 .top{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:#1B2A41;color:#fff;padding:6px 12px;min-height:46px;flex-wrap:wrap}
@@ -219,6 +220,11 @@ table.b1 th.scr{font-weight:700;color:#4B5563;text-align:left;font-size:12px}
 .b1in{width:100%;height:16px;border:1px solid #93C5FD;background:#EFF6FF;border-radius:2px;text-align:center;font:inherit;padding:0 2px;box-sizing:border-box}
 .b1in.sm{width:44px;margin-left:3px}
 .b1tag{font-size:10px;background:#DCFCE7;color:#166534;border-radius:3px;padding:0 4px;margin-right:4px}
+.svsec{border:1px solid #E2E8F0;border-radius:8px;padding:8px 10px;margin:0 0 8px}.svsec.adm{background:#F8FAFC;border-color:#94A3B8}.svh{font-weight:800;font-size:13px;margin:0 0 6px;color:#1B2A41}.svh span{font-size:10.5px;font-weight:700;background:#1B2A41;color:#fff;border-radius:3px;padding:1px 5px;margin-left:4px}
+.svbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}.svbtns .hb{flex-direction:column;align-items:flex-start;min-height:52px;padding:6px 10px;text-align:left}.svbtns .hb b{font-size:14px}.svbtns .hb span{font-size:10.5px;font-weight:400;opacity:.85;word-break:break-all}
+.svadm{background:none;border:0;color:#64748B;font-size:12.5px;text-decoration:underline;padding:10px 8px 10px 0;min-height:40px}
+.svload{display:flex;flex-direction:column;align-items:center;width:100%;box-sizing:border-box;min-height:48px;padding:6px 10px;text-align:center}.svload b{font-size:14px}.svload span{font-size:11px;font-weight:400;color:#64748B}
+a.dlbig{display:flex;flex-direction:column;align-items:flex-start;min-height:56px;padding:8px 14px;text-decoration:none;width:100%;box-sizing:border-box}a.dlbig b{font-size:16px}a.dlbig span{font-size:11px;font-weight:400;opacity:.9;word-break:break-all}a.dlbig.done{background:#DCFCE7;border-color:#86EFAC;color:#166534}
 .b1dc{white-space:normal;margin:3px 0 1px 14px;padding:2px 0 0;border-top:1px dotted #CBD5E1}.b1dch{display:none}
 .b1dr{display:flex;align-items:center;gap:6px;justify-content:space-between;padding:1px 0}.b1dl{font-size:11px;color:#475569;line-height:1.25}.b1dl i{font-style:normal;color:#64748B}
 .b1dbs{display:inline-flex;gap:3px;flex:0 0 auto}.b1db{font-size:10.5px;min-height:20px;padding:0 6px;border:1px solid #CBD5E1;background:#fff;border-radius:4px;color:#334155;white-space:nowrap}.b1db.on{background:#1D4ED8;border-color:#1D4ED8;color:#fff;font-weight:700}.b1db.on.ng{background:#C2410C;border-color:#C2410C}
@@ -283,7 +289,7 @@ table.b3tb td{border-left:1px solid #D9D9D9}table.b3tb td:first-child{border-lef
 .b3pp{display:grid;gap:3px;height:88px;grid-template-columns:repeat(var(--c,1),1fr)}.b3pp.n2{--c:2}.b3pp.n3{--c:3}.b3pp.n4{--c:2;grid-template-rows:1fr 1fr}
 .b3cell{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;height:100%;border:0;background:transparent;padding:0;cursor:pointer}
 .b3cell img{width:100%;height:100%;object-fit:fill;display:block} /* 셀에 가득 (비율 무시) */
-.b3lbl{font-size:10.5px;color:#9CA3AF;white-space:nowrap}#prt .b3lbl{visibility:hidden}
+#prt .b3lbl{visibility:hidden}
 .b3dash{font-weight:400;color:#111}
 .b3del{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(185,28,28,.9);color:#fff;font-size:15px;line-height:24px;padding:0;cursor:pointer}
 .b3slots{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px;padding:8px;background:#F1F5F9;border-radius:8px}
@@ -1908,15 +1914,22 @@ function openGallery(r, selMode, sel) {
   var m = document.getElementById('modal'); sel = sel || {};
   var ns = Object.keys(sel).length;
   m.innerHTML = '<div class="modal" role="dialog" aria-label="전체 사진"><div class="box wide gal"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0;font-size:16px">' + esc(r.name) + ' · 사진 ' + r.photos.length + '장</h3><div class="row" style="gap:6px">' +
-    (selMode ? '<span class="note">' + ns + '장 선택</span><button type="button" class="hb" id="gall">전체 선택</button><button type="button" class="hb blue" id="gmv"' + (ns ? '' : ' disabled') + '>다른 실로 옮기기</button><button type="button" class="hb" id="gx">선택 취소</button>'
-      : '<button type="button" class="hb" id="gs">선택해서 옮기기</button>') + '<button type="button" class="hb dark" id="gc">닫기</button></div></div>' +
-    (selMode ? '<p class="note" style="margin:0 0 6px">옮길 사진을 눌러 고르세요.</p>' : '') + '<div class="galg">' +
+    (selMode ? '<span class="note">' + ns + '장 선택</span><button type="button" class="hb" id="gall">전체 선택</button><button type="button" class="hb" id="grot"' + (ns ? '' : ' disabled') + '>⟳ 회전</button><button type="button" class="hb red" id="gdel"' + (ns ? '' : ' disabled') + '>🗑 삭제</button><button type="button" class="hb blue" id="gmv"' + (ns ? '' : ' disabled') + '>다른 실로 옮기기</button><button type="button" class="hb" id="gx">선택 취소</button>'
+      : '<button type="button" class="hb" id="gs">선택 (삭제·회전·옮기기)</button>') + '<button type="button" class="hb dark" id="gc">닫기</button></div></div>' +
+    (selMode ? '<p class="note" style="margin:0 0 6px">사진을 눌러 고르세요.</p>' : '<p class="note" style="margin:0 0 6px">사진을 누르면 크게 보며 삭제·회전할 수 있습니다.</p>') + '<div class="galg">' +
     r.photos.map(function (p, i) { var u = localUrls[p.key]; return '<button type="button" class="gi' + (sel[p.key] ? ' sel' : '') + '" data-gi="' + i + '">' + (sel[p.key] ? '<b class="ck">✓</b>' : '') + (u ? '<img alt="" src="' + esc(u) + '">' : '<span>불러올 수 없음</span>') + '<em>' + esc(p.name) + '</em></button>'; }).join('') + '</div></div></div>';
   document.getElementById('gc').onclick = function () { m.innerHTML = ''; };
   if (selMode) {
     document.getElementById('gx').onclick = function () { openGallery(r); };
     document.getElementById('gall').onclick = function () { var all = {}; r.photos.forEach(function (p) { all[p.key] = 1; }); openGallery(r, true, ns === r.photos.length ? {} : all); };
     document.getElementById('gmv').onclick = function () { openMoveTo(r, r.photos.filter(function (p) { return sel[p.key]; })); };
+    document.getElementById('gdel').onclick = function () {
+      if (this.dataset.sure !== '1') { this.dataset.sure = '1'; this.textContent = ns + '장 삭제 — 한 번 더 누르세요'; return; }
+      delPhotos(r, Object.keys(sel)); render(); if (r.photos.length) openGallery(r); else m.innerHTML = ''; toast('사진 ' + ns + '장을 삭제했습니다');
+    };
+    document.getElementById('grot').onclick = function () { var bt = this; bt.disabled = true; bt.textContent = '회전 중…';
+      Object.keys(sel).reduce(function (c, k) { return c.then(function () { return rotatePhoto(k, 1).catch(function () {}); }); }, Promise.resolve())
+        .then(function () { markDirty(r.id); render(); openGallery(r, true, sel); toast('오른쪽으로 90° 회전했습니다'); }); };
   } else document.getElementById('gs').onclick = function () { openGallery(r, true, {}); };
   Array.prototype.forEach.call(m.querySelectorAll('[data-gi]'), function (el) { el.onclick = function () {
     var p = r.photos[+el.getAttribute('data-gi')];
@@ -1992,15 +2005,41 @@ function openPhoto(r, p, fromGallery) {
   m.innerHTML = '<div class="modal" role="dialog" aria-label="사진 보기"><div class="box wide">' +
     '<h3 style="margin:0 0 6px;font-size:14px;word-break:break-all">' + esc(p.name) + '</h3>' +
     (u ? '<div class="zv" id="zv"><img id="zi" alt="" src="' + esc(u) + '" draggable="false"></div><p class="note" style="margin:2px 0 6px">마우스 휠·두 손가락으로 확대/축소 · 끌어서 이동 · 두 번 누르면 원래 크기</p>' : '<p class="note">사진을 불러올 수 없습니다.</p>') +
-    '<div class="row" style="justify-content:space-between"><button type="button" class="hb red" id="pd">이 사진 삭제</button><div class="row" style="gap:6px"><button type="button" class="hb blue" id="pm">다른 실로 옮기기</button><button type="button" class="hb dark" id="pc">닫기</button></div></div></div></div>';
+    '<div class="row pvbar" style="justify-content:space-between"><div class="row" style="gap:6px"><button type="button" class="hb red" id="pd">🗑 삭제</button>' + (u ? '<button type="button" class="hb" id="prl">⟲ 왼쪽 회전</button><button type="button" class="hb" id="prr">⟳ 오른쪽 회전</button>' : '') + '</div><div class="row" style="gap:6px"><button type="button" class="hb blue" id="pm">다른 실로 옮기기</button><button type="button" class="hb dark" id="pc">닫기</button></div></div></div></div>';
   if (u) zoomable(document.getElementById('zv'), document.getElementById('zi'));
+  var rot = function (d) { var b1 = document.getElementById('prl'), b2 = document.getElementById('prr'); b1.disabled = b2.disabled = true;
+    rotatePhoto(p.key, d).then(function () { markDirty(r.id); render(); openPhoto(r, p, fromGallery); }).catch(function () { b1.disabled = b2.disabled = false; toast('회전하지 못했습니다'); }); };
+  if (u) { document.getElementById('prl').onclick = function () { rot(-1); }; document.getElementById('prr').onclick = function () { rot(1); }; }
   document.getElementById('pc').onclick = function () { if (fromGallery) openGallery(r); else m.innerHTML = ''; };
   document.getElementById('pm').onclick = function () { openMoveTo(r, [p]); };
   document.getElementById('pd').onclick = function () {
     if (this.dataset.sure !== '1') { this.dataset.sure = '1'; this.textContent = '한 번 더 누르면 삭제'; return; }
-    r.photos = r.photos.filter(function (x) { return x.key !== p.key; });
-    idbDel(p.key); markDirty(r.id); m.innerHTML = ''; render(); if (fromGallery && r.photos.length) openGallery(r); toast('사진을 삭제했습니다');
+    delPhotos(r, [p.key]); m.innerHTML = ''; render(); if (fromGallery && r.photos.length) openGallery(r); toast('사진을 삭제했습니다');
   };
+}
+function delPhotos(r, keys) {
+  var K = {}; keys.forEach(function (k) { K[k] = 1; });
+  r.photos = r.photos.filter(function (x) { return !K[x.key]; });
+  keys.forEach(function (k) { idbDel(k); if (localUrls[k]) { try { URL.revokeObjectURL(localUrls[k]); } catch (e) {} delete localUrls[k]; } });
+  markDirty(r.id);
+}
+// 사진 회전: 90도씩 (d = 1 오른쪽, -1 왼쪽) · 원본을 회전된 JPEG로 바꿔 저장 · 다음 내보내기 때 다시 저장 대상
+function rotatePhoto(key, d) {
+  return idbGet(key).then(function (rec) {
+    if (!rec || !rec.blob || !window.createImageBitmap) throw new Error('no');
+    return createImageBitmap(rec.blob).then(function (bm) {
+      var cv = document.createElement('canvas'); cv.width = bm.height; cv.height = bm.width;
+      var g = cv.getContext('2d'); g.translate(cv.width / 2, cv.height / 2); g.rotate(d * Math.PI / 2); g.drawImage(bm, -bm.width / 2, -bm.height / 2); if (bm.close) bm.close();
+      return new Promise(function (res, rej) { cv.toBlob(function (b) { b ? res(b) : rej(new Error('blob')); }, 'image/jpeg', 0.92); });
+    }).then(function (b) {
+      rec.blob = b; rec.type = 'image/jpeg';
+      if (localUrls[key]) { try { URL.revokeObjectURL(localUrls[key]); } catch (e) {} }
+      localUrls[key] = URL.createObjectURL(b);
+      if (b3Th[key]) { try { URL.revokeObjectURL(b3Th[key]); } catch (e) {} delete b3Th[key]; } delete b3ThBusy[key];
+      var m = savedKeys(); if (m[key]) { delete m[key]; lsSet('rc:photoSaved', m); }
+      return idbPut(rec);
+    });
+  });
 }
 
 // ───────────── 실명 글자인식: 아이패드 내장 '텍스트 스캔'(Live Text) 사용 ─────────────
@@ -2094,7 +2133,11 @@ function readZip(file) {
       return Promise.all(list.map(function (e) {
         return file.slice(e.lo, e.lo + 30).arrayBuffer().then(function (h) {
           var hv = new DataView(h), st = e.lo + 30 + hv.getUint16(26, true) + hv.getUint16(28, true);
-          e.blob = file.slice(st, st + e.size); return e;
+          e.blob = file.slice(st, st + e.size);
+          if (e.method === 8 && typeof DecompressionStream !== 'undefined') { // 파일 앱·PC에서 압축한 ZIP(deflate)도 풀어서 읽음
+            return new Response(e.blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob().then(function (b) { e.blob = b; e.method = 0; e.size = b.size; return e; }).catch(function () { return e; });
+          }
+          return e;
         });
       }));
     });
@@ -2105,7 +2148,6 @@ function readZip(file) {
 var PART_LIMIT = 100 * 1024 * 1024; // ZIP 하나당 최대 약 100MB (아이패드 공유창이 큰 파일에서 멈추거나 꺼지는 문제 방지)
 function mb(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB'; }
 function shortTime(iso) { var d = new Date(iso), t = new Date(); var hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); return d.toDateString() === t.toDateString() ? '오늘 ' + hm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm; }
-function canShareFiles(files) { try { return !!(navigator.canShare && navigator.canShare({ files: files })); } catch (e) { return false; } }
 function exportModal(title, build) {
   var m = document.getElementById('modal'), urls = [];
   m.innerHTML = '<div class="modal" role="dialog" aria-label="' + esc(title) + '"><div class="box wide"><h3 style="margin:0 0 6px;font-size:16px">' + esc(title) + '</h3>' +
@@ -2118,67 +2160,23 @@ function exportModal(title, build) {
     xp.style.width = '100%';
     if (!files.length) { xs.innerHTML = '<b>완료</b> · ' + esc(res.msg || ''); return; }
     xs.innerHTML = '<b>준비 완료</b> · 파일 ' + files.length + '개 · ' + mb(tot) + (res.msg ? ' · ' + esc(res.msg) : '');
-    var h = '<div class="dl">';
-    var one = files.length === 1, canSh = canShareFiles(files.slice(0, 1));
-    // 여러 개일 때: 같은 자리 버튼 하나만 계속 누르면 위에서부터 차례로 저장 (아이패드는 파일마다 한 번 눌러야 공유창이 열림)
-    if (!one) h += canSh ? '<button type="button" class="hb blue" id="xall" style="font-size:16px;min-height:52px">▶ 순서대로 저장 · 1 / ' + files.length + ' 번 파일</button>'
-      : '<button type="button" class="hb blue" id="xall" style="font-size:16px;min-height:52px">↓ 모두 순서대로 다운로드 (' + files.length + '개)</button>';
-    if (canSh) h += one ? '<button type="button" class="hb blue" data-sh="0">공유 → "파일에 저장" (권장)</button>'
-      : files.map(function (f, i) { return '<button type="button" class="hb blue" data-sh="' + i + '">' + (i + 1) + ' / ' + files.length + ' 공유 → 파일에 저장</button>'; }).join(''); // 여러 개는 하나씩 (한꺼번에 넘기면 메모리 부족으로 꺼짐)
-    files.forEach(function (f, i) { var u = URL.createObjectURL(f); urls.push(u); h += '<a class="hb" data-dl="' + i + '" href="' + u + '" download="' + esc(f.name) + '">↓ ' + esc(f.name) + ' (' + mb(f.size) + ')</a>'; });
-    h += '</div><p class="note" style="margin:0 0 6px">공유 화면에서 <b>파일에 저장</b>을 누르고 <b>나의 iPad</b> 안의 폴더(예: 현장심사)를 골라 저장하세요. 이 앱을 지워도 그 파일은 남습니다.</p>';
+    // 공유창(파란 버튼)은 아이패드에서 자주 실패해서 다운로드 링크 하나로만 · 누르면 파일 앱 › 다운로드에 저장됨
+    var one = files.length === 1, got = {};
+    var h = '<div class="dl">' + files.map(function (f, i) { var u = URL.createObjectURL(f); urls.push(u);
+      return '<a class="hb blue dlbig" data-dl="' + i + '" href="' + u + '" download="' + esc(f.name) + '"><b>↓ ' + (one ? '' : (i + 1) + ' / ' + files.length + ' ') + '다운로드</b><span>' + esc(f.name) + ' · ' + mb(f.size) + '</span></a>'; }).join('') + '</div>' +
+      '<p class="note" style="margin:0 0 6px">아이패드: 받은 파일은 <b>파일 앱 › 다운로드</b> 폴더에 저장됩니다. 필요하면 현장심사 폴더로 옮기세요.' + (one ? '' : ' 파일이 여러 개면 위에서부터 하나씩 눌러 받으세요.') + '</p>';
     xo.innerHTML = h;
-    var shared = {}, all = document.getElementById('xall');
-    var nextUnshared = function () { for (var i = 0; i < files.length; i++) if (!shared[i]) return i; return -1; };
-    var setAll = function () { if (!all) return; var n = nextUnshared(); if (n < 0) { all.textContent = '✓ ' + files.length + '개 모두 저장했습니다'; all.disabled = true; all.classList.remove('blue'); } else if (canSh) all.textContent = '▶ ' + (Object.keys(shared).length ? '다음 저장' : '순서대로 저장') + ' · ' + (n + 1) + ' / ' + files.length + ' 번 파일'; };
-    if (all) all.onclick = function () {
-      if (canSh) { var n = nextUnshared(); if (n >= 0) xo.querySelector('[data-sh="' + n + '"]').click(); return; }
-      all.disabled = true; var k = 0; // PC: 하나씩 차례로 다운로드 (브라우저가 '여러 파일 다운로드 허용'을 물으면 허용)
-      (function go() { if (k >= files.length) { all.textContent = '✓ 다운로드 ' + files.length + '개 시작함'; if (res.after) res.after(); return; }
-        all.textContent = '↓ 다운로드 중 ' + (k + 1) + ' / ' + files.length; xo.querySelector('[data-dl="' + k + '"]').click(); k++; setTimeout(go, 1200); })();
-    };
-    Array.prototype.forEach.call(xo.querySelectorAll('[data-sh]'), function (b) { b.onclick = function () {
-      var i = +b.getAttribute('data-sh'), lbl = b.textContent, fin = false;
-      b.textContent = '공유 화면 여는 중… (' + mb(files[i].size) + ')'; b.disabled = true;
-      var slow = setTimeout(function () { if (!fin) { b.textContent = lbl; b.disabled = false; toast('공유 화면이 안 뜨면 아래 ↓ ' + (i + 1) + '번 링크로 저장하세요'); } }, 20000);
-      navigator.share({ files: [files[i]], title: title }).finally(function () { fin = true; clearTimeout(slow); b.disabled = false; }).then(function () {
-        shared[i] = 1; if (res.afterPart) res.afterPart(i); b.textContent = '✓ ' + (one ? '저장했습니다' : (i + 1) + ' / ' + files.length + ' 저장함'); b.classList.remove('blue');
-        var nx = nextUnshared();
-        if (Object.keys(shared).length === files.length) { if (res.after) res.after(); toast(one ? '저장했습니다' : '파일 ' + files.length + '개 모두 저장했습니다'); }
-        else toast((i + 1) + '번째 저장 · 위 ▶ 버튼을 다시 누르면 ' + (nx + 1) + '번 저장');
-        setAll();
-      }).catch(function (e) { b.textContent = lbl; if (!e || e.name !== 'AbortError') toast('공유가 안 되면 아래 ↓ 버튼으로 저장하세요'); });
-    }; });
-    Array.prototype.forEach.call(xo.querySelectorAll('[data-dl]'), function (a) { a.addEventListener('click', function () { if (res.afterPart) res.afterPart(+a.getAttribute('data-dl')); if (res.after && files.length === 1) res.after(); }); });
+    Array.prototype.forEach.call(xo.querySelectorAll('[data-dl]'), function (a) { a.addEventListener('click', function () {
+      var i = +a.getAttribute('data-dl'); if (got[i]) return; got[i] = 1;
+      a.classList.remove('blue'); a.classList.add('done'); a.querySelector('b').textContent = '✓ ' + (one ? '' : (i + 1) + ' / ' + files.length + ' ') + '받음 (다시 받기)';
+      if (res.afterPart) res.afterPart(i);
+      if (Object.keys(got).length === files.length && res.after) res.after();
+    }); });
   }).catch(function (e) { xs.textContent = '실패: ' + ((e && e.message) || e); });
 }
 // 사진 항목 목록: 지금 실 이름 기준 파일명, 같은 이름은 (2) 붙여 절대 덮어쓰지 않음
-// 사진·첨부 폴더: 분야 / 동 (층 폴더 없음 · 파일 이름에 층이 들어 있음)
-function mediaDir(r) { return r.out ? '외부환경안전/' : (r.fac ? '시설안전/' : '실내환경안전/') + safe(r.bldg) + '/'; }
-function photoEntries(projectId, rooms, recs, prefix) {
-  var byKey = {}; recs.forEach(function (p) { byKey[p.key] = p; });
-  var used = {}, out = [];
-  Object.keys(rooms).map(function (k) { return rooms[k]; }).sort(function (a, b) { return a.bldg === b.bldg ? (floorNum(a.floor) - floorNum(b.floor) || a.order - b.order) : (a.bldg < b.bldg ? -1 : 1); })
-    .forEach(function (r) {
-      var nR = 0, nS = 0;
-      (r.photos || []).forEach(function (ph) {
-        var rec = byKey[ph.key]; if (!rec || !rec.blob) return;
-        var n = ph.sign ? ++nS : ++nR;
-        var path = prefix + mediaDir(r) + photoFileName(r, n, ph.sign);
-        if (used[path]) { var j = 2, base = path.replace(/\.jpg$/, ''); while (used[base + ' (' + j + ').jpg']) j++; path = base + ' (' + j + ').jpg'; }
-        used[path] = 1;
-        out.push({ name: path, blob: rec.blob, rec: { key: rec.key, project: projectId, roomId: r.id, name: rec.name, sign: !!ph.sign } });
-      });
-      (r.files || []).forEach(function (fx) { // 보완자료 첨부(PDF 등)
-        var rec = byKey[fx.key]; if (!rec || !rec.blob) return;
-        var path = prefix + mediaDir(r) + safe((r.out ? '외부환경_' : r.bldg + '_' + (r.floor === COMMON ? '' : r.floor + '_')) + r.name) + '_첨부_' + safe(fx.name);
-        if (used[path]) { var j = 2; while (used[path + ' (' + j + ')']) j++; path = path + ' (' + j + ')'; }
-        used[path] = 1;
-        out.push({ name: path, blob: rec.blob, rec: { key: rec.key, project: projectId, roomId: r.id, name: fx.name, kind: 'file', type: rec.type || fx.type || '' } });
-      });
-    });
-  return out;
-}
+// 사진·첨부 폴더: 분야만 (동·층 폴더 없음 · 파일 이름에 동·층·실이 들어 있음)
+function mediaDir(r) { return r.out ? '외부환경안전/' : r.fac ? '시설안전/' : '실내환경안전/'; }
 function splitParts(entries) {
   var parts = [[]], size = 0;
   entries.forEach(function (e) { if (size + e.blob.size > PART_LIMIT && parts[parts.length - 1].length) { parts.push([]); size = 0; } parts[parts.length - 1].push(e); size += e.blob.size; });
@@ -2208,23 +2206,6 @@ function exportCsv() {
   var f = new File(['﻿' + lines.join('\r\n')], safe('현장심사_' + l.proj + '_' + l.round.replace(/\s/g, '') + '_' + MOD_NAME[mod] + '_' + stamp() + '.csv'), { type: 'text/csv' });
   exportModal('CSV 내보내기 · ' + MOD_NAME[mod], function () { return Promise.resolve({ files: [f] }); });
 }
-function exportPhotos() {
-  var pn = (projectInfo(S.project) || {}).name || S.project;
-  exportModal('사진 내보내기 · ' + pn, function (prog) {
-    return idbAll().then(function (list) {
-      var recs1 = list.filter(function (p) { return p.project === S.project; }), ents = photoEntries(S.project, Object.assign.apply(null, [{}].concat(allSets())), recs1, safe(pn) + '/').concat(b3UpEntries(S.project, S.site, recs1, safe(pn) + '/'));
-      if (!ents.length) throw new Error('내보낼 사진이 없습니다');
-      return zipParts(splitParts(ents), safe('현장심사_사진_' + pn + '_' + stamp()), null, prog, '사진 묶는 중');
-    }).then(function (files) { return { files: files, msg: '분야/동 폴더별로 정리됨' }; });
-  });
-}
-// 백업 데이터(입력값 전체) JSON
-function backupJson() {
-  var data = { app: 'roomcheck', version: 2, savedAt: new Date().toISOString(), projects: S.projects, data: {} };
-  S.projects.forEach(function (p) { unitsOf(p).forEach(function (u) { data.data[u] = u === S.project ? unitData(u) : (lsGet('rc:p:' + u) || {}); }); });
-  data.hist = {}; S.projects.forEach(function (p) { unitsOf(p).forEach(function (u) { var H = lsGet('rc:hist:' + u); if (H && H.length) data.hist[u] = H; }); }); // 수정 기록
-  return data;
-}
 // 사진 저장 여부: 공유/다운로드가 끝난 사진 key 목록 (다음엔 새 사진만)
 function savedKeys() { return lsGet('rc:photoSaved') || {}; }
 function pruneSaved() { // 지운 사진의 '저장함' 표시 정리 (기록이 끝없이 쌓이지 않게)
@@ -2243,18 +2224,7 @@ function unsavedCount(mod) { // 지금 프로젝트·차수·분야에서 아직
 // ── 반자동 저장: 현장심사 / 프로젝트 / 최초심사(1차 보완…) / 1. 데이터 , 2. 사진/동 ──
 var SHARE_MAX = 100; // 한 번에 공유하는 사진 수 (많으면 공유창이 멈춤)
 function unitLabel(u) { var p = projectInfo(baseId(u)) || {}; return { proj: p.name || baseId(u), round: roundLabel(roundOf(u)) }; }
-function dataFileName(u, mod) { var l = unitLabel(u); return safe('데이터_' + l.proj + '_' + l.round.replace(/\s/g, '') + '_' + MOD_NAME[mod || 'indoor'] + '.json'); }
 function mkFile(parts, name, type) { try { return new File(parts, name, { type: type }); } catch (e) { var b = new Blob(parts, { type: type }); b.name = name; return b; } }
-// 데이터 저장: 항상 같은 파일 이름 → 파일 앱에서 '대치'하면 하나로 계속 최신
-function quickSaveData(mod) {
-  saveLocal(); mod = mod || S.mod;
-  var u = S.project, full = unitData(u) || {}, one = { site: full.site }, d = { app: 'roomcheck', version: 2, field: mod, savedAt: new Date().toISOString(), projects: [projectInfo(baseId(u))].filter(Boolean), data: {} };
-  one[MOD_SET[mod]] = full[MOD_SET[mod]] || {}; d.data[u] = one; // 이 분야 입력값만 (동·층 정보는 같이)
-  var f = mkFile([JSON.stringify(d)], dataFileName(u, mod), 'application/json');
-  var done = function () { setBackupAt(mod); toast(MOD_NAME[mod] + ' 데이터 저장했습니다'); render(); openSavePanel(mod); };
-  if (canShareFiles([f])) navigator.share({ files: [f], title: f.name }).then(done).catch(function (e) { if (!e || e.name !== 'AbortError') exportModal('데이터 저장', function () { return Promise.resolve({ files: [f], after: done }); }); });
-  else exportModal('데이터 저장', function () { return Promise.resolve({ files: [f], after: done }); });
-}
 // 사진 파일 이름(한 번 정해지면 ph.fn 으로 고정 → 다시 저장해도 같은 이름) · 폴더는 동별(외부환경은 '외부')
 function mediaFolder(r) { return r.out ? '' : (r.bldg || '기타'); } // 외부환경안전은 동 구분 없이 2. 사진 바로 아래
 function assignNames(u) {
@@ -2279,101 +2249,89 @@ function assignNames(u) {
   if (changed) { touchData(); saveLocal(); }
   return rooms;
 }
-// 동별 '아직 저장 안 한' 사진 묶음 (100장씩)
-function newBatches(u, mod) {
-  var rooms = assignNames(u).filter(function (r) { return inMod(r, mod); }), m = savedKeys();
-  return idbAll().then(function (list) {
-    var blob = {}; list.forEach(function (x) { if (x.project === u && x.blob) blob[x.key] = x; });
-    var by = {}, order = [];
-    rooms.sort(function (a, b) { return a.bldg === b.bldg ? (floorNum(a.floor) - floorNum(b.floor) || a.order - b.order) : (a.bldg < b.bldg ? -1 : 1); }).forEach(function (r) {
-      (r.photos || []).concat(r.files || []).forEach(function (ph) {
-        var x = blob[ph.key]; if (!x || m[ph.key]) return;
-        var dir = mediaFolder(r); if (!by[dir]) { by[dir] = []; order.push(dir); }
-        by[dir].push({ key: ph.key, file: mkFile([x.blob], ph.fn, x.blob.type || x.type || 'image/jpeg') });
-      });
-    });
-    // 별첨3 서류 사진(외부에서 올린 사진)도 함께 · 어느 분야에서 저장해도 한 번만
-    var st = (unitData(u) || {}).site || {}, used = {}, ch = false;
-    (st.b3up || []).forEach(function (up) {
-      if (!up.fn || used[up.fn]) { up.fn = b3Fn(up); ch = true; } // 이름이 같으면(예: 아이패드 사진은 모두 image.jpg) 고유 번호를 붙인 이름으로
-      used[up.fn] = 1;
-      var x = blob[up.key]; if (!x || m[up.key]) return;
-      var dir = '별첨3_서류사진'; if (!by[dir]) { by[dir] = []; order.push(dir); }
-      by[dir].push({ key: up.key, file: mkFile([x.blob], up.fn, x.blob.type || 'image/jpeg') });
-    });
-    if (ch) { if (u === S.project) saveLocal(); else { var dd = unitData(u); if (dd) lsSet('rc:p:' + u, dd); } }
-    var out = [];
-    order.forEach(function (dir) {
-      var all = by[dir], n = Math.ceil(all.length / SHARE_MAX);
-      for (var i = 0; i < n; i++) out.push({ dir: dir, idx: i + 1, of: n, items: all.slice(i * SHARE_MAX, (i + 1) * SHARE_MAX) });
-    });
-    return out;
+// ── 내보내기 · 기본은 분야별 (데이터+사진 / 데이터 / 사진) · 전체 분야는 심사위원 모드에서만 ──
+// ZIP 안: 데이터_프로젝트_차수_분야.json + 사진/분야/ (동 폴더 없음 · 파일 이름에 동·층·실) · 별첨3 서류사진은 사진/별첨3_서류사진/
+var ALL_MODS = ['facility', 'indoor', 'outdoor'];
+function isAdmin() { return !!lsGet('rc:admin'); }
+var ADMIN_CODE = '2026'; // 심사위원 모드 비밀번호 (바꾸려면 이 값만 고치면 됨)
+function projEntries(u, recs, mod) {
+  var rooms = assignNames(u).filter(function (r) { return !mod || inMod(r, mod); }), byKey = {}, used = {}, out = [];
+  recs.forEach(function (x) { byKey[x.key] = x; });
+  var add = function (dir, fn, rec, meta) {
+    var path = '사진/' + dir + fn;
+    if (used[path]) { var j = 2; while (used[path.replace(/(\.[^.]+)?$/, ' (' + j + ')$1')]) j++; path = path.replace(/(\.[^.]+)?$/, ' (' + j + ')$1'); }
+    used[path] = 1; out.push({ name: path, blob: rec.blob, rec: meta });
+  };
+  rooms.sort(function (a, b) { return a.bldg === b.bldg ? (floorNum(a.floor) - floorNum(b.floor) || a.order - b.order) : (a.bldg < b.bldg ? -1 : 1); }).forEach(function (r) {
+    (r.photos || []).forEach(function (ph) { var x = byKey[ph.key]; if (x && x.blob && ph.fn) add(mediaDir(r), ph.fn, x, { key: ph.key, project: u, roomId: r.id, name: x.name, sign: !!ph.sign }); });
+    (r.files || []).forEach(function (fx) { var x = byKey[fx.key]; if (x && x.blob && fx.fn) add(mediaDir(r), fx.fn, x, { key: fx.key, project: u, roomId: r.id, name: fx.name, kind: 'file', type: x.type || fx.type || '' }); });
   });
-}
-function shareBatch(bt, btn, mod) {
-  var files = bt.items.map(function (x) { return x.file; });
-  var done = function () { markSaved(bt.items.map(function (x) { return x.key; })); toast((bt.dir || '외부환경') + ' 사진 ' + files.length + '장 저장했습니다'); render(); openSavePanel(mod); };
-  if (canShareFiles(files)) {
-    btn.disabled = true; btn.firstChild.textContent = '공유 화면 여는 중…';
-    navigator.share({ files: files }).then(done).catch(function (e) { btn.disabled = false; btn.firstChild.textContent = '다시 시도'; if (!e || e.name !== 'AbortError') toast('공유가 안 됐습니다. 다시 눌러 보세요'); });
-  } else { // PC 등: ZIP으로 받기
-    exportModal((bt.dir || '외부환경') + ' 사진', function (prog) { return makeZip(bt.items.map(function (x) { return { name: x.file.name, blob: x.file }; }), function (a, b) { prog(a, b, '묶는 중'); }).then(function (z) { return { files: [mkFile([z], safe((bt.dir || '외부환경') + '_사진_' + stamp()) + '.zip', 'application/zip')], after: done }; }); });
-  }
-}
-// 저장 · 불러오기 화면 (상단 저장 버튼) · 분야별로 따로
-function openSavePanel(mod) {
-  saveLocal(); pruneSaved(); mod = MOD_NAME[mod] ? mod : S.mod;
-  var u = S.project, l = unitLabel(u), m = document.getElementById('modal'), fn = MOD_NAME[mod];
-  var bAt = bAtOf(mod), dAt = dAtOf(mod), need = dAt && (!bAt || dAt > bAt);
-  var path = '<b>현장심사 / ' + esc(l.proj) + ' / ' + esc(l.round) + ' / ' + esc(fn) + '</b>';
-  var tabs = ['facility', 'indoor', 'outdoor'].map(function (k) { var un = unsavedCount(k), b2 = bAtOf(k), d2 = dAtOf(k), nd2 = un > 0 || (d2 && (!b2 || d2 > b2));
-    return '<button type="button" class="hb' + (k === mod ? ' blue' : '') + '" data-svm="' + k + '">' + (nd2 ? '⚠ ' : '✓ ') + MOD_NAME[k] + '</button>'; }).join('');
-  m.innerHTML = '<div class="modal" role="dialog" aria-label="저장 · 불러오기"><div class="box wide"><h3 style="margin:0 0 6px;font-size:16px">저장 · 불러오기</h3>' +
-    '<div class="row" style="gap:6px;margin:0 0 8px">' + tabs + '</div>' +
-    '<p class="note" style="margin:0 0 10px">저장 폴더: ' + path + ' (파일 앱 → 나의 iPad에 한 번만 만들어 두세요)</p>' +
-    '<p class="note" style="margin:0 0 6px;color:#9A3412">공유 화면에서 꼭 <b>"파일에 저장"</b>을 고르세요. "이미지 저장"을 누르면 사진 앱에 들어가 이름이 바뀌어 나중에 불러올 수 없습니다.</p>' + '<div style="font-weight:800;font-size:13px;margin:0 0 4px">① 사진 → 2. 사진' + (mod === 'outdoor' ? ' 폴더' : ' / 동 폴더') + '</div><div class="dl" id="svp"><p class="note" style="margin:0">새 사진 확인 중…</p></div>' +
-    '<div style="font-weight:800;font-size:13px;margin:10px 0 4px">② 데이터 → 1. 데이터 폴더 <span class="note" style="font-weight:400">· 마지막 ' + (bAt ? esc(shortTime(bAt)) : '없음') + (need ? ' · <b style="color:#9A3412">바뀐 입력 있음</b>' : ' · 최신') + '</span></div>' +
-    '<div class="dl"><button type="button" class="hb' + (need ? ' blue' : '') + '" id="sv1">' + esc(fn) + ' 데이터 저장 <span style="font-weight:400">· ' + esc(dataFileName(u, mod)) + '</span></button></div>' +
-    '<p class="note" style="margin:4px 0 0">데이터 파일 이름은 늘 같습니다. 저장할 때 <b>"대치"</b>를 누르면 파일 하나가 계속 최신으로 바뀝니다. 분야마다 따로 저장되며, 동·층 목록은 세 분야 파일에 모두 들어갑니다.</p>' +
-    '<div style="font-weight:800;font-size:13px;margin:10px 0 4px">불러오기 (다른 기기·복원)</div>' +
-    '<div class="dl"><label class="hb" style="position:relative;overflow:hidden">파일 고르기 <span style="font-weight:400">· 1. 데이터의 파일 + 2. 사진의 사진들을 한꺼번에 선택 (분야 상관없음)</span><input type="file" accept=".json,.zip,image/*,application/pdf,application/json,application/zip" multiple data-backup="1" style="position:absolute;inset:0;opacity:0"></label></div>' +
-    '<div class="row" style="justify-content:space-between;margin-top:10px"><button type="button" class="hb" id="sv3" style="font-size:12px">전체 백업 ZIP (모든 프로젝트·분야·사진)</button><button type="button" class="hb" id="svc">닫기</button></div></div></div>';
-  Array.prototype.forEach.call(m.querySelectorAll('[data-svm]'), function (b) { b.onclick = function () { openSavePanel(b.getAttribute('data-svm')); }; });
-  document.getElementById('sv1').onclick = function () { quickSaveData(mod); };
-  document.getElementById('sv3').onclick = function () { exportBackup(); };
-  document.getElementById('svc').onclick = function () { m.innerHTML = ''; render(); };
-  newBatches(u, mod).then(function (bs) {
-    var box = document.getElementById('svp'); if (!box || !m.querySelector('[data-svm="' + mod + '"].blue')) return;
-    if (!bs.length) { box.innerHTML = '<p class="note" style="margin:0">✓ 새로 저장할 사진이 없습니다</p>'; return; }
-    box.innerHTML = bs.map(function (bt, i) { return '<button type="button" class="hb blue" data-bt="' + i + '"><span>' + esc(bt.dir || '외부환경') + ' 새 사진 ' + bt.items.length + '장' + (bt.of > 1 ? ' (' + bt.idx + '/' + bt.of + ')' : '') + '</span> <span style="font-weight:400">→ 2. 사진' + (bt.dir ? ' / ' + esc(bt.dir) : '') + '</span></button>'; }).join('');
-    Array.prototype.forEach.call(box.querySelectorAll('[data-bt]'), function (b) { b.onclick = function () { shareBatch(bs[+b.getAttribute('data-bt')], b, mod); }; });
+  var st = (unitData(u) || {}).site || {}, un = {}, ch = false;
+  (st.b3up || []).forEach(function (up) {
+    if (!up.fn || un[up.fn]) { up.fn = b3Fn(up); ch = true; } un[up.fn] = 1;
+    var x = byKey[up.key]; if (x && x.blob) add('별첨3_서류사진/', up.fn, x, { key: up.key, project: u, roomId: null, name: up.name, kind: 'b3', type: x.blob.type || 'image/jpeg' });
   });
+  if (ch && u === S.project) saveLocal();
+  return out;
 }
-// mode: true = 데이터만, 'new' = 아직 저장 안 한 사진만, 그 외 = 전체
-function exportBackup(mode) {
-  saveLocal();
-  var dataOnly = mode === true, onlyNew = mode === 'new';
-  exportModal(dataOnly ? '데이터만 백업 (사진 제외)' : onlyNew ? '새 사진 저장' : '전체 백업 (데이터 + 사진)', function (prog) {
-    var data = backupJson(), json = JSON.stringify(data), m = savedKeys();
-    return (dataOnly ? Promise.resolve([]) : idbAll()).then(function (list) {
-      var ents = [];
-      if (!dataOnly) S.projects.forEach(function (p) {
-        unitsOf(p).forEach(function (u) {
-          var d = data.data[u] || {};
-          var pre0 = '사진/' + safe(p.name || p.id) + '/' + (p.rounds && p.rounds.length ? safe(roundLabel(roundOf(u))) + '/' : ''), recs0 = list.filter(function (x) { return x.project === u; });
-          ents = ents.concat(photoEntries(u, Object.assign({}, d.rooms || {}, d.frooms || {}, d.orooms || {}), recs0, pre0), b3UpEntries(u, d.site, recs0, pre0)); // 별첨3 서류 사진 포함
-        });
-      });
-      if (onlyNew) { ents = ents.filter(function (e) { return !m[e.rec.key]; }); if (!ents.length) throw new Error('새로 저장할 사진이 없습니다 (모두 저장됨)'); }
+function exportName(u, mod) { var l = unitLabel(u); return safe(l.proj + '_' + l.round.replace(/\s/g, '') + '_' + (mod ? MOD_NAME[mod] : '전체분야')); }
+function exportData(u, mod) { // mod 없으면 세 분야 모두 · 분야별이면 그 분야 입력값 + 동·층·별첨 정보(site)
+  var full = unitData(u) || {}, one = mod ? { site: full.site } : full, d = { app: 'roomcheck', version: 2, savedAt: new Date().toISOString(), projects: [projectInfo(baseId(u))].filter(Boolean), data: {}, hist: {} };
+  if (mod) { d.field = mod; one[MOD_SET[mod]] = full[MOD_SET[mod]] || {}; }
+  d.data[u] = one; var H = lsGet('rc:hist:' + u); if (H && H.length) d.hist[u] = H;
+  return d;
+}
+// kind: 'all' = 데이터+사진 · 'data' = 데이터만 · 'photo' = 사진만 · mod 없으면 전체 분야
+function exportField(mod, kind) {
+  saveLocal(); pruneSaved();
+  var u = S.project, nm = exportName(u, mod), what = { all: '데이터 + 사진', data: '데이터', photo: '사진' }[kind];
+  exportModal((mod ? MOD_NAME[mod] : '전체 분야') + ' · ' + what + ' 다운로드', function (prog) {
+    var d = exportData(u, mod), dn = '데이터_' + nm + '.json';
+    var mark = function () { setBackupAt(mod || undefined); render(); };
+    if (kind === 'data') return Promise.resolve({ files: [mkFile([JSON.stringify(d)], dn, 'application/json')], after: mark });
+    return idbAll().then(function (list) {
+      var ents = projEntries(u, list.filter(function (x) { return x.project === u; }), mod);
+      if (kind === 'photo' && !ents.length) throw new Error('내보낼 사진이 없습니다');
       var parts = ents.length ? splitParts(ents) : [[]];
-      var extra = function (p) { return [{ name: 'backup.json', text: json }, { name: 'photos.json', text: JSON.stringify(p.map(function (e) { return { path: e.name, rec: e.rec }; })) }]; };
-      return zipParts(parts, (dataOnly ? '현장심사_데이터백업_' : onlyNew ? '현장심사_새사진_' : '현장심사_백업_') + stamp(), extra, prog, '백업 만드는 중').then(function (files) {
-        return { files: files, msg: dataOnly ? '입력값만 · 사진 제외' : '사진 ' + ents.length + '장' + (onlyNew ? ' (지난 저장 이후)' : ' 포함'),
-          afterPart: function (i) { markSaved(parts[i].map(function (e) { return e.rec.key; })); if (i === parts.length - 1) setBackupAt(); render(); },
-          after: dataOnly ? function () { setBackupAt(); } : null };
+      var extra = function (p) { var dd = Object.assign({}, d, { photos: p.map(function (e) { return { path: e.name, rec: e.rec }; }) }); return kind === 'all' ? [{ name: dn, text: JSON.stringify(dd) }] : []; }; // 사진만: 사진 파일만 (불러올 때 파일 이름으로 실을 찾음)
+      return zipParts(parts, (kind === 'photo' ? '사진_' : '현장심사_') + nm + '_' + stamp(), extra, prog, '묶는 중').then(function (files) {
+        return { files: files, msg: (kind === 'all' ? '데이터 + ' : '') + '사진 ' + ents.length + '장',
+          afterPart: function (i) { markSaved(parts[i].map(function (e) { return e.rec.key; })); if (i === parts.length - 1 && kind === 'all') mark(); else render(); } };
       });
     });
   });
+}
+// 저장 · 불러오기 화면 (상단 저장 버튼)
+function openSavePanel(mod) {
+  saveLocal(); pruneSaved();
+  mod = MOD_NAME[mod] ? mod : S.mod;
+  var u = S.project, l = unitLabel(u), m = document.getElementById('modal'), fn = MOD_NAME[mod], adm = isAdmin();
+  var bAt = bAtOf(mod), dAt = dAtOf(mod), need = dAt && (!bAt || dAt > bAt), un = unsavedCount(mod);
+  var tabs = ALL_MODS.map(function (k) { var b2 = bAtOf(k), d2 = dAtOf(k), nd2 = unsavedCount(k) > 0 || (d2 && (!b2 || d2 > b2));
+    return '<button type="button" class="hb' + (k === mod ? ' blue' : '') + '" data-svm="' + k + '">' + (nd2 ? '⚠ ' : '✓ ') + MOD_NAME[k] + '</button>'; }).join('');
+  var dnm = exportName(u, mod);
+  m.innerHTML = '<div class="modal" role="dialog" aria-label="저장 · 불러오기"><div class="box wide"><h3 style="margin:0 0 2px;font-size:16px">저장 · 불러오기</h3><p class="note" style="margin:0 0 8px">' + esc(l.proj) + ' · ' + esc(l.round) + '</p>' +
+    '<div class="svsec"><div class="svh">다운로드</div><div class="row" style="gap:6px;margin:0 0 6px">' + tabs + '</div>' +
+    '<p class="note" style="margin:0 0 6px">' + esc(fn) + ' · 마지막 저장 ' + (bAt ? esc(shortTime(bAt)) : '없음') + (need ? ' · <b style="color:#9A3412">바뀐 입력 있음</b>' : '') + (un ? ' · <b style="color:#9A3412">새 사진 ' + un + '장</b>' : '') + '</p>' +
+    '<div class="svbtns"><button type="button" class="hb blue" data-sx="all"><b>데이터 + 사진</b><span>현장심사_' + esc(dnm) + '.zip</span></button><button type="button" class="hb" data-sx="data"><b>데이터만</b><span>데이터_' + esc(dnm) + '.json</span></button><button type="button" class="hb" data-sx="photo"><b>사진만</b><span>사진_' + esc(dnm) + '.zip</span></button></div>' +
+    '<p class="note" style="margin:6px 0 0">ZIP 안: 데이터 파일 + 사진 / ' + esc(fn) + ' (동 구분 없이 모든 사진 · 파일 이름으로 구분)</p></div>' +
+    (adm ? '<div class="svsec adm"><div class="svh">전체 분야 다운로드 <span>심사위원</span></div><div class="svbtns"><button type="button" class="hb dark" data-sxa="all"><b>세 분야 데이터 + 사진</b><span>현장심사_' + esc(exportName(u)) + '.zip</span></button><button type="button" class="hb" data-sxa="data"><b>세 분야 데이터만</b><span>.json</span></button></div></div>' : '') +
+    '<div class="svsec"><div class="svh">불러오기</div><label class="hb svload" style="position:relative;overflow:hidden"><b>파일 고르기</b><span>ZIP · 데이터 .json · 사진 (여러 개 한꺼번에)</span><input type="file" accept=".json,.zip,image/*,application/pdf,application/json,application/zip" multiple data-backup="1" style="position:absolute;inset:0;opacity:0"></label></div>' +
+    '<div class="row" style="justify-content:space-between;margin-top:10px"><button type="button" class="svadm" id="svadm">' + (adm ? '심사위원 모드 끄기' : '심사위원 모드') + '</button><button type="button" class="hb" id="svc">닫기</button></div></div></div>';
+  Array.prototype.forEach.call(m.querySelectorAll('[data-svm]'), function (b) { b.onclick = function () { openSavePanel(b.getAttribute('data-svm')); }; });
+  Array.prototype.forEach.call(m.querySelectorAll('[data-sx]'), function (b) { b.onclick = function () { exportField(mod, b.getAttribute('data-sx')); }; });
+  Array.prototype.forEach.call(m.querySelectorAll('[data-sxa]'), function (b) { b.onclick = function () { exportField(null, b.getAttribute('data-sxa')); }; });
+  document.getElementById('svadm').onclick = function () {
+    if (adm) { lsSet('rc:admin', null); try { localStorage.removeItem('rc:admin'); } catch (e) {} openSavePanel(mod); return; }
+    // prompt()는 미리보기·일부 폰 브라우저에서 막혀 아무 반응이 없음 → 앱 자체 입력창 사용
+    modal('심사위원 모드', '비밀번호', '', function (c) {
+      if (c === ADMIN_CODE) { lsSet('rc:admin', 1); toast('심사위원 모드 · 전체 분야 다운로드를 쓸 수 있습니다'); } else toast('비밀번호가 맞지 않습니다');
+      openSavePanel(mod);
+    });
+    var mi = document.getElementById('mi'); if (mi) { mi.type = 'password'; mi.setAttribute('inputmode', 'numeric'); }
+    document.getElementById('mc').onclick = function () { openSavePanel(mod); };
+  };
+  document.getElementById('svc').onclick = function () { m.innerHTML = ''; render(); };
 }
 // 백업 불러오기: 새 백업(.zip, 여러 개 한 번에 가능)과 예전 백업(.json) 모두
 var lastImported = [];
@@ -2456,18 +2414,30 @@ function importBackup(input) {
       chain = chain.then(function () {
         if (/\.json$/i.test(f.name)) return f.text().then(function (t) { rooms += mergeBackup(JSON.parse(t)); });
         return readZip(f).then(function (list) {
-          var get = function (nm) { for (var i = 0; i < list.length; i++) if (list[i].name === nm) return list[i]; return null; };
-          var bj = get('backup.json'); if (!bj) throw new Error(f.name + ': 백업 파일이 아닙니다');
-          return bj.blob.text().then(function (t) {
-            rooms += mergeBackup(JSON.parse(t));
-            var pj = get('photos.json'); return pj ? pj.blob.text().then(JSON.parse) : [];
+          // ZIP 안 어디에 있든(파일 앱에서 다시 압축해 폴더가 한 겹 더 생겨도) 데이터 .json을 찾음 · 사진 지도는 photos.json 또는 데이터 파일 안 photos
+          var nfz = function (n) { n = String(n || ''); try { n = n.normalize('NFC'); } catch (e) {} return n; };
+          list = list.filter(function (e) { var b = e.name.split('/').pop(); return b && !/^\._/.test(b) && e.name.indexOf('__MACOSX/') < 0 && e.blob.size > 0; });
+          var byName = {}; list.forEach(function (e) { byName[nfz(e.name)] = e; });
+          var get = function (nm) { nm = nfz(nm); if (byName[nm]) return byName[nm]; for (var i = 0; i < list.length; i++) { var k = nfz(list[i].name); if (k.slice(-nm.length - 1) === '/' + nm) return list[i]; } return null; };
+          if (list.some(function (e) { return e.method !== 0; })) throw new Error(f.name + ': 이 기기에서 풀 수 없는 압축 방식입니다. ZIP을 파일 앱에서 풀고 데이터 .json과 사진을 함께 고르세요');
+          var jsons = list.filter(function (e) { return /\.json$/i.test(e.name) && !/(^|\/)photos\.json$/i.test(e.name); });
+          var imgs = list.filter(function (e) { return !/\.json$/i.test(e.name); });
+          if (!jsons.length && !imgs.length) throw new Error(f.name + ': 데이터 파일(.json)이나 사진이 들어 있지 않습니다');
+          var used = {}, maps = [];
+          return jsons.reduce(function (c, e) { return c.then(function () { return e.blob.text().then(function (t) {
+            var b; try { b = JSON.parse(t); } catch (er) { return; }
+            if (!b || b.app !== 'roomcheck') return;
+            rooms += mergeBackup(b); if (b.photos) maps = maps.concat(b.photos);
+          }); }); }, Promise.resolve()).then(function () {
+            var pj = get('photos.json'); return pj ? pj.blob.text().then(function (t) { return maps.concat(JSON.parse(t)); }) : maps;
           }).then(function (recs) {
+            var seenK = {}; recs = recs.filter(function (x) { if (!x || !x.rec || seenK[x.rec.key]) return false; seenK[x.rec.key] = 1; return true; });
             var c2 = Promise.resolve(), k = 0;
             recs.forEach(function (x) {
               c2 = c2.then(function () {
                 k++; prog(k, recs.length, f.name + ' 사진 복원');
-                if (localUrls[x.rec.key]) return;
-                var e = get(x.path); if (!e) return;
+                var e = get(x.path); if (e) used[e.name] = 1;
+                if (localUrls[x.rec.key] || !e) return;
                 return e.blob.arrayBuffer().then(function (buf) {
                   var rec = x.rec, blob = new Blob([buf], { type: rec.type || 'image/jpeg' }); rec.project = mapUnit(rec.project); if (roomMap[rec.roomId]) rec.roomId = roomMap[rec.roomId]; // 이름으로 합친 프로젝트·실이면 이 기기 ID로
                   rec.blob = blob; localUrls[rec.key] = URL.createObjectURL(blob); photos++;
@@ -2475,7 +2445,9 @@ function importBackup(input) {
                 });
               });
             });
-            return c2;
+            return c2.then(function () { // 지도에 없는 사진(예: 사진만 묶은 ZIP)은 낱장 사진처럼 파일 이름으로 맞춤
+              imgs.forEach(function (e) { if (!used[e.name]) media.push(mkFile([e.blob], nfz(e.name.split('/').pop()), /\.pdf$/i.test(e.name) ? 'application/pdf' : /\.png$/i.test(e.name) ? 'image/png' : 'image/jpeg')); });
+            });
           });
         });
       });
@@ -2564,9 +2536,10 @@ function tablePage() {
   var bAt = bAtOf(mod), un = unsavedCount(mod), bad = 0; rows.forEach(function (r) { bad += nd(defsOf(r)); });
   setTimeout(showUsage, 0);
   return '<div class="page"><div class="row" style="margin-bottom:8px"><h2 style="margin:0;font-size:17px">' + esc(fn) + ' · 데이터 표 · 백업</h2><span class="note">' + (mod === 'outdoor' ? '항목 ' : '실 ') + rows.length + '개 · 미흡 ' + bad + '건 · 마지막 저장: ' + (bAt ? esc(shortTime(bAt)) : '없음') + (un ? ' · 사진 ' + un + '장 미저장' : '') + ' · <span id="usage"></span></span></div>' +
-    '<div class="card" style="padding:8px 12px;margin-bottom:10px"><div class="row" style="gap:8px">' + btn('hb blue', esc(fn) + ' 저장 · 불러오기', function () { openSavePanel(mod); }) + btn('hb dark', 'CSV 내보내기 (' + esc(fn) + ')', exportCsv) + btn('hb', '사진만 내보내기 (이 프로젝트)', exportPhotos) + btn('hb', '전체 백업 ZIP', function () { exportBackup(); }) +
-    '<label class="hb" style="position:relative;overflow:hidden">불러오기<input type="file" accept=".json,.zip,image/*,application/pdf,application/json,application/zip" multiple data-backup="1" style="position:absolute;inset:0;opacity:0"></label></div>' +
-    '<p class="note" style="margin:6px 0 0">데이터와 사진은 이 앱 안에 저장됩니다. <b>홈 화면 아이콘을 지우면 함께 지워지니</b>, 작업이 끝나면 <b>저장 · 불러오기</b>에서 분야별로 ① 새 사진 → ② 데이터 순서로 파일 앱의 <b>현장심사 / 프로젝트 / 차수 / 분야</b> 폴더에 저장하세요. CSV는 엑셀에서 열 수 있습니다.</p></div>' +
+    '<div class="card" style="padding:8px 12px;margin-bottom:10px"><div class="row" style="gap:8px">' + btn('hb blue', esc(fn) + ' 데이터 내보내기', function () { exportField(mod, 'data'); }) + btn('hb blue', esc(fn) + ' 사진 내보내기' + (un ? ' <small style="font-weight:400">· 새 사진 ' + un + '장</small>' : ''), function () { exportField(mod, 'photo'); }) +
+    '<label class="hb" style="position:relative;overflow:hidden" title="내보낸 데이터 .json · 사진 ZIP · 사진 (여러 개 한꺼번에)">불러오기<input type="file" accept=".json,.zip,image/*,application/pdf,application/json,application/zip" multiple data-backup="1" style="position:absolute;inset:0;opacity:0"></label>' +
+    btn('hb', 'CSV (엑셀)', exportCsv, ' style="margin-left:auto" title="' + esc(fn) + ' 데이터 표를 엑셀에서 열 수 있는 CSV로"') + '</div>' +
+    '<p class="note" style="margin:6px 0 0">데이터와 사진은 이 앱 안에 저장됩니다. <b>홈 화면 아이콘을 지우면 함께 지워지니</b>, 작업이 끝나면 <b>데이터</b>와 <b>사진</b>을 내보내 두세요. <b>불러오기</b>로 내보낸 데이터·사진 ZIP을 여러 개 한꺼번에 고를 수 있습니다.</p></div>' +
     '<div style="overflow:auto"><table class="t"><thead><tr>' + cols.map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr></thead><tbody>' +
     (tr || '<tr><td colspan="' + cols.length + '" class="note">아직 데이터가 없습니다.</td></tr>') + '</tbody></table></div></div>';
 }
@@ -2822,13 +2795,16 @@ function scorePage() {
   var fmt = function (v) { return (Math.round(v * 100) / 100).toFixed(2); };
   var na = '<td class="sv na">해당없음</td>';
   var total = 0;
-  var body = '', i = 0;
+  var body = '', i = 0, lastMaj = '', zi = 0;
+  // 항목(B-1-1, B-1-2 …)이 바뀌는 줄은 굵은 선 + 항목마다 바탕색 번갈아 · 같은 항목 안 세부 묶음은 중간 선
+  var trc = function (maj, first) { var c = ''; if (first) { if (maj !== lastMaj) { if (lastMaj) c += ' gmaj'; zi++; lastMaj = maj; } else c += ' gsub'; } return '<tr class="' + (zi % 2 ? 'gz1' : 'gz0') + c + '">'; };
   while (i < rows.length) {
     var grp = rows[i].grp, n = 0; while (i + n < rows.length && rows[i + n].grp === grp) n++;
+    var maj = (grp.match(/^[A-C]-\d+-\d+/) || [grp])[0];
     for (var k = 0; k < n; k++) {
       var x = rows[i + k], gp = grp.split('|');
       if (x.score != null) total += x.score;
-      body += '<tr>' + (k === 0 ? '<th class="sg" rowspan="' + n + '">' + esc(gp[0]) + '<br>' + esc(gp[1]) + '</th>' : '') +
+      body += trc(maj, k === 0) + (k === 0 ? '<th class="sg" rowspan="' + n + '">' + esc(gp[0]) + '<br>' + esc(gp[1]) + '</th>' : '') +
         '<td class="sp' + (x.pts < 0 ? ' neg' : '') + '">' + x.pts + '</td>' +
         '<td class="si' + (x.red ? ' red' : '') + '">' + esc(x.item) + (x.note ? ' <small>' + esc(x.note) + '</small>' : '') + '</td><td class="sn">' + x.all + '</td><td class="sh">' + x.hit + '</td>' +
         (x.score == null ? (x.pts < 0 ? '<td class="sv na neg">해당없음</td>' : na) : '<td class="sv">' + fmt(x.score) + '</td>') + '</tr>';
@@ -2837,17 +2813,17 @@ function scorePage() {
     if (grp.indexOf('B-1-6') === 0) {
       // B-2-2 유리재료: 층별 등급 (S: 강화유리+비산방지, A: 둘 중 하나) · 기존 산정식
       var gs = g.n ? g.final : null; if (gs != null) total += gs;
-      body += '<tr><th class="sg" rowspan="2">B-2-2<br>유리재료의 안전조치</th><td class="sp">6</td><td class="si">강화유리 + 비산방지필름 적용</td><td class="sn" rowspan="2">' + (g.tS + g.tA + g.tN) + '</td><td class="sh">' + g.tS + '</td>' + (gs == null ? '<td class="sv na" rowspan="2">해당없음</td>' : '<td class="sv" rowspan="2">' + fmt(gs) + '</td>') + '</tr>' +
-        '<tr><td class="sp">4</td><td class="si">강화유리 적용 or 일반유리 + 비산방지필름 적용</td><td class="sh">' + g.tA + '</td></tr>';
+      body += trc('B-2-2', true) + '<th class="sg" rowspan="2">B-2-2<br>유리재료의 안전조치</th><td class="sp">6</td><td class="si">강화유리 + 비산방지필름 적용</td><td class="sn" rowspan="2">' + (g.tS + g.tA + g.tN) + '</td><td class="sh">' + g.tS + '</td>' + (gs == null ? '<td class="sv na" rowspan="2">해당없음</td>' : '<td class="sv" rowspan="2">' + fmt(gs) + '</td>') + '</tr>' +
+        trc('B-2-2', false) + '<td class="sp">4</td><td class="si">강화유리 적용 or 일반유리 + 비산방지필름 적용</td><td class="sh">' + g.tA + '</td></tr>';
       var F = finScores(b, C), iD = F.iD, iA = F.iA, iB = F.iB, inScore = F.inScore, oD = F.oD, oA = F.oA, oB = F.oB, outScore = F.outScore, num = F.num;
       if (typeof inScore === 'number') total += inScore;
       if (typeof outScore === 'number') total += outScore;
       var outCell = outScore == null ? '<td class="sv na" rowspan="2">해당없음</td>' : outScore === 'chk' ? '<td class="sv na neg" rowspan="2">점수확인필요</td>' : '<td class="sv" rowspan="2">' + fmt(outScore) + '</td>';
       var inCell = inScore == null ? '<td class="sv na" rowspan="2">해당없음</td>' : inScore === 'chk' ? '<td class="sv na neg" rowspan="2">점수확인필요</td>' : '<td class="sv" rowspan="2">' + fmt(inScore) + '</td>';
-      body += '<tr><th class="sg" rowspan="4">B-2-3<br>화재 예방을 위한 마감재료 관리</th><td class="sp">4</td><td class="si">실내재료 · 불연</td><td class="sn" rowspan="2">' + iD + '</td><td class="sh">' + iA + '</td>' + inCell + '</tr>' +
-        '<tr><td class="sp">2</td><td class="si">실내재료 · 준불연</td><td class="sh">' + iB + '</td></tr>' +
-        '<tr><td class="sp">4</td><td class="si">실외재료 · 불연 <small>외벽 길이(m)</small></td><td class="sn" rowspan="2">' + num(oD) + '</td><td class="sh">' + num(oA) + '</td>' + outCell + '</tr>' +
-        '<tr><td class="sp">3</td><td class="si">실외재료 · 준불연</td><td class="sh">' + num(oB) + '</td></tr>';
+      body += trc('B-2-3', true) + '<th class="sg" rowspan="4">B-2-3<br>화재 예방을 위한 마감재료 관리</th><td class="sp">4</td><td class="si">실내재료 · 불연</td><td class="sn" rowspan="2">' + iD + '</td><td class="sh">' + iA + '</td>' + inCell + '</tr>' +
+        trc('B-2-3', false) + '<td class="sp">2</td><td class="si">실내재료 · 준불연</td><td class="sh">' + iB + '</td></tr>' +
+        trc('B-2-3', false) + '<td class="sp">4</td><td class="si">실외재료 · 불연 <small>외벽 길이(m)</small></td><td class="sn" rowspan="2">' + num(oD) + '</td><td class="sh">' + num(oA) + '</td>' + outCell + '</tr>' +
+        trc('B-2-3', false) + '<td class="sp">3</td><td class="si">실외재료 · 준불연</td><td class="sh">' + num(oB) + '</td></tr>';
     }
   }
   var tabs = (allOk ? btn('lb' + (b === ALL_UNI ? ' on' : ''), '전체 취합 (대학교 ' + ub.length + '개 동)', function () { S.scoreB = ALL_UNI; render(); }, ' style="font-weight:800"') : '') +
@@ -3155,12 +3131,6 @@ function b3Url(key) {
 }
 // ── 별첨2 건물동별 세부 심사 결과서 (A4 여러 쪽) · 점수는 별첨1 값, 해당없음은 '-' · 문구는 나중에 DB ──
 var B2GAUGE = { facility: [63, 79, 90], indoor: [59, 74, 84], outdoor: [65, 81, 92] }; // 과락 미만 · 우수 이상 · 최우수 이상
-function b2Gauge(mod, pct) {
-  var g = B2GAUGE[mod], lo = 60, x = function (v) { return Math.max(0, Math.min(100, (v - lo) / (100 - lo) * 100)); };
-  var seg = function (a, b, cls, t) { return '<div class="b2seg ' + cls + '" style="left:' + x(a) + '%;width:' + (x(b) - x(a)) + '%"><span>' + t + '</span></div>'; };
-  return '<div class="b2gauge">' + (pct == null ? '' : '<div class="b2mk" style="left:' + x(pct) + '%"><span>▼</span> 평점 ' + f2(pct) + '점</div>') +
-    seg(lo, g[1], 's1', '과락 ' + g[0] + '점 미만') + seg(g[1], g[2], 's2', '우수 ' + g[1] + '점 이상') + seg(g[2], 100, 's3', '최우수 ' + g[2] + '점 이상') + '</div>';
-}
 function b2Num(n) { // 번호 원형 배지 (파란 원 + 위쪽 굵은 반원·아래쪽 가는 테)
   return '<svg class="b2n" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="35" fill="#79B0E0"/><path d="M4 50A46 46 0 0 1 96 50" fill="none" stroke="#5F8799" stroke-width="7"/><path d="M4 50A46 46 0 0 0 96 50" fill="none" stroke="#5F8799" stroke-width="1.6"/>' +
     '<text transform="translate(50 52) scale(0.86 1.08)" text-anchor="middle" dominant-baseline="middle" font-size="45" font-weight="500" fill="#fff" font-family="Arial,sans-serif">' + n + '</text></svg>';
@@ -3434,18 +3404,6 @@ function b3DelUp(key) {
   idbDel(key); if (localUrls[key]) { try { URL.revokeObjectURL(localUrls[key]); } catch (e) {} delete localUrls[key]; }
   markSite();
 }
-// 백업용: 서류 사진 목록 (photoEntries와 같은 모양)
-function b3UpEntries(projectId, site, recs, prefix) {
-  var byKey = {}; recs.forEach(function (p) { byKey[p.key] = p; });
-  var used = {};
-  return ((site && site.b3up) || []).map(function (u) {
-    var rec = byKey[u.key]; if (!rec || !rec.blob) return null;
-    var path = prefix + '별첨3_서류사진/' + (u.fn || b3Fn(u));
-    if (used[path]) { var j = 2; while (used[path.replace(/(\.[^.]+)?$/, ' (' + j + ')$1')]) j++; path = path.replace(/(\.[^.]+)?$/, ' (' + j + ')$1'); }
-    used[path] = 1;
-    return { name: path, blob: rec.blob, rec: { key: u.key, project: projectId, roomId: null, name: u.name, kind: 'b3', type: rec.blob.type || 'image/jpeg' } };
-  }).filter(Boolean);
-}
 // 사진 고르기 창: 누른 칸(문구가 묶인 칸은 묶음 전체)의 사진 자리만 위에 보여 주고, 아래 사진을 누르면 지금 자리에 넣고 다음 빈 자리로 → 여러 장을 한 번에
 function openB3Pick(code, lb, capEdit, doc, ent, cell) {
   var bx0 = document.querySelector('#modal .box.gal'), top0 = bx0 && S.b3pk === code + '|' + (ent ? ent.id : '') ? bx0.scrollTop : 0; S.b3pk = code + '|' + (ent ? ent.id : ''); // 다시 그려도 창 스크롤 위치 그대로
@@ -3543,7 +3501,7 @@ function openB3Pick(code, lb, capEdit, doc, ent, cell) {
   };
 }
 // 별첨2 인증결과 문구 DB (B문구DB.xlsx · 양식: 별첨2_문구DB_양식.xlsx) [항목, 구분, 영역, 판정, 문구, 주석, 학교급]
-var B2DB = [["전체공통", "", "", "해당없음", "o 해당없음.", "", ""], ["B-1-1", "창호추락방지", "교수", "양호", "o (교수학습영역)창문 추락 사고를 방지하기 위해 예방 및 안전·보호 조치(안전봉 설치 등)가 마련되었습니다.", "", ""], ["B-1-1", "창호추락방지", "교수", "일부미흡", "o (교수학습영역)일부 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "교수", "미흡", "o (교수학습영역)건축물 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "교수", "해당없음", "o (교수학습영역)해당없음.", "", ""], ["B-1-1", "창호추락방지", "지원", "양호", "o (지원영역)창문 추락 사고를 방지하기 위해 예방 및 안전·보호 조치(안전봉 설치 등)가 마련되었습니다.", "", ""], ["B-1-1", "창호추락방지", "지원", "일부미흡", "o (지원영역)일부 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "지원", "미흡", "o (지원영역)건축물 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "지원", "해당없음", "o (지원영역)해당없음.", "", ""], ["B-1-1", "창호추락방지", "공용", "양호", "o (공용영역)창문 추락 사고를 방지하기 위해 예방 및 안전·보호 조치(안전봉 설치 등)가 마련되었습니다.", "", ""], ["B-1-1", "창호추락방지", "공용", "일부미흡", "o (공용영역)일부 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "공용", "미흡", "o (공용영역)건축물 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "공용", "해당없음", "o (공용영역)해당없음.", "", ""], ["B-1-1", "공간추락방지", "지원", "양호", "o (지원영역)개방된 공간 등에서 추락을 방지하기 위한 안전·보호 조치(안전난간 높이) 기준을 충족하였습니다.", "", ""], ["B-1-1", "공간추락방지", "지원", "일부미흡", "o 일부 지원영역 공간 등에서 추락을 방지하기 위한 난간 높이가 기준(120cm 이상)에 미달하오니 개선해 주시기 바랍니다.", "", ""], ["B-1-1", "공간추락방지", "지원", "미흡", "o 지원영역 공간 등에서 추락을 방지하기 위한 난간 높이가 기준(120cm 이상)에 미달하오니 개선해 주시기 바랍니다.", "", ""], ["B-1-1", "공간추락방지", "공용", "양호", "o 복도, 옥상 및 개방된 공간 등에서 추락을 방지하기 위한 안전·보호 조치(안전난간 높이) 기준을 충족하였습니다.", "", ""], ["B-1-1", "공간추락방지", "공용", "일부미흡", "o 일부 복도, 옥상 및 개방된 공간 등에서 추락을 방지하기 위한 난간 높이가 기준(120cm 이상)에 미달하오니 개선해 주시기 바랍니다.", "", ""], ["B-1-1", "공간추락방지", "공용", "미흡", "o 전반적으로 복도, 옥상 및 개방된 공간 등에서 추락을 방지하기 위한 난간 높이가 기준(120cm 이상)에 미달하오니 개선해 주시기 바랍니다.", "", ""], ["B-1-1", "공간추락방지", "공용", "파라펫 미흡", "", "*파라펫으로 인한 추락에 유의하여 관리바랍니다", ""], ["B-1-2", "문 손끼임", "교수", "양호", "o (교수학습영역)출입문의 손끼임 방지 장치가 적절하게 설치되어 있습니다.", "", ""], ["B-1-2", "문 손끼임", "교수", "일부미흡", "o (교수학습영역)일부 공간의 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "교수", "미흡", "o (교수학습영역)전반적으로 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "교수", "해당없음", "o (교수학습영역)해당없음.", "", ""], ["B-1-2", "문 손끼임", "지원", "양호", "o (지원영역)출입문의 손끼임 방지 장치가 적절하게 설치되어 있습니다.", "", ""], ["B-1-2", "문 손끼임", "지원", "일부미흡", "o (지원영역)일부 공간의 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "지원", "미흡", "o (지원영역)전반적으로 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "지원", "해당없음", "o (지원영역)해당없음.", "", ""], ["B-1-2", "문 손끼임", "공용", "양호", "o (공용영역)출입문의 손끼임 방지 장치가 적절하게 설치되어 있습니다.", "", ""], ["B-1-2", "문 손끼임", "공용", "일부미흡", "o (공용영역)일부 공간의 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "공용", "미흡", "o (공용영역)전반적으로 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "공용", "해당없음", "o (공용영역)해당없음.", "", ""], ["B-1-2", "시인성·시창", "교수", "양호", "o (교수학습영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "시인성 양호, 시창 미흡", "o (교수학습영역)문이 열리는 반경을 인지할 수 있는 바닥 스티커 등은 적절하게 관리되고 있으나, 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "시인성 미흡, 시창 양호", "o (교수학습영역)문을 통해 내외부를 볼 수 있는 창 등은 적절하게 관리되고 있으나, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "시인성 해당없음, 시창 양호", "o (교수학습영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "시인성 해당없음, 시창 미흡", "o (교수학습영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "미흡", "o (교수학습영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "양호", "o (지원영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "시인성 양호, 시창 미흡", "o (지원영역)문이 열리는 반경을 인지할 수 있는 바닥 스티커 등은 적절하게 관리되고 있으나, 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "시인성 미흡, 시창 양호", "o (지원영역)문을 통해 내외부를 볼 수 있는 창 등은 적절하게 관리되고 있으나, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "시인성 해당없음, 시창 양호", "o (지원영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "시인성 해당없음, 시창 미흡", "o (지원영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "미흡", "o (지원영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "양호", "o (공용영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "시인성 양호, 시창 미흡", "o (공용영역)문이 열리는 반경을 인지할 수 있는 바닥 스티커 등은 적절하게 관리되고 있으나, 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "시인성 미흡, 시창 양호", "o (공용영역)문을 통해 내외부를 볼 수 있는 창 등은 적절하게 관리되고 있으나, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "시인성 해당없음, 시창 양호", "o (공용영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "시인성 해당없음, 시창 미흡", "o (공용영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "미흡", "o (공용영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "감점", "전체", "미흡", "(감점)일부 공간의 출입문에 돌출물(문턱, 잠금장치 등)이 있으므로 안전사고 예방을 위해 개선해 주시기 바랍니다.", "", ""], ["B-1-3", "돌출부", "공통", "양호", "o 공간 내 벽체, 기둥 등의 모서리가 날카로운 부분 없이 안전하게 관리되고 있습니다.", "", ""], ["B-1-3", "돌출부", "공통", "일부미흡", "o 공간 내 일부 벽체, 기둥 등의 모서리에 대한 개선이 필요합니다.", "", ""], ["B-1-3", "돌출부", "공통", "미흡", "o 공간 내 벽체, 기둥 등의 모서리에 대한 개선이 필요합니다.", "", ""], ["B-1-3", "단차", "공통", "양호", "o 공간 내 바닥에 단차이가 없거나 단차이 부분에 인지성을 확보하여 안전하게 관리되고 있습니다.", "", ""], ["B-1-3", "단차", "공통", "일부미흡", "o 공간 내 일부 바닥에 단차이가 있으므로 경사로 설치, 스티커 부착 등 조치가 필요합니다.", "", ""], ["B-1-3", "단차", "공통", "미흡", "o 공간 내 바닥에 단차이가 있으므로 경사로 설치, 스티커 부착 등 조치가 필요합니다.", "", ""], ["B-1-3", "감점", "전체", "미흡", "(감점)통행 안전과 피난 시 대피를 위해 복도 유효폭을 확보해주시기 바랍니다.", "", ""], ["B-1-4", "직통계단 거리", "공통", "양호", "o 피난 시 신속하게 대피할 수 있도록 각 교실로부터 계단까지의 거리가 적절합니다.", "", ""], ["B-1-4", "직통계단 거리", "공통", "미흡", "o 피난 시 신속한 대피를 위해 각 교실로부터 기준 거리 이내에 계단을 설치해 주시기 바랍니다.", "", ""], ["B-1-4", "직통계단 거리", "공통", "해당없음", "o 해당없음.", "", ""], ["B-1-4", "첫단·마지막단 시인성", "공통", "양호", "o 계단의 첫 단과 마지막 단 디딤판에 인지성 조치가 적절하게 되어 있습니다.", "", ""], ["B-1-4", "첫단·마지막단 시인성", "공통", "일부미흡", "o 일부 계단의 첫 단과 마지막 단 디딤판에 인지성 조치가 필요합니다.", "", ""], ["B-1-4", "첫단·마지막단 시인성", "공통", "미흡", "o 각 계단의 첫 단과 마지막 단 디딤판에 인지성 조치가 필요합니다.", "", ""], ["B-1-4", "논슬립", "공통", "양호", "o 계단 디딤판에 미끄럼 방지(논슬립)가 설치되어 있고 적절하게 유지관리되고 있습니다.", "", ""], ["B-1-4", "논슬립", "공통", "일부미흡", "o 일부 계단의 미끄럼 방지(논슬립)가 설치되지 않았거나 탈락·마모되어 있으므로 설치 및 보수가 필요합니다.", "", ""], ["B-1-4", "논슬립", "공통", "미흡", "o 각 계단 디딤판에 미끄럼 방지(논슬립) 설치 및 유지관리가 필요합니다.", "", ""], ["B-1-4", "단너비", "공통", "양호", "o 계단의 단 높이 및 단 너비가 기준에 적합하고 균일하게 설치되어 있습니다.", "", ""], ["B-1-4", "단너비", "공통", "일부미흡", "o 일부 계단의 단 높이 및 단 너비가 기준에 맞지 않거나 균일하지 않으므로 시인성 확보 등의 조치가 필요합니다.", "", ""], ["B-1-4", "단너비", "공통", "미흡", "o 각 계단의 단 높이 및 단 너비가 기준에 맞지 않거나 균일하지 않으므로 시인성 확보 등의 조치가 필요합니다.", "", ""], ["B-1-4", "난간살", "공통", "양호", "o 계단 난간살 간격이 기준에 적합하게 설치되어 있습니다.", "", ""], ["B-1-4", "난간살", "공통", "일부미흡", "o 일부 계단의 난간살 간격이 기준에 맞지 않으므로 추락·끼임 사고 예방을 위해 개선해 주시기 바랍니다.", "", ""], ["B-1-4", "난간살", "공통", "미흡", "o 각 계단의 난간살 간격이 기준에 맞지 않으므로 추락·끼임 사고 예방을 위해 개선해 주시기 바랍니다.", "", ""], ["B-1-4", "난간 높이·최상단", "공통", "양호", "o 계단 난간 높이 및 최상층/개방된 공간의 난간 높이가 기준에 적합하게 설치되어 있습니다.", "", ""], ["B-1-4", "난간 높이·최상단", "공통", "난간 미흡", "o 최상층/개방된 공간의 난간 높이는 기준을 충족하였으나, 계단 난간 높이 확보가 필요합니다.", "", ""], ["B-1-4", "난간 높이·최상단", "공통", "최상단 미흡", "o 계단 난간 높이는 기준에 적합하나, 최상층/개방된 공간의 난간 높이 확보가 필요합니다.", "", ""], ["B-1-4", "난간 높이·최상단", "공통", "미흡", "o 계단 난간 높이 및 최상층/개방된 공간의 난간 높이 확보가 필요합니다.", "", ""], ["B-1-4", "난간 높이·최상단", "공통", "양호(최상단 해당없음)", "o 계단 난간 높이가 기준에 적합하게 설치되어 있습니다.", "", ""], ["B-1-4", "난간 높이·최상단", "공통", "난간 미흡(최상단 해당없음)", "o 계단 난간 높이 확보가 필요합니다.", "", ""], ["B-1-4", "감점", "전체", "일부미흡", "(감점)일부 계단 및 계단참의 유효폭이 기준(150cm)에 미달합니다.", "", ""], ["B-1-4", "감점", "전체", "미흡", "(감점)계단 및 계단참의 유효폭이 기준(150cm)에 미달합니다.", "", ""], ["B-1-5", "대피(직통계단·출입문)", "공통", "1,2양호", "o 다목적강당의 출입문은 비상시 대피가 가능하도록 설치 및 관리되고 있습니다.", "", ""], ["B-1-5", "대피(직통계단·출입문)", "공통", "1미흡", "o 비상 시 대피가 가능하도록 체육관의 대피로를 확보해주시기 바랍니다.", "", ""], ["B-1-5", "대피(직통계단·출입문)", "공통", "2미흡", "o 비상 시 대피가 가능하도록 다목적강당의 모든 출입문이 상시 이용 가능하도록 관리해 주시기 바랍니다.", "", ""], ["B-1-5", "충격흡수재", "공통", "양호", "o 다목적강당 내 안전사고를 대비할 수 있도록 충격흡수재를 적절하게 관리하고 있습니다.", "", ""], ["B-1-5", "충격흡수재", "공통", "미흡", "o 다목적강당 내 안전사고를 대비할 수 있도록 충격흡수재를 설치 및 관리해 주시기 바랍니다.", "", ""], ["B-1-5", "감점", "전체", "미흡", "(감점)다목적강당 출입구가 기구 또는 시건장치 등으로 폐쇄되어 있으니 관리해 주시기 바랍니다.", "", ""], ["B-1-6", "전도방지", "공통", "양호", "o 도서실 내 책장(서고)이 넘어지지 않도록 적절하게 관리되고 있습니다.", "", ""], ["B-1-6", "전도방지", "공통", "미흡", "o 도서실 내 책장(서고)이 넘어지지 않도록 조치해 주시기 바랍니다.", "", ""], ["B-1-6", "마감", "공통", "양호", "o 도서실 마감재가 훼손 없이 관리되고 있습니다.", "", ""], ["B-1-6", "마감", "공통", "미흡", "o 도서실 마감재가 훼손되었으니 조치해 주시기 바랍니다.", "", ""], ["B-2-1", "공기질", "공통", "해당없음", "o 해당없음.", "측정기간이 도래하지 않음", ""], ["B-2-1", "공기질", "공통", "횟수 양호·결과 적정", "o 주기적으로 실내공기질을 측정하고 있으며, 유해물질이 기준치를 초과하지 않는 등 적절하게 관리되고 있습니다.", "", ""], ["B-2-1", "공기질", "공통", "횟수 미흡·결과 적정", "o 측정 결과는 기준치 이내로 적정하나, 주기적인 실내공기질 측정이 필요합니다.", "*상,하반기 각각 1회 이상", ""], ["B-2-1", "공기질", "공통", "횟수 양호·결과 미흡", "o 주기적으로 실내공기질을 측정하고 있으나 유해물질이 기준치를 초과하지 않도록 관리해 주시기 바랍니다.", "", ""], ["B-2-1", "공기질", "공통", "횟수 미흡·결과 미흡", "o 주기적으로 실내공기질을 측정하여 유해물질이 기준치를 초과하지 않도록 관리해 주시기 바랍니다.", "", ""], ["B-2-2", "유리", "공통", "양호", "o 출입문 및 난간에 사용된 유리가 파손 시 파편이 흩어지지 않도록 적절하게 관리되고 있습니다.", "", ""], ["B-2-2", "유리", "공통", "일부미흡", "o 일부 출입문 및 난간에 사용된 유리가 파손 시 파편이 흩어지지 않도록 조치해 주시기 바랍니다.", "", ""], ["B-2-2", "유리", "공통", "미흡", "o 출입문 및 난간에 사용된 유리가 파손 시 파편이 흩어지지 않도록 조치해 주시기 바랍니다.", "", ""], ["B-2-3", "실내 마감", "공통", "양호", "o 화재 발생 시 불이 확산되지 않도록 실내벽, 기둥, 천장 등에 (불연)마감재를 적절하게 사용하고 있습니다.", "", ""], ["B-2-3", "실내 마감", "공통", "미흡", "o 화재 발생 시 불이 확산되지 않도록 실내벽, 기둥, 천장 등의 마감재를 보완해 주시기 바랍니다.", "", ""], ["B-2-3", "외부 마감", "공통", "양호", "o 화재 발생 시 불이 확산되지 않도록 건축물 외부 마감재(불연마감재료)를 적절하게 사용하고 있습니다.", "", ""], ["B-2-3", "외부 마감", "공통", "미흡", "o 화재 발생 시 불이 확산되지 않도록 건축물 외부마감재를 일부 보완해 주시기 바랍니다.", "", ""], ["B-2-4", "석면", "공통", "양호", "o 인체에 유해한 석면이 함유된 건축자재를 사용하지 않았습니다.", "", ""], ["B-2-4", "석면", "공통", "일부미흡", "o 석면이 파손 및 흩어지지 않도록 관리하고 있으나 향후 석면 해체·제거 계획을 수립해 주시기 바랍니다.", "", ""], ["B-2-4", "석면", "공통", "미흡", "o 교실에 파손된 석면이 흩어지지 않도록 조치 및 관리하고, 향후 석면 해체·제거 계획을 수립해 주시기 바랍니다.", "", ""], ["B-3-1", "예방계획", "공통", "1,2양호", "o 학교안전사고 예방 계획을 수립하여 적절하게 추진하고 있습니다.", "", ""], ["B-3-1", "예방계획", "공통", "1미흡", "o 학교안전사고 예방 계획 중 업무분장 등에 대해 지속적으로 관리해 주시기 바랍니다.", "", ""], ["B-3-1", "예방계획", "공통", "2미흡", "o 학교안전사고 예방 계획은 적절하게 수립되었으나 대피훈련 등을 계획대로 이행해 주시기 바랍니다.", "", ""], ["B-3-1", "예방계획", "공통", "미흡", "o 학교안전사고 예방 계획은피난 매뉴얼을 토대로 적절하게 수립하게 수립하고, 대피훈련 등을 계획대로 이행해 주시기 바랍니다.", "", ""], ["B-3-2", "학생교육", "공통", "양호", "o 학생들의 안전교육을 기준대로 실시하고 있습니다.", "", ""], ["B-3-2", "학생교육", "공통", "미흡", "o 학생들의 안전을 위해 기준에 맞게 교육을 실시해 주시기 바랍니다.", "", ""], ["B-3-2", "교직원교육", "공통", "양호", "o 교직원들의 안전교육을 주기적으로 실시하고 있습니다.", "", ""], ["B-3-2", "교직원교육", "공통", "미흡", "o 교직원들의 안전교육을 주기적으로 실시해 주시기 바랍니다.", "", ""], ["B-3-2", "대피훈련", "공통", "양호", "o 비상 시 신속한 대처를 위해 학생과 교직원에게 대피훈련을 실시하고 있습니다.", "", ""], ["B-3-2", "대피훈련", "공통", "미흡", "o 비상 시 신속한 대처를 위해 학생과 교직원에게 대피훈련을 실시해주시기 바랍니다.(연 2회이상, 합동 1회포함)", "", ""], ["B-3-2", "어린이안전 담당자", "공통", "미흡", "o 어린이안전관리 담당자를 지정하여 주기적으로 안전교육을 실시해 주시기 바랍니다.", "", ""], ["B-3-2", "어린이안전 담당자", "공통", "미흡2", "o 어린이안전관리 담당자의 안전교육은 적정한 교육 실시해 주시기바랍니다.(소생심폐소생술 교육 필수 포함)", "", ""], ["B-3-3", "안전점검", "공통", "양호", "o 매월 4일에 안전점검을 실시하여 시설물을 안전하게 관리하고 있습니다.", "", ""], ["B-3-3", "안전점검", "공통", "1미흡", "o 각 실에 대하여 점검 담당자를 배정하여 관리하고 있으나, 매월 4일에 안전점검을 실시하여 시설물을 안전하게 관리해 주시기 바랍니다.", "", ""], ["B-3-3", "안전점검", "공통", "2미흡", "o 매월 4일에 안전점검을 실시하고 있으나 공간별 담당자를 배정하여 점검 및 지적된 사항에 대한 조치가 가능하도록 관리해 주시기 바랍니다.", "", ""], ["B-3-3", "안전점검", "공통", "미흡", "o 매월 4일에 안전점검을 실시하고 공간별 담당자를 배정하여 점검 및 지적된 사항에 대한 조치가 가능하도록 관리해 주시기 바랍니다.", "", ""], ["B-3-4", "응급통신", "공통", "양호", "o 범죄 예방을 위해 화장실 내 응급통신시설 설치 및 연동하여 관리하고 있습니다.", "", ""], ["B-3-4", "응급통신", "공통", "1미흡", "o 범죄 예방을 위해 화장실 및 사각지대에 응급통신시설(비상벨 등)을 설치해 주시기 바랍니다.", "", ""], ["B-3-4", "응급통신", "공통", "1일부미흡", "o 범죄 예방을 위해 일부 화장실 및 사각지대에 응급통신시설(비상벨 등)을 설치해 주시기 바랍니다.", "", ""], ["B-3-4", "응급통신", "공통", "2미흡", "o 설치된 응급통신시설(비상벨 등)은 상시 작동하고 관리자와 연동되도록 관리해 주시기 바랍니다.", "", ""], ["B-3-4", "응급통신", "공통", "미흡", "o 비상시 신속한 대처를 위해 화장실 비상벨, 비상전화 등을 설치해 주시기 바랍니다.", "", ""], ["B-3-4", "불법촬영 점검", "공통", "양호", "o 범죄 예방을 위해 화장실 내 불법 촬영에 대해 주기적으로 점검하고 있습니다.", "", ""], ["B-3-4", "불법촬영 점검", "공통", "미흡", "o 범죄 예방을 위해 화장실 내 불법 촬영기기 설치 여부 등에 대해서 점검해 주시기 바랍니다.", "", ""], ["B-3-4", "간이점검카드", "공통", "양호", "(가산점)사용자가 자체 점검할 수 있도록 불법 촬영 간이 점검 카드를 비치하고 있습니다.", "", ""]];
+var B2DB = [["전체공통", "", "", "해당없음", "o 해당없음.", "", ""], ["B-1-1", "창호추락방지", "교수", "양호", "o (교수학습영역)창문 추락 사고를 방지하기 위해 예방 및 안전·보호 조치(안전봉 설치 등)가 마련되었습니다.", "", ""], ["B-1-1", "창호추락방지", "교수", "일부미흡", "o (교수학습영역)일부 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "교수", "미흡", "o (교수학습영역)건축물 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "교수", "해당없음", "o (교수학습영역)해당없음.", "", ""], ["B-1-1", "창호추락방지", "지원", "양호", "o (지원영역)창문 추락 사고를 방지하기 위해 예방 및 안전·보호 조치(안전봉 설치 등)가 마련되었습니다.", "", ""], ["B-1-1", "창호추락방지", "지원", "일부미흡", "o (지원영역)일부 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "지원", "미흡", "o (지원영역)건축물 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "지원", "해당없음", "o (지원영역)해당없음.", "", ""], ["B-1-1", "창호추락방지", "공용", "양호", "o (공용영역)창문 추락 사고를 방지하기 위해 예방 및 안전·보호 조치(안전봉 설치 등)가 마련되었습니다.", "", ""], ["B-1-1", "창호추락방지", "공용", "일부미흡", "o (공용영역)일부 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "공용", "미흡", "o (공용영역)건축물 공간 내 창문 추락 사고 방지 등에 대한 예방 및 안전·보호 조치(안전봉 설치 등)가 필요합니다.", "", ""], ["B-1-1", "창호추락방지", "공용", "해당없음", "o (공용영역)해당없음.", "", ""], ["B-1-1", "공간추락방지", "지원", "양호", "o (지원영역)개방된 공간 등에서 추락을 방지하기 위한 안전·보호 조치(안전난간 높이) 기준을 충족하였습니다.", "", ""], ["B-1-1", "공간추락방지", "지원", "일부미흡", "o 일부 지원영역 공간 등에서 추락을 방지하기 위한 난간 높이가 기준(120cm 이상)에 미달하오니 개선해 주시기 바랍니다.", "", ""], ["B-1-1", "공간추락방지", "지원", "미흡", "o 지원영역 공간 등에서 추락을 방지하기 위한 난간 높이가 기준(120cm 이상)에 미달하오니 개선해 주시기 바랍니다.", "", ""], ["B-1-1", "공간추락방지", "공용", "양호", "o 복도, 옥상 및 개방된 공간 등에서 추락을 방지하기 위한 안전·보호 조치(안전난간 높이) 기준을 충족하였습니다.", "", ""], ["B-1-1", "공간추락방지", "공용", "일부미흡", "o 일부 복도, 옥상 및 개방된 공간 등에서 추락을 방지하기 위한 난간 높이가 기준(120cm 이상)에 미달하오니 개선해 주시기 바랍니다.", "", ""], ["B-1-1", "공간추락방지", "공용", "미흡", "o 전반적으로 복도, 옥상 및 개방된 공간 등에서 추락을 방지하기 위한 난간 높이가 기준(120cm 이상)에 미달하오니 개선해 주시기 바랍니다.", "", ""], ["B-1-1", "공간추락방지", "공용", "파라펫 미흡", "", "*파라펫으로 인한 추락에 유의하여 관리바랍니다", ""], ["B-1-2", "문 손끼임", "교수", "양호", "o (교수학습영역)출입문의 손끼임 방지 장치가 적절하게 설치되어 있습니다.", "", ""], ["B-1-2", "문 손끼임", "교수", "일부미흡", "o (교수학습영역)일부 공간의 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "교수", "미흡", "o (교수학습영역)전반적으로 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "교수", "해당없음", "o (교수학습영역)해당없음.", "", ""], ["B-1-2", "문 손끼임", "지원", "양호", "o (지원영역)출입문의 손끼임 방지 장치가 적절하게 설치되어 있습니다.", "", ""], ["B-1-2", "문 손끼임", "지원", "일부미흡", "o (지원영역)일부 공간의 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "지원", "미흡", "o (지원영역)전반적으로 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "지원", "해당없음", "o (지원영역)해당없음.", "", ""], ["B-1-2", "문 손끼임", "공용", "양호", "o (공용영역)출입문의 손끼임 방지 장치가 적절하게 설치되어 있습니다.", "", ""], ["B-1-2", "문 손끼임", "공용", "일부미흡", "o (공용영역)일부 공간의 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "공용", "미흡", "o (공용영역)전반적으로 출입문에 손끼임 방지 장치를 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "문 손끼임", "공용", "해당없음", "o (공용영역)해당없음.", "", ""], ["B-1-2", "시인성·시창", "교수", "양호", "o (교수학습영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "시인성 양호, 시창 미흡", "o (교수학습영역)문이 열리는 반경을 인지할 수 있는 바닥 스티커 등은 적절하게 관리되고 있으나, 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "시인성 미흡, 시창 양호", "o (교수학습영역)문을 통해 내외부를 볼 수 있는 창 등은 적절하게 관리되고 있으나, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "시인성 해당없음, 시창 양호", "o (교수학습영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "시인성 해당없음, 시창 미흡", "o (교수학습영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "교수", "미흡", "o (교수학습영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "양호", "o (지원영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "시인성 양호, 시창 미흡", "o (지원영역)문이 열리는 반경을 인지할 수 있는 바닥 스티커 등은 적절하게 관리되고 있으나, 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "시인성 미흡, 시창 양호", "o (지원영역)문을 통해 내외부를 볼 수 있는 창 등은 적절하게 관리되고 있으나, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "시인성 해당없음, 시창 양호", "o (지원영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "시인성 해당없음, 시창 미흡", "o (지원영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "지원", "미흡", "o (지원영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "양호", "o (공용영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "시인성 양호, 시창 미흡", "o (공용영역)문이 열리는 반경을 인지할 수 있는 바닥 스티커 등은 적절하게 관리되고 있으나, 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "시인성 미흡, 시창 양호", "o (공용영역)문을 통해 내외부를 볼 수 있는 창 등은 적절하게 관리되고 있으나, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "시인성 해당없음, 시창 양호", "o (공용영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창 등을 적절하게 관리하고 있습니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "시인성 해당없음, 시창 미흡", "o (공용영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 출입문을 통해 내외부를 볼 수 있는 창 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "시인성·시창", "공용", "미흡", "o (공용영역)여닫이문 개폐 시 보행자와 충돌사고가 발생하지 않도록 문을 통해 내외부를 볼 수 있는 창, 문이 열리는 반경을 인지할 수 있는 바닥 스티커 등을 설치해 주시기 바랍니다.", "", ""], ["B-1-2", "감점", "전체", "미흡", "(감점)일부 공간의 출입문에 돌출물(문턱, 잠금장치 등)이 있으므로 안전사고 예방을 위해 개선해 주시기 바랍니다.", "", ""], ["B-1-3", "돌출부", "공통", "양호", "o 공간 내 벽체, 기둥 등의 모서리가 날카로운 부분 없이 안전하게 관리되고 있습니다.", "", ""], ["B-1-3", "돌출부", "공통", "일부미흡", "o 공간 내 일부 벽체, 기둥 등의 모서리에 대한 개선이 필요합니다.", "", ""], ["B-1-3", "돌출부", "공통", "미흡", "o 공간 내 벽체, 기둥 등의 모서리에 대한 개선이 필요합니다.", "", ""], ["B-1-3", "단차", "공통", "양호", "o 공간 내 바닥에 단차이가 없거나 단차이 부분에 인지성을 확보하여 안전하게 관리되고 있습니다.", "", ""], ["B-1-3", "단차", "공통", "일부미흡", "o 공간 내 일부 바닥에 단차이가 있으므로 경사로 설치, 스티커 부착 등 조치가 필요합니다.", "", ""], ["B-1-3", "단차", "공통", "미흡", "o 공간 내 바닥에 단차이가 있으므로 경사로 설치, 스티커 부착 등 조치가 필요합니다.", "", ""], ["B-1-3", "감점", "전체", "미흡", "(감점)통행 안전과 피난 시 대피를 위해 복도 유효폭을 확보해주시기 바랍니다.", "", ""], ["B-1-4", "직통계단 거리", "공통", "양호", "o 피난 시 신속하게 대피할 수 있도록 각 교실로부터 계단까지의 거리가 적절합니다.", "", ""], ["B-1-4", "직통계단 거리", "공통", "미흡", "o 피난 시 신속한 대피를 위해 각 교실로부터 기준 거리 이내에 계단을 설치해 주시기 바랍니다.", "", ""], ["B-1-4", "직통계단 거리", "공통", "해당없음", "o 해당없음.", "", ""], ["B-1-4", "첫단·마지막단 시인성", "공통", "양호", "o 계단의 첫 단과 마지막 단 디딤판에 인지성 조치가 적절하게 되어 있습니다.", "", ""], ["B-1-4", "첫단·마지막단 시인성", "공통", "일부미흡", "o 일부 계단의 첫 단과 마지막 단 디딤판에 인지성 조치가 필요합니다.", "", ""], ["B-1-4", "첫단·마지막단 시인성", "공통", "미흡", "o 각 계단의 첫 단과 마지막 단 디딤판에 인지성 조치가 필요합니다.", "", ""], ["B-1-4", "논슬립", "공통", "양호", "o 계단 디딤판에 미끄럼 방지(논슬립)가 설치되어 있고 적절하게 유지관리되고 있습니다.", "", ""], ["B-1-4", "논슬립", "공통", "일부미흡", "o 일부 계단의 미끄럼 방지(논슬립)가 설치되지 않았거나 탈락·마모되어 있으므로 설치 및 보수가 필요합니다.", "", ""], ["B-1-4", "논슬립", "공통", "미흡", "o 각 계단 디딤판에 미끄럼 방지(논슬립) 설치 및 유지관리가 필요합니다.", "", ""], ["B-1-4", "단너비", "공통", "양호", "o 계단의 단 높이 및 단 너비가 기준에 적합하고 균일하게 설치되어 있습니다.", "", ""], ["B-1-4", "단너비", "공통", "일부미흡", "o 일부 계단의 단 높이 및 단 너비가 기준에 맞지 않거나 균일하지 않으므로 시인성 확보 등의 조치가 필요합니다.", "", ""], ["B-1-4", "단너비", "공통", "미흡", "o 각 계단의 단 높이 및 단 너비가 기준에 맞지 않거나 균일하지 않으므로 시인성 확보 등의 조치가 필요합니다.", "", ""], ["B-1-4", "난간살", "공통", "양호", "o 계단 난간살 간격이 기준에 적합하게 설치되어 있습니다.", "", ""], ["B-1-4", "난간살", "공통", "일부미흡", "o 일부 계단의 난간살 간격이 기준에 맞지 않으므로 추락·끼임 사고 예방을 위해 개선해 주시기 바랍니다.", "", ""], ["B-1-4", "난간살", "공통", "미흡", "o 각 계단의 난간살 간격이 기준에 맞지 않으므로 추락·끼임 사고 예방을 위해 개선해 주시기 바랍니다.", "", ""], ["B-1-4", "난간 높이·최상단", "공통", "양호", "o 계단 난간 높이 및 최상층/개방된 공간의 난간 높이가 기준에 적합하게 설치되어 있습니다.", "", ""], ["B-1-4", "난간 높이·최상단", "공통", "난간 미흡", "o 최상층/개방된 공간의 난간 높이는 기준을 충족하였으나, 계단 난간 높이 확보가 필요합니다.", "", ""], ["B-1-4", "난간 높이·최상단", "공통", "최상단 미흡", "o 계단 난간 높이는 기준에 적합하나, 최상층/개방된 공간의 난간 높이 확보가 필요합니다.", "", ""], ["B-1-4", "난간 높이·최상단", "공통", "미흡", "o 계단 난간 높이 및 최상층/개방된 공간의 난간 높이 확보가 필요합니다.", "", ""], ["B-1-4", "난간 높이·최상단", "공통", "양호(최상단 해당없음)", "o 계단 난간 높이가 기준에 적합하게 설치되어 있습니다.", "", ""], ["B-1-4", "난간 높이·최상단", "공통", "난간 미흡(최상단 해당없음)", "o 계단 난간 높이 확보가 필요합니다.", "", ""], ["B-1-4", "감점", "전체", "일부미흡", "(감점)일부 계단 및 계단참의 유효폭이 기준(150cm)에 미달합니다.", "", ""], ["B-1-4", "감점", "전체", "미흡", "(감점)계단 및 계단참의 유효폭이 기준(150cm)에 미달합니다.", "", ""], ["B-1-5", "대피(직통계단·출입문)", "공통", "1,2양호", "o 다목적강당의 출입문은 비상시 대피가 가능하도록 설치 및 관리되고 있습니다.", "", ""], ["B-1-5", "대피(직통계단·출입문)", "공통", "1미흡", "o 비상 시 대피가 가능하도록 체육관의 대피로를 확보해주시기 바랍니다.", "", ""], ["B-1-5", "대피(직통계단·출입문)", "공통", "2미흡", "o 비상 시 대피가 가능하도록 다목적강당의 모든 출입문이 상시 이용 가능하도록 관리해 주시기 바랍니다.", "", ""], ["B-1-5", "충격흡수재", "공통", "양호", "o 다목적강당 내 안전사고를 대비할 수 있도록 충격흡수재를 적절하게 관리하고 있습니다.", "", ""], ["B-1-5", "충격흡수재", "공통", "미흡", "o 다목적강당 내 안전사고를 대비할 수 있도록 충격흡수재를 설치 및 관리해 주시기 바랍니다.", "", ""], ["B-1-5", "감점", "전체", "미흡", "(감점)다목적강당 출입구가 기구 또는 시건장치 등으로 폐쇄되어 있으니 관리해 주시기 바랍니다.", "", ""], ["B-1-6", "전도방지", "공통", "양호", "o 도서실 내 책장(서고)이 넘어지지 않도록 적절하게 관리되고 있습니다.", "", ""], ["B-1-6", "전도방지", "공통", "미흡", "o 도서실 내 책장(서고)이 넘어지지 않도록 조치해 주시기 바랍니다.", "", ""], ["B-1-6", "마감", "공통", "양호", "o 도서실 마감재가 훼손 없이 관리되고 있습니다.", "", ""], ["B-1-6", "마감", "공통", "미흡", "o 도서실 마감재가 훼손되었으니 조치해 주시기 바랍니다.", "", ""], ["B-2-1", "공기질", "공통", "해당없음", "o 해당없음.", "측정기간이 도래하지 않음", ""], ["B-2-1", "공기질", "공통", "횟수 양호·결과 적정", "o 주기적으로 실내공기질을 측정하고 있으며, 유해물질이 기준치를 초과하지 않는 등 적절하게 관리되고 있습니다.", "", ""], ["B-2-1", "공기질", "공통", "횟수 미흡·결과 적정", "o 측정 결과는 기준치 이내로 적정하나, 주기적인 실내공기질 측정이 필요합니다.", "*상,하반기 각각 1회 이상", ""], ["B-2-1", "공기질", "공통", "횟수 양호·결과 미흡", "o 주기적으로 실내공기질을 측정하고 있으나 유해물질이 기준치를 초과하지 않도록 관리해 주시기 바랍니다.", "", ""], ["B-2-1", "공기질", "공통", "횟수 미흡·결과 미흡", "o 주기적으로 실내공기질을 측정하여 유해물질이 기준치를 초과하지 않도록 관리해 주시기 바랍니다.", "", ""], ["B-2-2", "유리", "공통", "양호", "o 출입문 및 난간에 사용된 유리가 파손 시 파편이 흩어지지 않도록 적절하게 관리되고 있습니다.", "", ""], ["B-2-2", "유리", "공통", "일부미흡", "o 일부 출입문 및 난간에 사용된 유리가 파손 시 파편이 흩어지지 않도록 조치해 주시기 바랍니다.", "", ""], ["B-2-2", "유리", "공통", "미흡", "o 출입문 및 난간에 사용된 유리가 파손 시 파편이 흩어지지 않도록 조치해 주시기 바랍니다.", "", ""], ["B-2-3", "실내 마감", "공통", "양호", "o 화재 발생 시 불이 확산되지 않도록 실내벽, 기둥, 천장 등에 (불연)마감재를 적절하게 사용하고 있습니다.", "", ""], ["B-2-3", "실내 마감", "공통", "미흡", "o 화재 발생 시 불이 확산되지 않도록 실내벽, 기둥, 천장 등의 마감재를 보완해 주시기 바랍니다.", "", ""], ["B-2-3", "외부 마감", "공통", "양호", "o 화재 발생 시 불이 확산되지 않도록 건축물 외부 마감재(불연마감재료)를 적절하게 사용하고 있습니다.", "", ""], ["B-2-3", "외부 마감", "공통", "미흡", "o 화재 발생 시 불이 확산되지 않도록 건축물 외부마감재를 일부 보완해 주시기 바랍니다.", "", ""], ["B-2-4", "석면", "공통", "양호", "o 인체에 유해한 석면이 함유된 건축자재를 사용하지 않았습니다.", "", ""], ["B-2-4", "석면", "공통", "일부미흡", "o 석면이 파손 및 흩어지지 않도록 관리하고 있으나 향후 석면 해체·제거 계획을 수립해 주시기 바랍니다.", "", ""], ["B-2-4", "석면", "공통", "미흡", "o 교실에 파손된 석면이 흩어지지 않도록 조치 및 관리하고, 향후 석면 해체·제거 계획을 수립해 주시기 바랍니다.", "", ""], ["B-3-1", "예방계획", "공통", "1,2양호", "o 학교안전사고 예방 계획을 수립하여 적절하게 추진하고 있습니다.", "", ""], ["B-3-1", "예방계획", "공통", "1미흡", "o 학교안전사고 예방 계획 중 업무분장 등에 대해 지속적으로 관리해 주시기 바랍니다.", "", ""], ["B-3-1", "예방계획", "공통", "2미흡", "o 학교안전사고 예방 계획은 적절하게 수립되었으나 대피훈련 등을 계획대로 이행해 주시기 바랍니다.", "", ""], ["B-3-1", "예방계획", "공통", "미흡", "o 학교안전사고 예방 계획은피난 매뉴얼을 토대로 적절하게 수립하게 수립하고, 대피훈련 등을 계획대로 이행해 주시기 바랍니다.", "", ""], ["B-3-2", "학생교육", "공통", "양호", "o 학생들의 안전교육을 기준대로 실시하고 있습니다.", "", ""], ["B-3-2", "학생교육", "공통", "미흡", "o 학생들의 안전을 위해 기준에 맞게 교육을 실시해 주시기 바랍니다.", "", ""], ["B-3-2", "교직원교육", "공통", "양호", "o 교직원들의 안전교육을 주기적으로 실시하고 있습니다.", "", ""], ["B-3-2", "교직원교육", "공통", "미흡", "o 교직원들의 안전교육을 주기적으로 실시해 주시기 바랍니다.", "", ""], ["B-3-2", "대피훈련", "공통", "양호", "o 비상 시 신속한 대처를 위해 학생과 교직원에게 대피훈련을 실시하고 있습니다.", "", ""], ["B-3-2", "대피훈련", "공통", "미흡", "o 비상 시 신속한 대처를 위해 학생과 교직원에게 대피훈련을 실시해주시기 바랍니다.(연 2회이상, 합동 1회포함)", "", ""], ["B-3-2", "어린이안전 담당자", "공통", "미흡", "o 어린이안전관리 담당자를 지정하여 주기적으로 안전교육을 실시해 주시기 바랍니다.", "", ""], ["B-3-2", "어린이안전 담당자", "공통", "미흡2", "o 어린이안전관리 담당자의 안전교육은 적정한 교육 실시해 주시기바랍니다.(소생심폐소생술 교육 필수 포함)", "", ""], ["B-3-3", "안전점검", "공통", "양호", "o 공간별 담당자가 배정되어, 매월 4일에 안전점검을 실시하여 시설물을 안전하게 관리하고 있습니다.", "", ""], ["B-3-3", "안전점검", "공통", "1미흡", "o 각 실에 대하여 점검 담당자를 배정하여 관리하고 있으나, 매월 4일에 안전점검을 실시하여 시설물을 안전하게 관리해 주시기 바랍니다.", "", ""], ["B-3-3", "안전점검", "공통", "2미흡", "o 매월 4일에 안전점검을 실시하고 있으나 공간별 담당자를 배정하여 점검 및 지적된 사항에 대한 조치가 가능하도록 관리해 주시기 바랍니다.", "", ""], ["B-3-3", "안전점검", "공통", "미흡", "o 매월 4일에 안전점검을 실시하고 공간별 담당자를 배정하여 점검 및 지적된 사항에 대한 조치가 가능하도록 관리해 주시기 바랍니다.", "", ""], ["B-3-4", "응급통신", "공통", "양호", "o 범죄 예방을 위해 화장실 내 응급통신시설 설치 및 연동하여 관리하고 있습니다.", "", ""], ["B-3-4", "응급통신", "공통", "1미흡", "o 범죄 예방을 위해 화장실 및 사각지대에 응급통신시설(비상벨 등)을 설치해 주시기 바랍니다.", "", ""], ["B-3-4", "응급통신", "공통", "1일부미흡", "o 범죄 예방을 위해 일부 화장실 및 사각지대에 응급통신시설(비상벨 등)을 설치해 주시기 바랍니다.", "", ""], ["B-3-4", "응급통신", "공통", "2미흡", "o 설치된 응급통신시설(비상벨 등)은 상시 작동하고 관리자와 연동되도록 관리해 주시기 바랍니다.", "", ""], ["B-3-4", "응급통신", "공통", "미흡", "o 비상시 신속한 대처를 위해 화장실 비상벨, 비상전화 등을 설치해 주시기 바랍니다.", "", ""], ["B-3-4", "불법촬영 점검", "공통", "양호", "o 범죄 예방을 위해 화장실 내 불법 촬영에 대해 주기적으로 점검하고 있습니다.", "", ""], ["B-3-4", "불법촬영 점검", "공통", "미흡", "o 범죄 예방을 위해 화장실 내 불법 촬영기기 설치 여부 등에 대해서 점검해 주시기 바랍니다.", "", ""], ["B-3-4", "간이점검카드", "공통", "양호", "(가산점)사용자가 자체 점검할 수 있도록 불법 촬영 간이 점검 카드를 비치하고 있습니다.", "", ""]];
 // ── 별첨2 자동 문구: 동별 점수표(실내환경안전) 결과로 DB 문구 고르기 (지금은 B-1-1·B-1-2) ──
 function b2Db(code, g, a, st) { var ns = function (v) { return String(v).replace(/\s+/g, ''); }; for (var i = 0; i < B2DB.length; i++) { var x = B2DB[i]; if (x[0] === code && x[1] === g && (a == null || x[2] === a) && ns(x[3]) === ns(st)) return x; } return null; }
 var b2Memo = { t: 0, m: {} }; // 한 번 그릴 때 동별 계산은 한 번만
@@ -3740,7 +3698,6 @@ function printAllReport() {
   var tmp = document.createElement('div'); tmp.style.cssText = 'position:absolute;left:-20000px;top:0'; document.body.appendChild(tmp);
   var html = '', lay = function (U, kind) { var h = document.createElement('div'); tmp.appendChild(h); b2Layout(h, U, kind); return h.innerHTML; };
   var ub = uniBldgs(), targets = ub.length > 1 && ub.length === bl.length ? [ALL_UNI].concat(bl) : bl.slice();
-  html += lay(rsUnits().U, 'b3'); // 결과서 맨 앞
   targets.forEach(function (b) { // 동마다 별첨1 → 별첨2
     var cs = MODS.map(function (m) { return b1Calc(b, m[0]); });
     html += '<div class="prp b1p">' + b1Sheet(cs, b === ALL_UNI ? '전체' : b, true, true) + '</div>';
@@ -3895,7 +3852,7 @@ function reportPage() {
   var sb = [['rs', '결과서'], ['b1', '별첨1'], ['b2', '별첨2'], ['b3', '별첨3']].map(function (t) { return btn('lb' + (sub === t[0] ? ' on' : ''), t[1], function () { S.repTab = t[0]; render(); }); }).join('');
   var h = '<div class="page"><div class="stk"><div class="row" style="margin-bottom:8px;gap:10px"><h2 style="margin:0;font-size:17px">결과보고서</h2><div class="row">' + (sub === 'b3' ? '' : tabs) + '</div>' +
     '<span class="critb">평가기준: <b>' + esc(cs[0].crit.school) + '</b></span>' +
-    btn('hb sm', '결과서·별첨1·2·3 한꺼번에 PDF', printAllReport, ' style="margin-left:auto;font-weight:800;border-color:#2563EB;color:#1D4ED8" title="결과서 + 동별 별첨1·별첨2 + 별첨3"') +
+    btn('hb sm', '별첨1·2·3 한꺼번에 PDF', printAllReport, ' style="margin-left:auto;font-weight:800;border-color:#2563EB;color:#1D4ED8" title="동별 별첨1·별첨2 + 별첨3 (결과서는 결과서 탭에서 따로)"') +
     (sub === 'b1' ? btn('hb sm blue', 'PDF / 인쇄 (A4)', function () { printSheet(b1Sheet(cs, title, true, true), '결과보고서_별첨1_' + ((projectInfo(S.project) || {}).name || '') + '_' + title); }) : '') + '</div>' +
     projScoreBar() + '<div class="row" style="margin-bottom:8px;gap:6px">' + sb + '<span style="margin-left:8px"></span>' + st + '</div>';
   if (sub === 'rs') { // 결과서
@@ -4219,7 +4176,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](e); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v33-05', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v33-08', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /v(\d+)(?:-(\d+))?/.exec(v || ''); return m ? +m[1] * 1000 + (+m[2] || 0) : 0; } // RCA-v33 < RCA-v33-01 < RCA-v33-02 < RCA-v34
 function verChip() {
@@ -4249,6 +4206,10 @@ function applyUpdate() { // 입력값은 기기에 저장된 그대로 · 화면
 }
 // ESC: 떠 있는 창 닫기 (창의 닫기/취소/뒤로 버튼을 누른 것과 같게 → 사진 보기에서는 전체 사진으로 돌아감)
 document.addEventListener('keydown', function (e) {
+  var tg = e.target;
+  if ((e.key === 'Enter' || e.keyCode === 13) && tg && tg.id === 'roomName') { // 실명: 엔터 = 입력 완료 (한글 조합 중이어도 조합을 끝내고 저장)
+    e.preventDefault(); setTimeout(function () { tg.blur(); var v = tg.value.trim(), rr = cur(); if (v && rr && rr.name !== v) { rr.name = v; rr.ocr = false; markDirty(rr.id); } render(); }, 0); return;
+  }
   if (e.key !== 'Escape' && e.key !== 'Esc') return;
   var m = document.getElementById('modal'); if (!m || !m.firstChild) { if (S.sel && Object.keys(S.sel).length) { S.sel = {}; S.confirmDel = false; render(); } return; } // 창이 없으면 여러 실 선택 해제
   var bs = m.querySelectorAll('button'), close = null;
