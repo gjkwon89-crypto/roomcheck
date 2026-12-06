@@ -478,16 +478,16 @@ function uxCard(r) {
   return '<section class="card"><div class="grid2">' + chips(f, r.ux, function (k, v) { upd(function (x) { uxOf(x)[k] = v; }); }) + '</div></section>';
 }
 function corForm(r) { if (isUni(r.bldg)) { uniCor(r.cor); return UNI_COR_FORM; } return isKg(r.bldg) ? COR_FORM.filter(function (f) { return f.key !== 'emerg' && f.key !== 'link'; }) : COR_FORM; }
-// ── 유치원: B-3-4 응급통신 평가 안 함 · B-1-3 돌출부는 교수학습·지원(관리행정 포함)·공용영역 모두 평가 ──
+// ── 유치원: B-3-4 응급통신 평가 안 함 · B-1-3 돌출부는 교수학습·지원·공용영역만 평가 (관리행정영역은 평가 안 함) ──
 function isKg(b) { return schoolOf(b) === '유치원'; }
 var KG_STEP = { key: 'step', label: '바닥 단차', opts: ['해당없음', '단차(시인성조치)', '단차(시인성조치X)'], bad: ['단차(시인성조치X)'] };
-function kgEdgeOn(r) { return !r.fac && !r.out && isKg(r.bldg) && isGeneral(r.type) && r.type !== '계단' && !isWcLike(r.type); } // 계단·화장실·샤워실은 돌출부 평가 안 함
+function kgEdgeOn(r) { return !r.fac && !r.out && isKg(r.bldg) && isGeneral(r.type) && r.type !== '계단' && !isWcLike(r.type) && (r.type === '복도' || (fixedAreaOf(r) || r.area) !== '관리행정영역'); } // 계단·화장실·샤워실·관리행정영역 실은 돌출부 평가 안 함
 function edgeData(r) { // 복도는 복도 값, 나머지 실은 r.edge
   if (r.type === '복도') return edgeOf(r.cor), r.cor;
   if (!r.edge) r.edge = { eWall: '양호', eCol: '해당없음', eFurn: '해당없음', step: '해당없음' };
   return r.edge;
 }
-function kgArea(r) { return r.type === '복도' ? '공용영역' : r.area === '관리행정영역' ? '지원영역' : r.area; }
+function kgArea(r) { return r.type === '복도' ? '공용영역' : r.area; }
 var STAIR_FORM = [
   { label: '논슬립', compact: true, rows: [{ key: 'nonslip', name: '설치여부', opts: ['설치', '미설치'], bad: ['미설치'] },
     { key: 'nonslipCare', name: '관리상태', opts: GOOD, bad: ['미흡'], when: function (s) { return s.nonslip === '설치'; } }] },
@@ -2647,7 +2647,7 @@ function scoreRows(b) {
     ['교수학습영역', '지원영역', '공용영역'].forEach(function (a) {
       var rs = kr.filter(function (r) { return kgArea(r) === a; }), ed = function (r) { return r.type === '복도' ? r.cor : edgeData(r); };
       // 돌출부·단차가 없으면(해당없음) 양호 → 그 영역에 실이 있으면 배점이 빠지지 않음
-      row(G3, '(' + a + ') 벽체·기둥 모서리 완충', 2, rs, function (r) { var e = ed(r); return e.eWall !== '미흡' && e.eCol !== '미흡'; }, a === '지원영역' ? { note: '관리행정영역 포함' } : undefined);
+      row(G3, '(' + a + ') 벽체·기둥 모서리 완충', 2, rs, function (r) { var e = ed(r); return e.eWall !== '미흡' && e.eCol !== '미흡'; });
       row(G3, '(' + a + ') 바닥 단차 인지성 조치', 2, rs, function (r) { return ed(r).step !== '단차(시인성조치X)'; });
       row(G3, '(' + a + ') 가구 모서리 완충', -1, rs, function (r) { return ed(r).eFurn === '미흡'; });
       if (a === '공용영역') row(G3, '(공용영역) 복도 유효너비', -1, cor, function (r) { return (r.cor.type === '편복도' && r.cor.wSide === '1.8m 미만') || (r.cor.type === '중복도' && r.cor.wMid === '2.4m 미만'); });
@@ -4264,7 +4264,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](e); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v33-11', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v33-12', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /v(\d+)(?:-(\d+))?/.exec(v || ''); return m ? +m[1] * 1000 + (+m[2] || 0) : 0; } // RCA-v33 < RCA-v33-01 < RCA-v33-02 < RCA-v34
 function verChip() {
