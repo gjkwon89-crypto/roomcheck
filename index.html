@@ -1172,7 +1172,13 @@ function cmCheck(st, record) {
 // 불러오기: 키마다 더 늦게 고친 쪽 값으로
 function cmMerge(cur, inc) {
   cmCheck(cur); var C = cur.cm, I = inc.cm || {};
-  Object.keys(I).forEach(function (k) { var ic = I[k], cc = C[k]; if (ic && ic.at && (!cc || !cc.at || ic.at > cc.at)) { cmSet(cur, k, cmGet(inc, k)); C[k] = { at: ic.at, by: ic.by, h: ic.h }; } });
+  var L0 = (cur.bldgList || []).slice(), L1 = (inc.bldgList || []).slice(), incFirst = I.bldgList && I.bldgList.at && (!C.bldgList || !C.bldgList.at || I.bldgList.at > C.bldgList.at);
+  Object.keys(I).forEach(function (k) { if (k === 'bldgList') return; var ic = I[k], cc = C[k]; if (ic && ic.at && (!cc || !cc.at || ic.at > cc.at)) { cmSet(cur, k, cmGet(inc, k)); C[k] = { at: ic.at, by: ic.by, h: ic.h }; } });
+  // 동 목록: 두 쪽을 합치되, 한쪽에서 지운 동(층 기록이 '삭제'로 더 늦게 남은 동)은 뺌 · 한쪽에만 있는 동은 지운 기록이 없으면 남김 (분야마다 아는 동이 다를 수 있음)
+  var gone = function (b) { var e = C['floors:' + b]; return !!(e && e.at && cmGet(cur, 'floors:' + b) == null); }, L = [];
+  (incFirst ? L1.concat(L0) : L0.concat(L1)).forEach(function (b) { if (L.indexOf(b) < 0 && !gone(b)) L.push(b); });
+  L.forEach(function (b) { ['floors', 'schoolBy', 'area'].forEach(function (f) { if (cmGet(cur, f + ':' + b) == null && cmGet(inc, f + ':' + b) != null) cmSet(cur, f + ':' + b, cmGet(inc, f + ':' + b)); }); });
+  cur.bldgList = L; if (incFirst) C.bldgList = { at: I.bldgList.at, by: I.bldgList.by, h: '' };
   if (cur.bldgList) cur.bldgList.forEach(function (b) { if (!(cur.floors || {})[b]) { var f = (inc.floors || {})[b]; if (f) { cur.floors = cur.floors || {}; cur.floors[b] = JSON.parse(JSON.stringify(f)); } } });
   cmCheck(cur, false);
 }
@@ -2482,7 +2488,7 @@ function openSavePanel(mod) {
   document.getElementById('svc').onclick = function () { m.innerHTML = ''; render(); };
 }
 // 백업 불러오기: 새 백업(.zip, 여러 개 한 번에 가능)과 예전 백업(.json) 모두
-var lastImported = [];
+var lastImported = [], importNotes = []; // importNotes: 불러오며 합친 동 이름
 var idMap = {}, roomMap = {}; // 불러오기 중 이름으로 합친 프로젝트·실의 ID 바꿈표
 function mapUnit(u) { var b = baseId(u), t = idMap[b]; return t ? unitId(t, roundOf(u)) : u; }
 function mergeBackup(b) {
@@ -2512,6 +2518,15 @@ function mergeBackup(b) {
     var cur = (p.id === S.project ? unitData(p.id) : lsGet('rc:p:' + p.id)) || { rooms: {} };
     cur.rooms = cur.rooms || {}; cur.frooms = cur.frooms || {}; cur.orooms = cur.orooms || {};
     ['rooms', 'frooms', 'orooms'].forEach(function (key) { mergeSet(cur[key], inc[key] || {}); });
+    if (cur.site && inc.site && cur.site !== inc.site) { // 동 이름 바꾼 기록(옛 → 새)을 양쪽에 적용: 옛 이름으로 된 데이터도 새 동으로
+      var RN = {}; [inc.site.ren || {}, cur.site.ren || {}].forEach(function (R) { Object.keys(R).forEach(function (k) { RN[k] = R[k]; }); });
+      Object.keys(RN).forEach(function (o) { var f = renFinal(RN, o); if (f === o) return; bldgRename(inc, o, f); bldgRename(cur, o, f); });
+      cur.site.ren = cur.site.ren || {}; Object.keys(RN).forEach(function (o) { var f = renFinal(RN, o); if (f !== o && !(cur.site.ren[o])) cur.site.ren[o] = f; });
+      // 동이 하나뿐인 프로젝트인데 양쪽 동 이름이 다르면(예: 실내 '도서관' · 시설 '본관동') 같은 동으로 보고 이 기기 이름으로 합침
+      var cL = cur.site.bldgList || [], iL = inc.site.bldgList || [];
+      var cn = cL[0], inn = iL[0];
+      if (cL.length === 1 && iL.length === 1 && cn !== inn) { bldgRename(inc, inn, cn); cur.site.ren[inn] = cn; importNotes.push(inn + ' → ' + cn); }
+    }
     var lww = !!(cur.site && inc.site && inc.site.cm && cur.site !== inc.site); // 새 방식: 공통 정보는 최신 시각이 이김
     if (!cur.site && inc.site) cur.site = inc.site;
     else if (lww) cmMerge(cur.site, inc.site);
@@ -2556,7 +2571,7 @@ function mergeBackup(b) {
 function importBackup(input) {
   var files = Array.prototype.slice.call(input.files || []); if (!files.length) return;
   exportModal('백업 불러오기', function (prog) {
-    lastImported = []; idMap = {}; roomMap = {};
+    lastImported = []; idMap = {}; roomMap = {}; importNotes = [];
     var rooms = 0, photos = 0, chain = Promise.resolve();
     files = files.filter(function (f) { return !/^\._/.test(f.name) && f.size > 0; }); // USB 등에 생기는 숨김 파일(._이름)·빈 파일은 건너뜀
     var isData = function (f) { return /\.(json|zip)$/i.test(f.name); }, media = files.filter(function (f) { return !isData(f); });
@@ -2665,7 +2680,7 @@ function importBackup(input) {
       if (go) { saveLocal(); switchProject(go); }
       render();
       var names = lastImported.map(function (id) { var p = projectInfo(id); return p ? p.name : id; }).join(', ');
-      return { files: [], msg: (names ? '프로젝트 ' + names + ' · 실 ' + rooms + '개 · ' : '') + '사진 ' + photos + '장 반영' + (have ? ' · 이미 있는 사진 ' + have + '장' : '') + (miss ? ' · 맞는 실을 못 찾은 파일 ' + miss + '개 (예: ' + missNames.join(', ') + ')' + (missNames.some(function (x) { return /^(IMG_|image|photo|사진)/i.test(x) || !/[가-힣]/.test(x); }) ? ' — 사진 앱(사진 보관함)에서 고른 사진은 이름이 바뀌어 실을 찾을 수 없습니다. 파일 앱의 2. 사진 폴더에서 골라 주세요' : '') : '') };
+      return { files: [], msg: (names ? '프로젝트 ' + names + ' · 실 ' + rooms + '개 · ' : '') + '사진 ' + photos + '장 반영' + (importNotes.length ? ' · 동 이름이 달라 하나로 합침: ' + importNotes.join(', ') : '') + (have ? ' · 이미 있는 사진 ' + have + '장' : '') + (miss ? ' · 맞는 실을 못 찾은 파일 ' + miss + '개 (예: ' + missNames.join(', ') + ')' + (missNames.some(function (x) { return /^(IMG_|image|photo|사진)/i.test(x) || !/[가-힣]/.test(x); }) ? ' — 사진 앱(사진 보관함)에서 고른 사진은 이름이 바뀌어 실을 찾을 수 없습니다. 파일 앱의 2. 사진 폴더에서 골라 주세요' : '') : '') };
     });
   });
 }
@@ -4439,24 +4454,42 @@ function openRenameProject() {
     toast(old + ' → ' + n + ' · 파일 앱의 프로젝트 폴더 이름도 같이 바꿔 주세요', 4000);
   }, p.name);
 }
-// 동 이름 바꾸기 · 이 프로젝트의 모든 보완차수·모든 분야(실내·시설·외부환경 교사동 탭)에 함께 적용
+// 동 이름 바꾸기 · 새 이름이 이미 있는 동이면 두 동을 합침(빈 곳만 채움) · site.ren에 '옛 이름 → 새 이름'을 남겨, 나중에 옛 이름으로 된 파일을 불러와도 새 동으로 들어감
+function bldgRename(d, old, n) {
+  var st = d && d.site; if (!st || old === n) return;
+  var L = st.bldgList || (st.bldgList = []), i = L.indexOf(old), j = L.indexOf(n);
+  if (i >= 0) { if (j >= 0) L.splice(i, 1); else L[i] = n; }
+  var fill = function (A, B) { Object.keys(A).forEach(function (c) { if (B[c] == null) B[c] = A[c]; else if (A[c] && typeof A[c] === 'object' && typeof B[c] === 'object') Object.keys(A[c]).forEach(function (y) { if (B[c][y] == null) B[c][y] = A[c][y]; }); }); };
+  ['b1', 'b2txt', 'schoolBy', 'area'].forEach(function (k) { var M = st[k]; if (!M || M[old] == null) return; if (M[n] == null) M[n] = M[old]; else if (typeof M[old] === 'object' && k !== 'area') fill(M[old], M[n]); delete M[old]; });
+  if (st.floors && st.floors[old]) { var fo = st.floors[old], fn = st.floors[n]; if (!fn) st.floors[n] = fo; else { ['up', 'down'].forEach(function (z) { (fo[z] || []).forEach(function (f) { fn[z] = fn[z] || []; if (fn[z].indexOf(f) < 0) fn[z].push(f); }); }); fn.roof = fn.roof || fo.roof; } delete st.floors[old]; }
+  if (st.b1doc && st.b1doc['@' + old]) { var D = st.b1doc; if (!D['@' + n]) D['@' + n] = D['@' + old]; else fill(D['@' + old], D['@' + n]); delete D['@' + old]; }
+  [d.rooms || {}, d.frooms || {}].forEach(function (R) { Object.keys(R).forEach(function (id) { if (R[id].bldg === old) R[id].bldg = n; }); });
+  Object.keys(d.orooms || {}).forEach(function (id) { var g = d.orooms[id].o && d.orooms[id].o.g; Object.keys(g || {}).forEach(function (k) { (g[k] || []).forEach(function (it) { if (it.name === old) it.name = n; }); }); });
+  if (st.cm) ['floors:', 'schoolBy:', 'area:'].forEach(function (f) { var e = st.cm[f + old]; if (!e) return; var e2 = st.cm[f + n]; if (!e2 || (e.at || '') > (e2.at || '')) st.cm[f + n] = { at: e.at, by: e.by, h: '' }; delete st.cm[f + old]; }); // 지운 동 기록으로 남지 않게
+  var R2 = st.ren || (st.ren = {}); R2[old] = n; Object.keys(R2).forEach(function (k) { if (R2[k] === old) R2[k] = n; if (R2[k] === k) delete R2[k]; }); delete R2[n];
+}
+function renFinal(R, x) { var seen = {}; while (R[x] && !seen[x]) { seen[x] = 1; x = R[x]; } return x; }
 function openRenameBldg() {
   var old = S.bldg; if (!old) return;
-  modal('동 이름 변경', '새 동 이름', old, function (n) {
+  modal('동 이름 변경', '새 동 이름 (이미 있는 동 이름을 쓰면 두 동을 하나로 합칩니다)', old, function (n) {
     if (n === old) return;
-    if (S.site.bldgList.indexOf(n) >= 0) { toast('같은 이름의 동이 이미 있습니다'); return; }
-    flushSave(); modCache = {};
-    var p = projectInfo(S.project), units = p ? unitsOf(p) : [S.project];
-    units.forEach(function (u) {
-      var d = u === S.project ? unitData(u) : lsGet('rc:p:' + u); if (!d || !d.site) return;
-      var st = d.site, i = (st.bldgList || []).indexOf(old); if (i < 0) return;
-      st.bldgList[i] = n;
-      ['floors', 'schoolBy', 'b1', 'area', 'b2txt'].forEach(function (k) { if (st[k] && st[k][old] != null) { st[k][n] = st[k][old]; delete st[k][old]; } });
-      [d.rooms || {}, d.frooms || {}].forEach(function (R) { Object.keys(R).forEach(function (id) { if (R[id].bldg === old) R[id].bldg = n; }); });
-      Object.keys(d.orooms || {}).forEach(function (id) { var g = d.orooms[id].o && d.orooms[id].o.g; Object.keys(g || {}).forEach(function (k) { (g[k] || []).forEach(function (it) { if (it.name === old) it.name = n; }); }); });
-      if (u !== S.project) lsSet('rc:p:' + u, d);
-    });
-    S.bldg = n; touchData(); saveLocal(); render(); toast(old + ' → ' + n + ' 이름을 바꿨습니다');
+    var go = function () {
+      flushSave(); modCache = {};
+      var p = projectInfo(S.project), units = p ? unitsOf(p) : [S.project];
+      units.forEach(function (u) {
+        var d = u === S.project ? unitData(u) : lsGet('rc:p:' + u); if (!d || !d.site) return;
+        bldgRename(d, old, n);
+        if (u !== S.project) lsSet('rc:p:' + u, d);
+      });
+      S.bldg = n; touchData(); saveLocal(); render(); toast(merge ? old + '을(를) ' + n + '에 합쳤습니다' : old + ' → ' + n + ' 이름을 바꿨습니다');
+    }, merge = S.site.bldgList.indexOf(n) >= 0;
+    if (!merge) return go();
+    var m = document.getElementById('modal');
+    m.innerHTML = '<div class="modal" role="dialog" aria-label="동 합치기"><div class="box"><h3 style="margin:0 0 6px;font-size:15px">동 합치기</h3><p style="margin:0 0 6px;font-size:14px"><b>' + esc(old) + '</b>을(를) 이미 있는 <b>' + esc(n) + '</b>에 합칠까요?</p>' +
+      '<p class="note" style="margin:0 0 10px">실·사진·별첨1·별첨2 입력이 ' + esc(n) + '(으)로 옮겨집니다. 두 동에 같은 항목이 모두 입력돼 있으면 ' + esc(n) + ' 쪽 값이 남습니다. 앞으로 ' + esc(old) + ' 이름으로 된 파일을 불러와도 ' + esc(n) + '에 들어갑니다.</p>' +
+      '<div class="row" style="justify-content:flex-end;gap:6px"><button type="button" class="hb" id="bmx">취소</button><button type="button" class="hb blue" id="bmo">합치기</button></div></div></div>';
+    document.getElementById('bmx').onclick = function () { m.innerHTML = ''; };
+    document.getElementById('bmo').onclick = function () { m.innerHTML = ''; go(); };
   }, old);
 }
 function openNewBldg() { modal('동 추가', '동 이름 (예: 신관, 다목적강당)', '동 이름', function (n) { if (S.site.bldgList.indexOf(n) < 0) { S.site.bldgList.forEach(flOf); if (!S.site.floors) S.site.floors = {}; S.site.floors[n] = { up: ['1층'], down: [], roof: false }; var pb = S.bldg && S.site.bldgList.indexOf(S.bldg) >= 0 ? S.bldg : S.site.bldgList[S.site.bldgList.length - 1]; if (pb) { if (!S.site.schoolBy) S.site.schoolBy = {}; S.site.schoolBy[n] = schoolOf(pb); } S.site.bldgList.push(n); markSite(); } goto(n, floorOk(n, S.floor) ? S.floor : firstFloor(n)); }); }
@@ -4484,7 +4517,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 document.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (b && ACT[b.getAttribute('data-a')]) ACT[b.getAttribute('data-a')](e); });
 // ── 버전 표시·업데이트 확인 (오른쪽 위) ──
 // 지금 쓰는 버전 = 설치된 오프라인 캐시(sw.js) 버전 · 확인 = 인터넷의 sw.js 버전과 비교
-var APP_VER = 'RCA-v33-18', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
+var APP_VER = 'RCA-v33-19', NEW_VER = ''; // 이 화면(index.html) 자체의 버전 · 파일 만들 때 sw.js와 같이 올림
 function askVersion() { checkUpdate(); } // 버전은 화면 파일에 들어 있음 → 바로 서버 버전과 비교
 function verNum(v) { var m = /v(\d+)(?:-(\d+))?/.exec(v || ''); return m ? +m[1] * 1000 + (+m[2] || 0) : 0; } // RCA-v33 < RCA-v33-01 < RCA-v33-02 < RCA-v34
 function verChip() {
